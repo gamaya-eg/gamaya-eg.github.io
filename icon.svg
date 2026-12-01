@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0f1a14"/>
+  <g>
+    <!-- bottom coin -->
+    <rect x="97.2" y="290.56" width="317.6" height="51.52" fill="#c9a24b"/>
+    <ellipse cx="256" cy="342.08" rx="158.8" ry="25.76" fill="#c9a24b"/>
+    <ellipse cx="256" cy="290.56" rx="158.8" ry="25.76" fill="#c9a24b"/>
+    <!-- middle coin -->
+    <rect x="97.2" y="225.92" width="317.6" height="51.52" fill="#c9a24b"/>
+    <ellipse cx="256" cy="277.44" rx="158.8" ry="25.76" fill="#c9a24b"/>
+    <ellipse cx="256" cy="225.92" rx="158.8" ry="25.76" fill="#c9a24b"/>
+    <!-- top coin -->
+    <rect x="97.2" y="161.28" width="317.6" height="51.52" fill="#c9a24b"/>
+    <ellipse cx="256" cy="212.8" rx="158.8" ry="25.76" fill="#c9a24b"/>
+    <ellipse cx="256" cy="161.28" rx="158.8" ry="25.76" fill="#e8c87a"/>
+    <ellipse cx="256" cy="161.28" rx="110.4" ry="16.48" fill="none" stroke="#c9a24b" stroke-width="6"/>
+  </g>
+</svg>
