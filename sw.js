@@ -1,4 +1,4 @@
-const CACHE = 'gamaya-v1';
+const CACHE = 'gamaya-v2';
 const ASSETS = [
   './',
   './index.html',
