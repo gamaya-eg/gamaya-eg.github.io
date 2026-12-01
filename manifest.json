@@ -1,0 +1,17 @@
+{
+  "name": "حاسبة الجمعية",
+  "short_name": "الجمعية",
+  "description": "احسب جدول الجمعية وابعته لينك للمجموعة",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffeedd",
+  "theme_color": "#ffeedd",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
