@@ -198,6 +198,12 @@ function refLabel(g, r) {
   if (p[0] === 'c') return 'قبض «' + m[+p[1]] + '»';
   const sw = (g.swaps || []).find(x => x.id === p[1]); return sw ? 'تبديل «' + sw.an + '» ⇄ «' + sw.bn + '»' : 'تبديل';
 }
+function normRef(g, r) {
+  r = String(r || ''); if (r.indexOf('s:') !== 0 || r.length < 12) return r;
+  const sw = (g.swaps || []).find(x => x.id.indexOf(r.slice(2)) === 0); return sw ? 's:' + sw.id : r;
+}
+const dispByShort = (g, d) => { d = String(d || ''); return d.length < 10 ? null : (g.disputes || []).find(x => x.st === 'op' && x.id.indexOf(d) === 0); };
+function noteFit(s, used) { s = String(s || ''); let b = b64e(s); while (b.length > 96 - used && s.length) { s = s.slice(0, -1); b = b64e(s); } return [s, b]; }
 const dispFor = (g, r) => (g.disputes || []).find(d => d.r === r && d.st === 'op');
 function dispNeutral(g, d) { const ex = [d.by].concat(refParties(g, d.r)); return g.members.map((x, i) => i).filter(i => ex.indexOf(i) < 0); }
 function dispInfo(g, d) {
@@ -210,14 +216,14 @@ function applyDispute(g, e, ts) {
   const m = g.members; g.disputes = g.disputes || [];
   const vi = i => Number.isInteger(i) && i >= 0 && i < m.length;
   if (e.t === 'do') {
-    const r = String(e.r || ''); if (!vi(e.i) || !refOk(g, r) || dispFor(g, r)) return;
+    const r = normRef(g, e.r); if (!vi(e.i) || !refOk(g, r) || dispFor(g, r)) return;
     const op = g.disputes.filter(d => d.st === 'op');
     if (op.length >= 15 || op.filter(d => d.by === e.i).length >= 2) return;
     g.disputes.push({ id: e.id, r, by: e.i, n: String(e.n || '').slice(0, 80), st: 'op', ts, rep: [], vt: {} });
     while (g.disputes.length > 40) { const k = g.disputes.findIndex(d => d.st !== 'op'); if (k < 0) break; g.disputes.splice(k, 1); }
     logAdd(g, 'dsp', '«' + m[e.i] + '» طلب مراجعة لـ' + refLabel(g, r) + ' — بقت «قيد المراجعة» والباقي ماشي عادي', ts);
   } else {
-    const d = g.disputes.find(x => x.id === e.d && x.st === 'op'); if (!d || !vi(e.i)) return;
+    const d = dispByShort(g, e.d); if (!d || !vi(e.i)) return;
     if (e.t === 'dr') {
       if (refParties(g, d.r).indexOf(e.i) < 0 || d.rep.length >= 4) return;
       d.rep.push({ i: e.i, x: String(e.x || '').slice(0, 80), ts });
@@ -264,7 +270,7 @@ function dispViewCard(c, g, me) {
       <span class="st">طلبها «${esc(by)}» · الحاجة لسه ماشية عادي لحد القرار</span>
       ${inv && d.n ? `<div class="dnote">الملحوظة: ${esc(d.n)}</div>` : ''}
       ${inv ? d.rep.map(x => `<div class="dnote">رد «${esc(c.members[x.i] || '')}»: ${esc(x.x || 'بدون نص')}</div>`).join('') : ''}
-      ${me >= 0 && par.indexOf(me) >= 0 && d.rep.length < 4 ? `<input type="text" id="dr_${d.id}" maxlength="60" placeholder="ردّك (اختياري)"><div class="btnrow"><button class="ghost" onclick="replyDispute('${c.id}','${d.id}')">ابعت الرد</button></div>` : ''}
+      ${me >= 0 && par.indexOf(me) >= 0 && d.rep.length < 4 ? `<input type="text" id="dr_${d.id}" maxlength="30" placeholder="ردّك (اختياري)"><div class="btnrow"><button class="ghost" onclick="replyDispute('${c.id}','${d.id}')">ابعت الرد</button></div>` : ''}
       ${neutral ? `<span class="st">إنت عضو محايد — صوتك بيساعد في القرار${myv !== undefined ? ' (صوّتّ: ' + (myv ? 'التسجيل صح' : 'الاعتراض في محله') + ')' : ''}</span><div class="btnrow"><button class="ghost" onclick="voteDispute('${c.id}','${d.id}',1)">التسجيل صح</button><button class="ghost" onclick="voteDispute('${c.id}','${d.id}',0)">الاعتراض في محله</button></div>` : ''}
       <span class="st">اللي صوّتوا لحد دلوقتي: ${fmt(Object.keys(d.vt || {}).length)}</span></div>`;
   };
@@ -282,30 +288,32 @@ function dispForm(c, me, cur) {
   return `<div class="card"><div class="sec-t">اعتراض / طلب مراجعة 🔎</div>
     <label>عاوز تراجع إيه؟</label>
     <select id="dItem"><option value="">اختار…</option>${opts.map(o => `<option value="${o[0]}">${esc(o[1])}</option>`).join('')}</select>
-    <label>ملحوظة (اختياري — بتظهر للمعنيين والمنظم بس)</label>
-    <input type="text" id="dNote" maxlength="60" placeholder="مثلاً: أنا دفعت يوم ٣">
+    <label>ملحوظة قصيرة (اختياري — بتظهر للمعنيين والمنظم بس)</label>
+    <input type="text" id="dNote" maxlength="30" placeholder="مثلاً: أنا دفعت يوم ٣">
     <button class="ghost" onclick="reqDispute('${c.id}')">ابعت طلب المراجعة 🔎</button>
     <p class="mini">مفيش حاجة بتتجمّد ومفيش حد بيتلام. الأعضاء المحايدين بيراجعوا والمنظم بيسجّل القرار.</p></div>`;
 }
 async function reqDispute(gid) {
   const g = VIEWG; if (!g) return; const c = deriveView(g), me = meIndex(gid);
-  const r = $('#dItem').value, note = ($('#dNote').value || '').trim().slice(0, 60);
+  const r = $('#dItem').value, note = ($('#dNote').value || '').trim().slice(0, 30);
   if (me < 0) { toast('اختار اسمك الأول'); return; }
   if (!r) { toast('اختار الحاجة اللي عاوز تراجعها'); return; }
   if (dispFor(c, r)) { toast('في طلب مراجعة شغال عليها بالفعل'); return; }
   if ((c.disputes || []).filter(d => d.st === 'op' && d.by === me).length >= 2) { toast('عندك طلبين مراجعة شغالين، استنى قرارهم'); return; }
-  try { await evSend(gid, 'E|do|' + r + '|' + me + '|' + b64e(note), { t: 'do', r, i: me, n: note }); toast('طلب المراجعة اتبعت ✅'); paintView(g, true); }
+  const rs = r.indexOf('s:') === 0 ? r.slice(0, 14) : r, pre = 'E|do|' + rs + '|' + me + '|', nf = noteFit(note, pre.length);
+  try { await evSend(gid, pre + nf[1], { t: 'do', r: rs, i: me, n: nf[0] }); toast('طلب المراجعة اتبعت ✅'); paintView(g, true); }
   catch (e) { toast('حصلت مشكلة — جرب تاني'); }
 }
 async function replyDispute(gid, did) {
   const g = VIEWG; if (!g) return; const me = meIndex(gid); if (me < 0) return;
   const x = (document.getElementById('dr_' + did).value || '').trim().slice(0, 60);
-  try { await evSend(gid, 'E|dr|' + did + '|' + me + '|' + b64e(x), { t: 'dr', d: did, i: me, x }); toast('الرد اتبعت ✅'); paintView(g, true); }
+  const sd = did.slice(0, 12), pre = 'E|dr|' + sd + '|' + me + '|', nf = noteFit(x, pre.length);
+  try { await evSend(gid, pre + nf[1], { t: 'dr', d: sd, i: me, x: nf[0] }); toast('الرد اتبعت ✅'); paintView(g, true); }
   catch (e) { toast('حصلت مشكلة — جرب تاني'); }
 }
 async function voteDispute(gid, did, k) {
   const g = VIEWG; if (!g) return; const me = meIndex(gid); if (me < 0) return;
-  try { await evSend(gid, 'E|dv|' + did + '|' + me + '|' + k, { t: 'dv', d: did, i: me, k }); toast('صوتك اتسجل ✅'); paintView(g, true); }
+  try { const sd = did.slice(0, 12); await evSend(gid, 'E|dv|' + sd + '|' + me + '|' + k, { t: 'dv', d: sd, i: me, k }); toast('صوتك اتسجل ✅'); paintView(g, true); }
   catch (e) { toast('حصلت مشكلة — جرب تاني'); }
 }
 
