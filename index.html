@@ -73,6 +73,20 @@
   .scrollx { overflow-x: auto; }
   .mini { font-size: 14.5px; color: #6b3a38; margin-top: 6px; text-align: center; }
   details summary { color: #a4133c; font-size: 17.5px; font-weight: 700; cursor: pointer; padding: 6px 0; }
+  .sec-t { font-size: 19px; font-weight: 800; color: #a4133c; margin-bottom: 6px; }
+  .rulebox { background: #fff7e6; border: 2px solid #f0c987; border-radius: 14px; padding: 10px 12px; font-size: 17px; line-height: 1.8; color: #3a1a1f; }
+  .logrow { padding: 9px 4px; border-bottom: 2px dotted #ffd6dd; font-size: 16.5px; line-height: 1.7; }
+  .logrow:last-child { border-bottom: none; }
+  .logrow small { display: block; color: #7a4a45; font-size: 14px; }
+  .swrow { padding: 10px 6px; border-bottom: 2px dotted #ffd6dd; font-size: 17.5px; line-height: 1.7; }
+  .swrow:last-child { border-bottom: none; }
+  .swrow .st { display: block; color: #7a4a45; font-size: 15px; }
+  .btnrow { display: flex; gap: 8px; margin-top: 8px; }
+  .btnrow button { padding: 9px; font-size: 17px; box-shadow: none; }
+  button.sm { padding: 7px 12px; font-size: 15.5px; width: auto; box-shadow: none; }
+  .pst { font-size: 14.5px; padding: 2px 9px; border-radius: 20px; font-weight: 700; white-space: nowrap; }
+  .pst.ok { background: #d6f7ec; color: #04504a; } .pst.late { background: #fff0d6; color: #7a4a00; } .pst.wait { background: #fff0f3; color: #7a4a45; border: 1.5px solid #d9728b; } .pst.over { background: #ffe9d2; color: #8a3b00; }
+  .warn { background: #fff0d6; border: 2px solid #f0c987; border-radius: 12px; padding: 8px 10px; font-size: 15.5px; margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -114,6 +128,139 @@ function curPeriod(g) {
   return Math.floor(diff / (f === 'week' ? 7 : 1));
 }
 const turnWord = g => freqOf(g) === 'month' ? 'الشهر' : 'الدفعة';
+const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => (b % 36).toString(36)).join('');
+function periodStart(g, i) {
+  const f = freqOf(g);
+  if (f === 'month') { const [y, m] = addMonths(g.start, i).split('-').map(Number); return new Date(y, m - 1, 1).getTime(); }
+  const d = parseD(g.start); d.setDate(d.getDate() + i * (f === 'week' ? 7 : 1)); return d.getTime();
+}
+const lockMs = g => (freqOf(g) === 'day' ? 24 : 48) * 3600000;
+const lockWord = g => freqOf(g) === 'day' ? '٢٤ ساعة' : '٤٨ ساعة';
+const graceOf = g => Math.max(0, Math.min(14, parseInt(g.grace) || 0));
+function activeSwap(g, i) { return (g.swaps || []).find(s => (s.st === 'pm' || s.st === 'po') && (s.a === i || s.b === i)); }
+function swapBlock(g, i, j, ignoreId) {
+  const n = g.members.length;
+  if (!(i >= 0 && j >= 0 && i < n && j < n) || i === j) return 'اختيار مش صحيح';
+  if (g.archived) return 'الجمعية في الأرشيف';
+  if (g.collected[i] || g.collected[j]) return 'واحد منهم قبض دوره بالفعل';
+  const lim = Date.now() + lockMs(g);
+  if (periodStart(g, i) <= lim || periodStart(g, j) <= lim) return 'التبديل بيتقفل قبل القبض بـ' + lockWord(g) + ' (أو الدور بدأ)';
+  const a = activeSwap(g, i), b = activeSwap(g, j);
+  if ((a && a.id !== ignoreId) || (b && b.id !== ignoreId)) return 'في طلب تبديل تاني شغال على واحد منهم';
+  return null;
+}
+function logAdd(g, k, x, ts) {
+  g.log = g.log || [];
+  g.log.push({ ts: ts || Date.now(), k, x: String(x).slice(0, 240) });
+  if (g.log.length > 250) g.log = g.log.slice(-250);
+}
+function applyEvent(g, e) {
+  g.proc = g.proc || {}; g.swaps = g.swaps || [];
+  if (!e || typeof e.id !== 'string' || g.proc[e.id]) return;
+  g.proc[e.id] = 1;
+  const ts = +e.ts || Date.now(), m = g.members;
+  if (e.t === 'sr') {
+    const i = e.i, j = e.j;
+    if (!Number.isInteger(i) || !Number.isInteger(j) || i < 0 || j < 0 || i >= m.length || j >= m.length) return;
+    const why = (e.v || 0) !== (g.ver || 0) ? 'الصفحة كانت قديمة (الترتيب اتغيّر)، جدّد وجرّب تاني' : swapBlock(g, i, j);
+    if (why) { logAdd(g, 'rej', 'طلب تبديل بين «' + m[i] + '» و«' + m[j] + '» اتقفل تلقائي: ' + why, ts); return; }
+    g.swaps.push({ id: e.id, a: i, b: j, an: m[i], bn: m[j], st: 'pm', ts });
+    logAdd(g, 'req', '«' + m[i] + '» طلب يبدّل دوره مع «' + m[j] + '» — مستني موافقة «' + m[j] + '»', ts);
+  } else if (e.t === 'sa' || e.t === 'sc') {
+    const sw = g.swaps.find(x => x.id === e.s); if (!sw) return;
+    if (e.t === 'sa' && sw.st === 'pm' && e.i === sw.b) {
+      if (e.k) { sw.st = 'po'; logAdd(g, 'ack', '«' + sw.bn + '» وافق على التبديل — مستني موافقة المنظم', ts); }
+      else { sw.st = 'dc'; logAdd(g, 'dec', '«' + sw.bn + '» رفض طلب التبديل مع «' + sw.an + '»', ts); }
+    } else if (e.t === 'sc' && (sw.st === 'pm' || sw.st === 'po') && e.i === sw.a) {
+      sw.st = 'cx'; logAdd(g, 'can', '«' + sw.an + '» لغى طلب التبديل مع «' + sw.bn + '»', ts);
+    }
+  }
+}
+async function ingest(id) {
+  const g = store.get(id); if (!g || g.id === 'demo') return false;
+  let r; try { r = await fsGet(id); } catch(e) { return false; }
+  if (!r || r === 'notfound') return false;
+  const proc = g.proc || {};
+  const evs = (r.inbox || []).filter(e => e && typeof e.id === 'string' && !proc[e.id]);
+  if (!evs.length) return false;
+  evs.sort((a, b) => (+a.ts || 0) - (+b.ts || 0)).forEach(e => applyEvent(g, e));
+  store.put(g); await fsPush(g);
+  return true;
+}
+function swapTurns(g, a, b) {
+  const n = g.members.length;
+  [g.members[a], g.members[b]] = [g.members[b], g.members[a]];
+  const swapKey = (o) => { if (!o) return; for (let mo = 0; mo < n; mo++) { const ka = a + '_' + mo, kb = b + '_' + mo; const va = o[ka], vb = o[kb]; if (vb === undefined) delete o[ka]; else o[ka] = vb; if (va === undefined) delete o[kb]; else o[kb] = va; } };
+  swapKey(g.paid); swapKey(g.paidAt); swapKey(g.ext);
+}
+function orgSwap(id, sid, act) {
+  const g = store.get(id); if (!g) return;
+  const sw = (g.swaps || []).find(x => x.id === sid); if (!sw) return;
+  if (act === 'ok') {
+    if (sw.st !== 'po') return;
+    const why = swapBlock(g, sw.a, sw.b, sw.id);
+    if (why) { toast('مينفعش: ' + why); return; }
+    const A = sw.a, B = sw.b, an = g.members[A], bn = g.members[B];
+    const before = '«' + an + '» دور ' + fmt(A + 1) + ' (' + periodLabel(g, A) + ') و«' + bn + '» دور ' + fmt(B + 1) + ' (' + periodLabel(g, B) + ')';
+    swapTurns(g, A, B);
+    const after = '«' + an + '» دور ' + fmt(B + 1) + ' (' + periodLabel(g, B) + ') و«' + bn + '» دور ' + fmt(A + 1) + ' (' + periodLabel(g, A) + ')';
+    sw.st = 'dn'; g.ver = (g.ver || 0) + 1;
+    logAdd(g, 'swap', 'اتنفّذ التبديل. قبل: ' + before + '. بعد: ' + after + '.');
+    toast('اتنفّذ التبديل واتسجل في السجل ✅');
+  } else if (act === 'no') {
+    if (sw.st !== 'pm' && sw.st !== 'po') return;
+    sw.st = 'rj'; logAdd(g, 'rej', 'المنظم رفض طلب التبديل بين «' + sw.an + '» و«' + sw.bn + '»');
+  }
+  store.put(g); renderDash(id); fsPush(g);
+}
+function addNote(id) {
+  const g = store.get(id); const el = $('#lognote'); if (!g || !el) return;
+  const t = el.value.trim().slice(0, 200); if (!t) { toast('اكتب الملاحظة الأول'); return; }
+  logAdd(g, 'note', '📝 المنظم: ' + t);
+  store.put(g); fsPush(g); renderDash(id); toast('اتضافت للسجل ✅');
+}
+function grantExt(id, i, mo) {
+  const g = store.get(id); if (!g) return;
+  g.ext = g.ext || {}; const k = i + '_' + mo;
+  g.ext[k] = (g.ext[k] || 0) + 3 * 86400000;
+  store.put(g); renderDash(id);
+  toast('اتمنحت مهلة ٣ أيام (خاصة بيك، مش بتظهر للأعضاء)');
+}
+// payment state: ontime / late / due / grace / over
+function payState(g, i, mo) {
+  const k = i + '_' + mo;
+  const gr = graceOf(g) * 86400000 + ((g.ext && g.ext[k]) || 0);
+  const due = periodEnd(g, mo);
+  if (g.paid[k]) {
+    const at = g.paidAt && g.paidAt[k];
+    if (at && at > due + gr) return 'late';
+    return 'ontime';
+  }
+  const now = Date.now();
+  if (now <= due) return 'due';
+  if (now <= due + gr) return 'grace';
+  return 'over';
+}
+const PST = { ontime: ['pst ok', 'دفع في المعاد ✓'], late: ['pst late', 'دفع بعد الميعاد'], due: ['pst wait', 'لسه'], grace: ['pst wait', 'في فترة السماح'], over: ['pst over', 'لسه ماتسجلش'] };
+const RULES = {
+  random: ['سحب عشوائي موثّق', 'الترتيب اتحدد بسحب عشوائي من التطبيق وقت إنشاء الجمعية، والنتيجة متسجلة في السجل تحت.'],
+  join: ['بترتيب الانضمام', 'الترتيب هو ترتيب دخول الأعضاء الجمعية: اللي دخل الأول بيقبض الأول.'],
+  org: ['المنظم حدد الترتيب', 'المنظم حدد الترتيب قبل البداية وأعلنه لكل الأعضاء.']
+};
+const RULE_LOCK = 'القاعدة اتقفلت وقت الإنشاء: مفيش عوامل مخفية ومفيش تغيير بأثر رجعي. أي تبديل لازم يعدّي على الموافقات ويتسجل.';
+function ruleCard(g) {
+  if (!g.rule || !RULES[g.rule.t]) return '';
+  return `<div class="card"><div class="sec-t">قاعدة الترتيب 📜</div>
+    <div class="rulebox"><b>${RULES[g.rule.t][0]}</b><br>${RULES[g.rule.t][1]}<br><small style="color:#6b3a38">${RULE_LOCK}</small></div></div>`;
+}
+function logCard(g, extra) {
+  const L = (g.log || []).slice().reverse();
+  return `<div class="card"><div class="sec-t">سجل التغييرات 🗒️</div>
+    ${extra || ''}
+    ${L.length ? L.slice(0, 40).map(e => `<div class="logrow">${esc(e.x)}<small>${tsDate(e.ts)} · ${new Date(e.ts).toLocaleTimeString('ar-EG', {hour: '2-digit', minute: '2-digit'})}</small></div>`).join('') : '<p class="mini">لسه مفيش تغييرات.</p>'}
+    ${L.length > 40 ? `<p class="mini">بيظهر آخر ${fmt(40)} سطر.</p>` : ''}
+    <p class="mini">السجل بيتضاف عليه بس: مفيش حاجة بتتعدّل أو بتتمسح. أي تصحيح بيتسجل كسطر جديد.</p></div>`;
+}
 const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const dec = s => JSON.parse(decodeURIComponent(escape(atob(s))));
 
@@ -153,12 +300,28 @@ async function fsPush(g) {
   if (!g || g.id === 'demo') return;
   try {
     const a = await fsEnsureAuth();
-    await fetch(FS.base + '/' + g.id, {
-      method: 'PATCH',
-      headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + a.idToken},
-      body: JSON.stringify({ fields: { owner: {stringValue: a.uid}, data: {stringValue: JSON.stringify(g)} } })
-    });
+    for (let attempt = 0; attempt < 3; attempt++) {
+      let ut = null, rin = [];
+      const rr = await fetch(FS.base + '/' + g.id);
+      if (rr.ok) {
+        const d = await rr.json(); ut = d.updateTime;
+        try { rin = JSON.parse(d.fields.data.stringValue).inbox || []; } catch(e) {}
+      }
+      const proc = g.proc || {};
+      const out = Object.assign({}, g); delete out.ext;
+      out.inbox = rin.filter(e => e && e.id && !proc[e.id]).slice(-300);
+      const keys = Object.keys(proc); if (keys.length > 300) { const np = {}; keys.slice(-300).forEach(k => np[k] = 1); out.proc = np; }
+      const q = '?updateMask.fieldPaths=owner&updateMask.fieldPaths=data' + (ut ? '&currentDocument.updateTime=' + encodeURIComponent(ut) : '');
+      const r = await fetch(FS.base + '/' + g.id + q, {
+        method: 'PATCH',
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + a.idToken},
+        body: JSON.stringify({ fields: { owner: {stringValue: a.uid}, data: {stringValue: JSON.stringify(out)} } })
+      });
+      if (r.ok) return true;
+      if (r.status !== 400 && r.status !== 409) return false;
+    }
   } catch(e) {}
+  return false;
 }
 async function fsDelete(id) {
   if (id === 'demo') return;
@@ -283,7 +446,7 @@ function memberStats() {
         const at = g.paidAt && g.paidAt[k];
         if (!at) return;
         if (at > s.last) s.last = at;
-        if (at <= periodEnd(g, mo)) s.ontime++; else s.late++;
+        if (at <= periodEnd(g, mo) + graceOf(g) * 86400000 + ((g.ext && g.ext[k]) || 0)) s.ontime++; else s.late++;
       });
     });
   });
@@ -295,21 +458,21 @@ function renderMembers() {
     const s = st[nm];
     const timed = s.ontime + s.late;
     return { nm, s, timed, pct: timed ? s.ontime / timed : -1 };
-  }).sort((a, b) => (a.s.late - b.s.late) || (b.pct - a.pct) || (b.s.total - a.s.total));
+  }).sort((a, b) => a.nm.localeCompare(b.nm, 'ar'));
   $('#app').innerHTML = `
-    <header><h1>سجل التزام الأعضاء 📊</h1>
-    <p>الملتزم فوق والمتأخر تحت، عبر كل جمعياتك. عشان تعرف تدخل مين الجمعية الجاية.</p></header>
+    <header><h1>سجل الدفعات 📊</h1>
+    <p>معلومة ليك إنت بس عن مواعيد الدفع عبر جمعياتك. مش بتأثر على ترتيب القبض ومش بتظهر لحد.</p></header>
     <div class="card">
       ${arr.length ? arr.map(x => {
         const s = x.s;
-        const badge = s.late > 0 ? '<span class="badge done">اتأخر ' + fmt(s.late) + (s.late > 2 ? ' مرات' : ' مرة') + '</span>'
-          : (x.timed > 0 ? '<span class="badge now">ملتزم ✓</span>' : '<span class="badge wait">التوقيت لسه مش متسجل</span>');
+        const badge = s.late > 0 ? '<span class="pst late">دفع بعد الميعاد ' + fmt(s.late) + (s.late > 2 ? ' مرات' : ' مرة') + '</span>'
+          : (x.timed > 0 ? '<span class="pst ok">كله في المعاد</span>' : '<span class="pst wait">التوقيت لسه مش متسجل</span>');
         return `<div class="linkitem">
           <div><b>${esc(x.nm)}</b><small>${fmt(Object.keys(s.gamayas).length)} ${Object.keys(s.gamayas).length > 2 ? 'جمعيات' : 'جمعية'} · ${fmt(s.total)} دفعة${s.last ? ' · آخرها ' + tsDate(s.last) : ''}</small></div>
           <div style="text-align:left">${badge}${x.timed ? `<small style="display:block;color:#7a4a45;margin-top:4px">في المعاد ${fmt(s.ontime)} من ${fmt(x.timed)}</small>` : ''}</div>
         </div>`; }).join('') : '<p class="mini">لسه مفيش دفعات متسجلة في جمعياتك.</p>'}
     </div>
-    <p class="note">تاريخ الدفع بيتسجل من دلوقتي أول ما تعلّم صح على أي دفعة.</p>
+    <p class="note">الأسماء بالترتيب الأبجدي. تاريخ الدفع بيتسجل أول ما تعلّم صح على أي دفعة.</p>
     <div class="tabs"><button class="ghost" onclick="location.hash=''">جمعياتي</button></div>`;
 }
 function toast(msg) {
@@ -388,17 +551,33 @@ function renderNew() {
       <label>عدد الأعضاء</label>
       <input id="gcount" type="number" min="2" max="60" inputmode="numeric" placeholder="مثال: 10" oninput="memberInputs()">
       <div id="mnames"></div>
+      <label>طريقة ترتيب القبض (بتتقفل ومبتتغيرش)</label>
+      <select id="grule" onchange="ruleChanged()">
+        <option value="join">بترتيب الانضمام (اللي كتبته فوق)</option>
+        <option value="random">سحب عشوائي موثّق</option>
+        <option value="org">أنا (المنظم) حددت الترتيب</option>
+      </select>
+      <p class="mini" id="ruleHint" style="text-align:right;margin:-4px 0 12px"></p>
+      <label>أيام السماح بعد ميعاد الدفع</label>
+      <input id="ggrace" type="number" min="0" max="14" inputmode="numeric" value="2">
+      <p class="mini" style="text-align:right;margin:-4px 0 12px">التأخير مبيغيّرش الترتيب ومبيتعلنش على حد. بيتسجل عندك بس كمعلومة.</p>
       <button onclick="createGamaya()">احفظ الجمعية</button>
       <button class="ghost" style="margin-top:8px" onclick="location.hash=''">رجوع</button>
     </div>
-    <p class="note">ترتيب الأسماء هو ترتيب القبض: الأول يقبض في شهر البداية.</p>`;
+    <p class="note">لو اخترت «بترتيب الانضمام» أو «أنا حددت»: ترتيب الأسماء هو ترتيب القبض، والأول يقبض أول دور. لو اخترت السحب العشوائي هيتعمل بعد الحفظ ويتسجل.</p>`;
+  ruleChanged();
 }
 function memberInputs() {
   const n = Math.min(60, Math.max(0, parseInt($('#gcount').value) || 0));
   $('#mnames').innerHTML = Array.from({length: n}, (_, i) =>
     `<label>الدور ${fmt(i+1)}</label><input class="mname" placeholder="اسم العضو رقم ${fmt(i+1)}">`).join('');
 }
+function ruleChanged() {
+  const t = $('#grule').value;
+  $('#ruleHint').textContent = RULES[t][1] + ' بعد الحفظ مفيش تغيير في القاعدة.';
+}
 function freqChanged() {
+  $('#ggrace').value = $('#gfreq').value === 'day' ? 0 : 2;
   const f = $('#gfreq').value;
   const inp = $('#gstart');
   if (f === 'month') { inp.type = 'month'; inp.value = nowYM(); $('#gstartLbl').textContent = 'شهر البداية (أول قبضة)'; }
@@ -411,17 +590,36 @@ function createGamaya() {
   const freq = $('#gfreq').value;
   const members = [...document.querySelectorAll('.mname')].map((x, i) => x.value.trim().slice(0, 60) || 'عضو ' + fmt(i+1));
   if (!name || !amount || amount <= 0 || !start || members.length < 2) { toast('كمّل البيانات الأول 🙏'); return; }
-  const rnd = Array.from(crypto.getRandomValues(new Uint8Array(10)), b => (b % 36).toString(36)).join('');
-  const g = { id: 'g' + Date.now().toString(36) + rnd, name, amount, start, freq, members, collected: {}, paid: {} };
+  const rule = $('#grule').value; const grace = Math.max(0, Math.min(14, parseInt($('#ggrace').value) || 0));
+  let order = members.slice();
+  const g = { id: 'g' + Date.now().toString(36) + rnd(10), name, amount, start, freq, members: order, collected: {}, paid: {}, grace, ver: 0, swaps: [], log: [], proc: {}, rule: { t: rule, at: Date.now() } };
+  logAdd(g, 'create', 'اتعملت الجمعية («' + name + '»، ' + fmt(members.length) + ' أعضاء). قاعدة الترتيب: ' + RULES[rule][0] + '. القاعدة اتقفلت.');
+  if (rule === 'random') {
+    const typed = members.slice();
+    for (let i = order.length - 1; i > 0; i--) {
+      const lim = 256 - (256 % (i + 1)); let b;
+      do { b = crypto.getRandomValues(new Uint8Array(1))[0]; } while (b >= lim);
+      const j = b % (i + 1); [order[i], order[j]] = [order[j], order[i]];
+    }
+    g.members = order;
+    logAdd(g, 'draw', 'اتعمل السحب العشوائي (خوارزمية Fisher-Yates بأرقام عشوائية آمنة من الجهاز، من غير أي عامل تاني). الأسماء قبل السحب: ' + typed.join('، ') + '. الترتيب النهائي: ' + order.map((m, i) => fmt(i + 1) + ') ' + m).join('، '));
+  } else {
+    logAdd(g, 'order', 'الترتيب النهائي: ' + order.map((m, i) => fmt(i + 1) + ') ' + m).join('، '));
+  }
   store.put(g);
   fsPush(g);
   location.hash = '#g=' + g.id;
 }
 
 /* ---------- Organizer dashboard ---------- */
+let dashPoll = null;
 function renderDash(id) {
   const g = store.get(id);
   if (!g) { location.hash = ''; return; }
+  if (!dashPoll && g.id !== 'demo') {
+    ingest(id).then(ch => { if (ch && location.hash === '#g=' + id) renderDash(id); });
+    dashPoll = setInterval(() => { if (location.hash !== '#g=' + id) { clearInterval(dashPoll); dashPoll = null; return; } if (document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName)) return; ingest(id).then(ch => { if (ch && location.hash === '#g=' + id) renderDash(id); }); }, 20000);
+  }
   const n = g.members.length;
   let cur = curPeriod(g);
   if (cur < 0) cur = 0; if (cur > n - 1) cur = n - 1;
@@ -444,15 +642,20 @@ function renderDash(id) {
 
     <div class="card">
       <label>${turnWord(g)} ${curLbl} — مين دفع ومين لسه</label>
-      ${g.members.map((m, i) => `
-        <div class="member ${g.collected[i] ? 'done' : ''} ${i === cur ? 'now' : ''}">
-          <button class="paydot ${g.paid[i + '_' + cur] ? 'on' : ''}" onclick="togglePaid('${g.id}',${i},${cur})">✓</button>
+      ${g.members.map((m, i) => { const ps = payState(g, i, cur); const k = i + '_' + cur; return `
+        <div class="member ${g.collected[i] ? 'done' : ''} ${i === cur ? 'now' : ''}" style="flex-wrap:wrap">
+          <button class="paydot ${g.paid[k] ? 'on' : ''}" onclick="togglePaid('${g.id}',${i},${cur})">✓</button>
           <span class="nm">${esc(m)}</span>
-          <span class="${g.paid[i + '_' + cur] ? 'ok' : 'no'}" style="font-size:15.5px">${g.paid[i + '_' + cur] ? 'دفع' + (g.paidAt && g.paidAt[i + '_' + cur] ? ' ' + shortTs(g.paidAt[i + '_' + cur]) : '') : 'لسه'}</span>
-        </div>`).join('')}
+          <span class="${PST[ps][0]}">${PST[ps][1]}${g.paid[k] && g.paidAt && g.paidAt[k] ? ' ' + shortTs(g.paidAt[k]) : ''}</span>
+          ${(ps === 'grace' || ps === 'over') ? `<button class="ghost sm" onclick="grantExt('${g.id}',${i},${cur})">منح مهلة ٣ أيام</button>` : ''}
+          ${g.ext && g.ext[k] ? '<span class="mini" style="width:100%;text-align:right;margin:0">مهلة ممنوحة (خاصة بيك)</span>' : ''}
+        </div>`; }).join('')}
       <div class="paycnt">دفع ${fmt(paidThis)} من ${fmt(n)} (${fmt(paidThis * g.amount)} من ${fmt(g.amount * n)} جنيه)</div>
       <button class="ghost" style="margin-top:10px" onclick="remindUnpaid('${g.id}')">فكّر اللي لسه مدفعش 📣</button>
+      <p class="mini">الحالات للمعلومة بس: التأخير مبيغيّرش الترتيب ومبيظهرش للأعضاء. فترة السماح ${fmt(graceOf(g))} ${graceOf(g) > 2 && graceOf(g) < 11 ? 'أيام' : 'يوم'}.</p>
     </div>
+    ${ruleCard(g)}
+    ${swapOrgCard(g)}
 
     ${g.id !== 'demo' ? `
     <div class="card" style="text-align:center">
@@ -487,6 +690,7 @@ function renderDash(id) {
       <button class="ghost" style="margin-top:8px" onclick="exportImage('${g.id}')">حمّل الجدول كصورة 🖼️</button>
       <p class="mini">اللينك بيتحدّث عندهم لوحده لما تعدّل أي حاجة. الصورة للي مش بيفتح لينكات.</p>
     </div>
+    ${logCard(g, g.id !== 'demo' ? `<input id="lognote" placeholder="ضيف ملاحظة أو تصحيح للسجل" maxlength="200"><button class="ghost" style="margin-bottom:10px" onclick="addNote('${g.id}')">ضيف للسجل</button>` : '')}
     ${g.archived ? `
     <div class="card" style="text-align:center">
       <p style="font-size:17px;color:#7a4a45;margin-bottom:8px">الجمعية دي في الأرشيف 📦</p>
@@ -500,6 +704,14 @@ function renderDash(id) {
       <button class="ghost" onclick="location.hash=''">جمعياتي</button>
       <button class="danger" onclick="delGamaya('${g.id}')">امسح الجمعية</button>
     </div>`;
+}
+const SWST = { pm: 'مستني موافقة العضو التاني', po: 'العضو التاني وافق — مستني موافقتك' };
+function swapOrgCard(g) {
+  const act = (g.swaps || []).filter(x => x.st === 'pm' || x.st === 'po');
+  return `<div class="card"><div class="sec-t">طلبات تبديل الأدوار 🔁</div>
+    ${act.length ? act.map(x => `<div class="swrow">«${esc(x.an)}» ⇄ «${esc(x.bn)}»<span class="st">${x.st === 'pm' ? 'مستني موافقة «' + esc(x.bn) + '»' : '«' + esc(x.bn) + '» وافق — مستني موافقتك'}</span>
+      <div class="btnrow">${x.st === 'po' ? `<button onclick="orgSwap('${g.id}','${x.id}','ok')">وافق ونفّذ</button>` : ''}<button class="ghost" onclick="orgSwap('${g.id}','${x.id}','no')">ارفض</button></div></div>`).join('') : '<p class="mini">مفيش طلبات تبديل دلوقتي.</p>'}
+    <p class="mini">التبديل بيمشي كده: العضو يطلب ← العضو التاني يوافق ← إنت توافق ← بيتنفّذ ويتسجل قبل/بعد. بيتقفل قبل القبض بـ${lockWord(g)}، ومبينفعش لو حد قبض.</p></div>`;
 }
 function togglePaid(id, i, mo) {
   const g = store.get(id); if (!g) return;
@@ -664,11 +876,22 @@ function paintView(g, live) {
   g.id = String(g.id || '').replace(/[^A-Za-z0-9_-]/g, '');
   g.members = g.members.map(x => String(x).slice(0, 60));
   g.name = String(g.name || '').slice(0, 80);
+  g.paid = g.paid || {}; g.collected = g.collected || {};
+  g.log = Array.isArray(g.log) ? g.log.slice(-250).map(e => ({ ts: +e.ts || 0, k: String(e.k || ''), x: String(e.x || '').slice(0, 240) })) : [];
+  g.swaps = Array.isArray(g.swaps) ? g.swaps.filter(x => x && typeof x.id === 'string').map(x => ({ id: String(x.id).replace(/[^A-Za-z0-9_-]/g, ''), a: +x.a, b: +x.b, an: String(x.an || '').slice(0, 60), bn: String(x.bn || '').slice(0, 60), st: String(x.st || ''), ts: +x.ts || 0 })) : [];
+  g.inbox = Array.isArray(g.inbox) ? g.inbox.filter(e => e && typeof e.id === 'string').slice(-300).map(e => ({ id: String(e.id).replace(/[^A-Za-z0-9_-]/g, ''), ts: +e.ts || 0, t: String(e.t || ''), i: e.i, j: e.j, v: e.v, s: String(e.s || '').replace(/[^A-Za-z0-9_-]/g, ''), k: e.k })) : [];
+  g.proc = g.proc && typeof g.proc === 'object' ? g.proc : {};
+  VIEWG = g;
+  const c = live ? deriveView(g) : g;
   const n = g.members.length;
   let cur = curPeriod(g);
   if (cur < 0) cur = 0; if (cur > n - 1) cur = n - 1;
   const curLbl = periodLabel(g, cur);
   const remaining = n - cur - 1;
+  const meName = localStorage.getItem('me_' + g.id) || '';
+  const meIdx = c.members.indexOf(meName);
+  const pend = (c.swaps || []).filter(x => x.st === 'pm' || x.st === 'po');
+  const others = c.members.map((m, i) => i).filter(i => i !== meIdx && !c.collected[i]);
   $('#app').innerHTML = `
     <header><div class="coin">🪙</div><h1>${esc(g.name)}</h1>
     <p>جمعية ${n} أعضاء · القبضة ${fmt(g.amount * n)} جنيه كل ${FREQ[freqOf(g)].word}</p></header>
@@ -688,6 +911,26 @@ function paintView(g, live) {
         </div>`).join('')}
       <p class="mini">علامة الصح جنب الاسم = دفع ${turnWord(g)} ${curLbl}</p>
     </div>
+    ${ruleCard(g)}
+    ${live ? `
+    <div class="card"><div class="sec-t">طلبات تبديل الأدوار 🔁</div>
+      ${pend.length ? pend.map(x => `<div class="swrow">«${esc(x.an)}» ⇄ «${esc(x.bn)}»<span class="st">${x.st === 'pm' ? 'مستني موافقة «' + esc(x.bn) + '»' : '«' + esc(x.bn) + '» وافق — مستني موافقة المنظم'}</span>
+        ${meIdx >= 0 && x.st === 'pm' && meIdx === x.b ? `<div class="btnrow"><button onclick="ackSwap('${g.id}','${x.id}',1)">أوافق</button><button class="ghost" onclick="ackSwap('${g.id}','${x.id}',0)">أرفض</button></div>` : ''}
+        ${meIdx >= 0 && meIdx === x.a ? `<div class="btnrow"><button class="ghost" onclick="cancelSwap('${g.id}','${x.id}')">الغي طلبي</button></div>` : ''}</div>`).join('') : '<p class="mini">مفيش طلبات تبديل دلوقتي.</p>'}
+      <p class="mini">التبديل: العضو يطلب ← العضو التاني يوافق ← المنظم يوافق وينفّذ. بيتقفل قبل القبض بـ${lockWord(g)}، ومبينفعش لو حد قبض.</p>
+    </div>
+    <div class="card"><div class="sec-t">طلباتي ✋</div>
+      <label>أنا مين؟</label>
+      <select id="meSel" onchange="setMe('${g.id}')"><option value="">اختار اسمك…</option>${g.members.map(m => `<option value="${esc(m)}" ${m === meName ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>
+      ${meIdx >= 0 ? `
+      <label>عاوز أبدّل دوري مع</label>
+      <select id="swWith"><option value="">اختار العضو…</option>${others.map(i => `<option value="${i}">${esc(c.members[i])} (دور ${fmt(i + 1)})</option>`).join('')}</select>
+      <button class="ghost" onclick="reqSwap('${g.id}')">ابعت طلب التبديل 🔁</button>
+      <div style="height:14px"></div>
+      <button class="ghost" onclick="needTime('${g.id}')">محتاج مهلة في الدفع ⏳</button>
+      <p class="mini">«محتاج مهلة» بتوصل للمنظم لوحده كإشعار خاص، ومش بتظهر لحد تاني. مفيش حاجة بتتغير في ترتيبك.</p>` : '<p class="mini">اختار اسمك الأول عشان تطلب تبديل أو مهلة.</p>'}
+    </div>` : ''}
+    ${logCard(live ? c : g)}
     <div class="card">
       <label>إشعارات الموبايل 🔔</label>
       <select id="subName"><option value="">اختار اسمك…</option>${g.members.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('')}</select>
@@ -695,6 +938,69 @@ function paintView(g, live) {
       <p class="mini">هيوصلك إشعار على موبايلك لما يجي دورك تقبض، وتذكير لو اتأخرت في الدفع — حتى والتطبيق مقفول.</p>
     </div>
     <p class="note">دي صفحة مشاهدة بس. أي تعديل بيتم من المنظم.${live ? '<br>بتتحدّث لوحدها كل شوية.' : ''}</p>`;
+}
+
+let VIEWG = null;
+function deriveView(g) {
+  const c = JSON.parse(JSON.stringify(g));
+  let loc = []; try { loc = JSON.parse(localStorage.getItem('lev_' + g.id) || '[]'); } catch(e) {}
+  const have = {}; (g.inbox || []).forEach(e => have[e.id] = 1);
+  loc = loc.filter(e => e && !have[e.id] && !g.proc[e.id] && Date.now() - e.ts < 86400000);
+  localStorage.setItem('lev_' + g.id, JSON.stringify(loc));
+  (g.inbox || []).concat(loc).sort((a, b) => a.ts - b.ts).forEach(e => applyEvent(c, e));
+  return c;
+}
+function setMe(gid) { const v = $('#meSel').value; if (v) localStorage.setItem('me_' + gid, v); else localStorage.removeItem('me_' + gid); if (VIEWG) paintView(VIEWG, true); }
+async function evSend(gid, member, local) {
+  const token = 'e' + rnd(30);
+  const r = await fetch('https://firestore.googleapis.com/v1/projects/hekayet-hobna/databases/(default)/documents/gamaya_subs', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ fields: { gamayaId: {stringValue: gid}, token: {stringValue: token}, member: {stringValue: member} } })
+  });
+  if (!r.ok) throw new Error('ev ' + r.status);
+  if (local) {
+    let loc = []; try { loc = JSON.parse(localStorage.getItem('lev_' + gid) || '[]'); } catch(e) {}
+    loc.push(Object.assign({ id: token, ts: Date.now() }, local));
+    localStorage.setItem('lev_' + gid, JSON.stringify(loc));
+  }
+  return token;
+}
+function meIndex(gid) { if (!VIEWG) return -1; return VIEWG.members.indexOf(localStorage.getItem('me_' + gid) || ''); }
+async function reqSwap(gid) {
+  const g = VIEWG; if (!g) return;
+  const c = deriveView(g), me = meIndex(gid), w = parseInt($('#swWith').value);
+  if (me < 0) { toast('اختار اسمك الأول'); return; }
+  if (isNaN(w)) { toast('اختار العضو اللي عاوز تبدّل معاه'); return; }
+  const why = swapBlock(c, me, w);
+  if (why) { toast('مينفعش: ' + why); return; }
+  try {
+    const v = g.ver || 0;
+    await evSend(gid, 'E|sr|' + me + '|' + w + '|' + v, { t: 'sr', i: me, j: w, v });
+    toast('الطلب اتبعت ✅ مستني موافقة ' + c.members[w]);
+    paintView(g, true);
+  } catch(e) { toast('حصلت مشكلة — جرب تاني'); }
+}
+async function ackSwap(gid, sid, ok) {
+  const g = VIEWG; if (!g) return; const me = meIndex(gid); if (me < 0) return;
+  try { await evSend(gid, 'E|sa|' + sid + '|' + (ok ? 1 : 0) + '|' + me, { t: 'sa', s: sid, k: ok ? 1 : 0, i: me }); toast(ok ? 'وافقت ✅ باقي موافقة المنظم' : 'رفضت الطلب'); paintView(g, true); }
+  catch(e) { toast('حصلت مشكلة — جرب تاني'); }
+}
+async function cancelSwap(gid, sid) {
+  const g = VIEWG; if (!g) return; const me = meIndex(gid); if (me < 0) return;
+  try { await evSend(gid, 'E|sc|' + sid + '|' + me, { t: 'sc', s: sid, i: me }); toast('الطلب اتلغى'); paintView(g, true); }
+  catch(e) { toast('حصلت مشكلة — جرب تاني'); }
+}
+async function needTime(gid) {
+  const g = VIEWG; if (!g) return; const me = meIndex(gid); if (me < 0) { toast('اختار اسمك الأول'); return; }
+  let cur = curPeriod(g); if (cur < 0) cur = 0; if (cur > g.members.length - 1) cur = g.members.length - 1;
+  if (!(g.fcmTokens && g.fcmTokens.length)) {
+    const msg = 'السلام عليكم، محتاج مهلة بسيطة في دفعة جمعية «' + g.name + '» 🙏';
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+    toast('المنظم لسه مفعّلش الإشعارات — ابعتله الرسالة بنفسك على واتساب');
+    return;
+  }
+  try { await evSend(gid, 'E|mt|' + me + '|' + cur); toast('اتبعت للمنظم لوحده 🙏'); }
+  catch(e) { toast('حصلت مشكلة — جرب تاني'); }
 }
 
 /* ---------- Quick calculator (v1) ---------- */
@@ -767,6 +1073,7 @@ function bindInstall() {
 
 /* ---------- Router ---------- */
 function route() {
+  if (dashPoll) { clearInterval(dashPoll); dashPoll = null; }
   if (viewPoll) { clearInterval(viewPoll); viewPoll = null; }
   const h = location.hash;
   if (h.startsWith('#v=')) renderView(h.slice(3));
