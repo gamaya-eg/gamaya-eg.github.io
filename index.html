@@ -80,6 +80,8 @@
   .logrow small { display: block; color: #7a4a45; font-size: 14px; }
   .swrow { padding: 10px 6px; border-bottom: 2px dotted #ffd6dd; font-size: 17.5px; line-height: 1.7; }
   .swrow:last-child { border-bottom: none; }
+  .tag { display:inline-block; background:#fff3cd; color:#6b4e00; border-radius:12px; padding:1px 10px; font-size:14px; margin-inline-start:6px; font-weight:600; }
+  .dnote { background:#fff8f0; border-radius:10px; padding:6px 10px; margin:4px 0; font-size:15px; color:#5b3a36; }
   .swrow .st { display: block; color: #7a4a45; font-size: 15px; }
   .btnrow { display: flex; gap: 8px; margin-top: 8px; }
   .btnrow button { padding: 9px; font-size: 17px; box-shadow: none; }
@@ -174,8 +176,139 @@ function applyEvent(g, e) {
     } else if (e.t === 'sc' && (sw.st === 'pm' || sw.st === 'po') && e.i === sw.a) {
       sw.st = 'cx'; logAdd(g, 'can', '«' + sw.an + '» لغى طلب التبديل مع «' + sw.bn + '»', ts);
     }
+  } else if (e.t === 'do' || e.t === 'dr' || e.t === 'dv') { applyDispute(g, e, ts); }
+}
+
+const b64e = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+function refOk(g, r) {
+  const m = /^p:(\d{1,3}):(\d{1,3})$|^c:(\d{1,3})$|^s:([A-Za-z0-9_-]{10,60})$/.exec(r || ''); if (!m) return false;
+  const n = g.members.length;
+  if (m[1] !== undefined) return +m[1] < n && +m[2] < n;
+  if (m[3] !== undefined) return +m[3] < n && !!g.collected[+m[3]];
+  const sw = (g.swaps || []).find(x => x.id === m[4]); return !!sw && sw.st === 'dn';
+}
+function refParties(g, r) {
+  const p = String(r).split(':');
+  if (p[0] === 'p' || p[0] === 'c') return [+p[1]];
+  const sw = (g.swaps || []).find(x => x.id === p[1]); return sw ? [sw.a, sw.b] : [];
+}
+function refLabel(g, r) {
+  const p = String(r).split(':'), m = g.members;
+  if (p[0] === 'p') return 'دفعة «' + m[+p[1]] + '» — ' + periodLabel(g, +p[2]);
+  if (p[0] === 'c') return 'قبض «' + m[+p[1]] + '»';
+  const sw = (g.swaps || []).find(x => x.id === p[1]); return sw ? 'تبديل «' + sw.an + '» ⇄ «' + sw.bn + '»' : 'تبديل';
+}
+const dispFor = (g, r) => (g.disputes || []).find(d => d.r === r && d.st === 'op');
+function dispNeutral(g, d) { const ex = [d.by].concat(refParties(g, d.r)); return g.members.map((x, i) => i).filter(i => ex.indexOf(i) < 0); }
+function dispInfo(g, d) {
+  const nt = dispNeutral(g, d), q = Math.min(2, nt.length); let k = 0, a = 0;
+  nt.forEach(i => { if (d.vt && d.vt[i] === 1) k++; else if (d.vt && d.vt[i] === 0) a++; });
+  const cast = k + a, need = Math.max(0, q - cast);
+  return { nn: nt.length, q, k, a, cast, need, only: need > 0 ? null : (k > a ? 'keep' : (a > k ? 'accept' : null)) };
+}
+function applyDispute(g, e, ts) {
+  const m = g.members; g.disputes = g.disputes || [];
+  const vi = i => Number.isInteger(i) && i >= 0 && i < m.length;
+  if (e.t === 'do') {
+    const r = String(e.r || ''); if (!vi(e.i) || !refOk(g, r) || dispFor(g, r)) return;
+    const op = g.disputes.filter(d => d.st === 'op');
+    if (op.length >= 15 || op.filter(d => d.by === e.i).length >= 2) return;
+    g.disputes.push({ id: e.id, r, by: e.i, n: String(e.n || '').slice(0, 80), st: 'op', ts, rep: [], vt: {} });
+    while (g.disputes.length > 40) { const k = g.disputes.findIndex(d => d.st !== 'op'); if (k < 0) break; g.disputes.splice(k, 1); }
+    logAdd(g, 'dsp', '«' + m[e.i] + '» طلب مراجعة لـ' + refLabel(g, r) + ' — بقت «قيد المراجعة» والباقي ماشي عادي', ts);
+  } else {
+    const d = g.disputes.find(x => x.id === e.d && x.st === 'op'); if (!d || !vi(e.i)) return;
+    if (e.t === 'dr') {
+      if (refParties(g, d.r).indexOf(e.i) < 0 || d.rep.length >= 4) return;
+      d.rep.push({ i: e.i, x: String(e.x || '').slice(0, 80), ts });
+      logAdd(g, 'dsp', '«' + m[e.i] + '» رد على طلب المراجعة (' + refLabel(g, d.r) + ')', ts);
+    } else if (e.t === 'dv') {
+      if (dispNeutral(g, d).indexOf(e.i) < 0) return;
+      const first = d.vt[e.i] === undefined; d.vt[e.i] = e.k ? 1 : 0;
+      if (first) logAdd(g, 'dsp', 'عضو محايد صوّت على مراجعة ' + refLabel(g, d.r) + ' (الأصوات: ' + fmt(Object.keys(d.vt).length) + ')', ts);
+    }
   }
 }
+function orgDecide(id, did, act) {
+  const g = store.get(id); if (!g) return;
+  const d = (g.disputes || []).find(x => x.id === did && x.st === 'op'); if (!d) return;
+  const a = dispInfo(g, d);
+  if (a.need > 0) { toast('لسه محتاج ' + fmt(a.need) + ' صوت من الأعضاء قبل القرار'); return; }
+  if (a.only && a.only !== act) { toast('القرار لازم يمشي مع تصويت الأعضاء'); return; }
+  d.st = 'cl'; d.dec = act; d.dts = Date.now(); d.tl = { k: a.k, a: a.a, nn: a.nn };
+  logAdd(g, 'dsp', 'اتقفلت مراجعة ' + refLabel(g, d.r) + ': ' + (act === 'keep' ? 'التسجيل فضل زي ما هو' : 'الاعتراض اتقبل، والتصحيح بيتسجل كإدخال جديد') + (a.nn ? ' (تصويت المحايدين: ' + fmt(a.k) + ' مع التسجيل، ' + fmt(a.a) + ' مع الاعتراض)' : ' (مفيش أعضاء محايدين، القرار من المنظم)'));
+  store.put(g); renderDash(id); fsPush(g);
+  toast('اتسجل القرار في السجل ✅');
+}
+function dispOrgCard(g) {
+  const ds = g.disputes || [], op = ds.filter(d => d.st === 'op'), cl = ds.filter(d => d.st === 'cl').slice(-3).reverse();
+  const row = d => {
+    const a = dispInfo(g, d), by = g.members[d.by] || '';
+    return `<div class="swrow"><b>${esc(refLabel(g, d.r))}</b> <span class="tag">🔎 قيد المراجعة</span>
+      <span class="st">طلبها «${esc(by)}»${d.n ? ' — ملحوظته: ' + esc(d.n) : ''}</span>
+      ${d.rep.map(x => `<div class="dnote">رد «${esc(g.members[x.i] || '')}»: ${esc(x.x || 'بدون نص')}</div>`).join('')}
+      <span class="st">أصوات المحايدين: ${fmt(a.cast)} من ${fmt(a.nn)} (مع التسجيل ${fmt(a.k)} · مع الاعتراض ${fmt(a.a)})${a.need > 0 ? ' — محتاج ' + fmt(a.need) + ' صوت قبل ما تقرر' : ''}</span>
+      <div class="btnrow"><button ${a.need > 0 || a.only === 'accept' ? 'disabled style="opacity:.45"' : ''} onclick="orgDecide('${g.id}','${d.id}','keep')">التسجيل صح</button><button class="ghost" ${a.need > 0 || a.only === 'keep' ? 'disabled style="opacity:.45"' : ''} onclick="orgDecide('${g.id}','${d.id}','accept')">اقبل الاعتراض</button></div></div>`;
+  };
+  return `<div class="card"><div class="sec-t">طلبات المراجعة 🔎</div>
+    ${op.length ? op.map(row).join('') : '<p class="mini">مفيش طلبات مراجعة دلوقتي.</p>'}
+    ${cl.length ? '<p class="mini">اتقفلت قريب:</p>' + cl.map(d => `<div class="swrow">${esc(refLabel(g, d.r))}<span class="st">${d.dec === 'keep' ? 'التسجيل فضل زي ما هو' : 'الاعتراض اتقبل'}</span></div>`).join('') : ''}
+    <p class="mini">أي عضو يقدر يطلب مراجعة لدفعة أو تبديل أو قبض. الحاجة بتبقى «قيد المراجعة» من غير ما الجمعية تتجمّد. القرار بتاخده بعد تصويت الأعضاء المحايدين (اتنين على الأقل، أو كلهم لو أقل) وبيمشي مع الأغلبية. لو الاعتراض اتقبل، صحّح بنفسك والتصحيح بيتسجل كإدخال جديد.</p></div>`;
+}
+function dispViewCard(c, g, me) {
+  const ds = c.disputes || [], op = ds.filter(d => d.st === 'op'), cl = ds.filter(d => d.st === 'cl').slice(-3).reverse();
+  const row = d => {
+    const a = dispInfo(c, d), by = c.members[d.by] || '', par = refParties(c, d.r), inv = me >= 0 && (me === d.by || par.indexOf(me) >= 0);
+    const neutral = me >= 0 && dispNeutral(c, d).indexOf(me) >= 0, myv = neutral ? d.vt[me] : undefined;
+    return `<div class="swrow"><b>${esc(refLabel(c, d.r))}</b> <span class="tag">🔎 قيد المراجعة</span>
+      <span class="st">طلبها «${esc(by)}» · الحاجة لسه ماشية عادي لحد القرار</span>
+      ${inv && d.n ? `<div class="dnote">الملحوظة: ${esc(d.n)}</div>` : ''}
+      ${inv ? d.rep.map(x => `<div class="dnote">رد «${esc(c.members[x.i] || '')}»: ${esc(x.x || 'بدون نص')}</div>`).join('') : ''}
+      ${me >= 0 && par.indexOf(me) >= 0 && d.rep.length < 4 ? `<input type="text" id="dr_${d.id}" maxlength="60" placeholder="ردّك (اختياري)"><div class="btnrow"><button class="ghost" onclick="replyDispute('${c.id}','${d.id}')">ابعت الرد</button></div>` : ''}
+      ${neutral ? `<span class="st">إنت عضو محايد — صوتك بيساعد في القرار${myv !== undefined ? ' (صوّتّ: ' + (myv ? 'التسجيل صح' : 'الاعتراض في محله') + ')' : ''}</span><div class="btnrow"><button class="ghost" onclick="voteDispute('${c.id}','${d.id}',1)">التسجيل صح</button><button class="ghost" onclick="voteDispute('${c.id}','${d.id}',0)">الاعتراض في محله</button></div>` : ''}
+      <span class="st">اللي صوّتوا لحد دلوقتي: ${fmt(Object.keys(d.vt || {}).length)}</span></div>`;
+  };
+  return `<div class="card"><div class="sec-t">طلبات المراجعة 🔎</div>
+    ${op.length ? op.map(row).join('') : '<p class="mini">مفيش حاجة قيد المراجعة دلوقتي.</p>'}
+    ${cl.map(d => `<div class="swrow">${esc(refLabel(c, d.r))}<span class="st">اتقفلت: ${d.dec === 'keep' ? 'التسجيل فضل زي ما هو' : 'الاعتراض اتقبل'}</span></div>`).join('')}
+    <p class="mini">القرار بيتاخد بعد تصويت الأعضاء المحايدين، مش من المنظم لوحده. الملحوظات بتظهر للمعنيين بس.</p></div>`;
+}
+function dispForm(c, me, cur) {
+  if (me < 0) return '';
+  const opts = [];
+  c.members.forEach((m, i) => { const r = 'p:' + i + ':' + cur; if (!dispFor(c, r)) opts.push([r, 'دفعة «' + m + '» — ' + periodLabel(c, cur) + (c.paid[i + '_' + cur] ? ' (متسجلة)' : ' (لسه مش متسجلة)')]); });
+  (c.swaps || []).filter(x => x.st === 'dn').slice(-5).forEach(x => { const r = 's:' + x.id; if (!dispFor(c, r)) opts.push([r, 'تبديل «' + x.an + '» ⇄ «' + x.bn + '»']); });
+  c.members.forEach((m, i) => { const r = 'c:' + i; if (c.collected[i] && !dispFor(c, r)) opts.push([r, 'قبض «' + m + '»']); });
+  return `<div class="card"><div class="sec-t">اعتراض / طلب مراجعة 🔎</div>
+    <label>عاوز تراجع إيه؟</label>
+    <select id="dItem"><option value="">اختار…</option>${opts.map(o => `<option value="${o[0]}">${esc(o[1])}</option>`).join('')}</select>
+    <label>ملحوظة (اختياري — بتظهر للمعنيين والمنظم بس)</label>
+    <input type="text" id="dNote" maxlength="60" placeholder="مثلاً: أنا دفعت يوم ٣">
+    <button class="ghost" onclick="reqDispute('${c.id}')">ابعت طلب المراجعة 🔎</button>
+    <p class="mini">مفيش حاجة بتتجمّد ومفيش حد بيتلام. الأعضاء المحايدين بيراجعوا والمنظم بيسجّل القرار.</p></div>`;
+}
+async function reqDispute(gid) {
+  const g = VIEWG; if (!g) return; const c = deriveView(g), me = meIndex(gid);
+  const r = $('#dItem').value, note = ($('#dNote').value || '').trim().slice(0, 60);
+  if (me < 0) { toast('اختار اسمك الأول'); return; }
+  if (!r) { toast('اختار الحاجة اللي عاوز تراجعها'); return; }
+  if (dispFor(c, r)) { toast('في طلب مراجعة شغال عليها بالفعل'); return; }
+  if ((c.disputes || []).filter(d => d.st === 'op' && d.by === me).length >= 2) { toast('عندك طلبين مراجعة شغالين، استنى قرارهم'); return; }
+  try { await evSend(gid, 'E|do|' + r + '|' + me + '|' + b64e(note), { t: 'do', r, i: me, n: note }); toast('طلب المراجعة اتبعت ✅'); paintView(g, true); }
+  catch (e) { toast('حصلت مشكلة — جرب تاني'); }
+}
+async function replyDispute(gid, did) {
+  const g = VIEWG; if (!g) return; const me = meIndex(gid); if (me < 0) return;
+  const x = (document.getElementById('dr_' + did).value || '').trim().slice(0, 60);
+  try { await evSend(gid, 'E|dr|' + did + '|' + me + '|' + b64e(x), { t: 'dr', d: did, i: me, x }); toast('الرد اتبعت ✅'); paintView(g, true); }
+  catch (e) { toast('حصلت مشكلة — جرب تاني'); }
+}
+async function voteDispute(gid, did, k) {
+  const g = VIEWG; if (!g) return; const me = meIndex(gid); if (me < 0) return;
+  try { await evSend(gid, 'E|dv|' + did + '|' + me + '|' + k, { t: 'dv', d: did, i: me, k }); toast('صوتك اتسجل ✅'); paintView(g, true); }
+  catch (e) { toast('حصلت مشكلة — جرب تاني'); }
+}
+
 async function ingest(id) {
   const g = store.get(id); if (!g || g.id === 'demo') return false;
   let r; try { r = await fsGet(id); } catch(e) { return false; }
@@ -656,6 +789,7 @@ function renderDash(id) {
     </div>
     ${ruleCard(g)}
     ${swapOrgCard(g)}
+    ${dispOrgCard(g)}
 
     ${g.id !== 'demo' ? `
     <div class="card" style="text-align:center">
@@ -879,7 +1013,8 @@ function paintView(g, live) {
   g.paid = g.paid || {}; g.collected = g.collected || {};
   g.log = Array.isArray(g.log) ? g.log.slice(-250).map(e => ({ ts: +e.ts || 0, k: String(e.k || ''), x: String(e.x || '').slice(0, 240) })) : [];
   g.swaps = Array.isArray(g.swaps) ? g.swaps.filter(x => x && typeof x.id === 'string').map(x => ({ id: String(x.id).replace(/[^A-Za-z0-9_-]/g, ''), a: +x.a, b: +x.b, an: String(x.an || '').slice(0, 60), bn: String(x.bn || '').slice(0, 60), st: String(x.st || ''), ts: +x.ts || 0 })) : [];
-  g.inbox = Array.isArray(g.inbox) ? g.inbox.filter(e => e && typeof e.id === 'string').slice(-300).map(e => ({ id: String(e.id).replace(/[^A-Za-z0-9_-]/g, ''), ts: +e.ts || 0, t: String(e.t || ''), i: e.i, j: e.j, v: e.v, s: String(e.s || '').replace(/[^A-Za-z0-9_-]/g, ''), k: e.k })) : [];
+  g.inbox = Array.isArray(g.inbox) ? g.inbox.filter(e => e && typeof e.id === 'string').slice(-300).map(e => ({ id: String(e.id).replace(/[^A-Za-z0-9_-]/g, ''), ts: +e.ts || 0, t: String(e.t || ''), i: e.i, j: e.j, v: e.v, s: String(e.s || '').replace(/[^A-Za-z0-9_-]/g, ''), k: e.k, r: String(e.r || '').replace(/[^A-Za-z0-9_:-]/g, '').slice(0, 80), n: String(e.n || '').slice(0, 80), d: String(e.d || '').replace(/[^A-Za-z0-9_-]/g, ''), x: String(e.x || '').slice(0, 80) })) : [];
+  g.disputes = Array.isArray(g.disputes) ? g.disputes.filter(d => d && typeof d.id === 'string').slice(-40).map(d => ({ id: String(d.id).replace(/[^A-Za-z0-9_-]/g, ''), r: String(d.r || '').replace(/[^A-Za-z0-9_:-]/g, '').slice(0, 80), by: +d.by, n: String(d.n || '').slice(0, 80), st: d.st === 'cl' ? 'cl' : 'op', ts: +d.ts || 0, dec: d.dec === 'accept' ? 'accept' : (d.dec === 'keep' ? 'keep' : ''), vt: (d.vt && typeof d.vt === 'object') ? Object.fromEntries(Object.entries(d.vt).slice(0, 60).map(([k, v]) => [String(+k), v ? 1 : 0])) : {}, rep: Array.isArray(d.rep) ? d.rep.slice(0, 4).map(x => ({ i: +x.i, x: String(x.x || '').slice(0, 80), ts: +x.ts || 0 })) : [] })) : [];
   g.proc = g.proc && typeof g.proc === 'object' ? g.proc : {};
   VIEWG = g;
   const c = live ? deriveView(g) : g;
@@ -905,7 +1040,7 @@ function paintView(g, live) {
       ${g.members.map((m, i) => `
         <div class="member ${g.collected[i] ? 'done' : ''} ${i === cur ? 'now' : ''}">
           <button class="paydot ro ${g.paid[i + '_' + cur] ? 'on' : ''}">✓</button>
-          <span class="nm">${esc(m)}</span>
+          <span class="nm">${esc(m)}${dispFor(c, 'p:' + i + ':' + cur) ? '<span class="tag">🔎 قيد المراجعة</span>' : ''}</span>
           <span class="mo">${periodLabel(g, i)}</span>
           <span class="badge ${g.collected[i] ? 'done' : (i === cur ? 'now' : 'wait')}">${g.collected[i] ? 'قبض' : (i === cur ? 'عليه الدور' : 'لسه')}</span>
         </div>`).join('')}
@@ -930,6 +1065,7 @@ function paintView(g, live) {
       <button class="ghost" onclick="needTime('${g.id}')">محتاج مهلة في الدفع ⏳</button>
       <p class="mini">«محتاج مهلة» بتوصل للمنظم لوحده كإشعار خاص، ومش بتظهر لحد تاني. مفيش حاجة بتتغير في ترتيبك.</p>` : '<p class="mini">اختار اسمك الأول عشان تطلب تبديل أو مهلة.</p>'}
     </div>` : ''}
+    ${live ? dispViewCard(c, g, meIdx) + dispForm(c, meIdx, cur) : ''}
     ${logCard(live ? c : g)}
     <div class="card">
       <label>إشعارات الموبايل 🔔</label>
