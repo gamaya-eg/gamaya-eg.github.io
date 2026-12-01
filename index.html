@@ -100,14 +100,14 @@ const $ = s => document.querySelector(s);
 const fmt = n => Number(n).toLocaleString('ar-EG');
 const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const addMonths = (ym, i) => { const [y,m] = ym.split('-').map(Number); const d = new Date(y, m-1+i, 1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); };
-const monthLabel = ym => { const [y,m] = ym.split('-').map(Number); return MONTHS[m-1]+' '+fmt(y); };
+const monthLabel = ym => { const [y,m] = ym.split('-').map(Number); return MONTHS[m-1]+' '+Number(y).toLocaleString('ar-EG',{useGrouping:false}); };
 const nowYM = () => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); };
 const monthsBetween = (a,b) => { const [ay,am]=a.split('-').map(Number), [by,bm]=b.split('-').map(Number); return (by-ay)*12+(bm-am); };
 const FREQ = { month: { word: 'شهر', name: 'شهرية' }, week: { word: 'أسبوع', name: 'أسبوعية' }, day: { word: 'يوم', name: 'يومية' } };
 const freqOf = g => FREQ[g.freq] ? (g.freq) : 'month';
 const parseD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d || 1); };
 const fmtD = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-const dateLabel = s => { const d = parseD(s); return fmt(d.getDate()) + ' ' + MONTHS[d.getMonth()] + ' ' + fmt(d.getFullYear()); };
+const dateLabel = s => { const d = parseD(s); return fmt(d.getDate()) + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear().toLocaleString('ar-EG',{useGrouping:false}); };
 function periodLabel(g, i) {
   const f = freqOf(g);
   if (f === 'month') return monthLabel(addMonths(g.start, i));
