@@ -176,6 +176,24 @@ function applyEvent(g, e) {
     } else if (e.t === 'sc' && (sw.st === 'pm' || sw.st === 'po') && e.i === sw.a) {
       sw.st = 'cx'; logAdd(g, 'can', '«' + sw.an + '» لغى طلب التبديل مع «' + sw.bn + '»', ts);
     }
+  } else if (e.t === 'pr') {
+    const i = e.i, p = e.p;
+    if (!Number.isInteger(i) || !Number.isInteger(p) || i < 0 || p < 0 || i >= m.length || p >= m.length) return;
+    const k = i + '_' + p;
+    if (g.paid && g.paid[k]) return;
+    g.payreq = g.payreq || {};
+    const had = g.payreq[k];
+    g.payreq[k] = { n: String(e.n || '').slice(0, 80), ts, st: 'pm' };
+    if (!had || had.st !== 'pm') logAdd(g, 'pay', '«' + m[i] + '» سجّل إنه دفع دفعة ' + periodLabel(g, p) + ' — مستني تأكيد المنظم', ts);
+    const ck = Object.keys(g.payreq).filter(x => g.payreq[x].st !== 'pm').sort((a, b) => ((g.payreq[a].ats || g.payreq[a].ts) - (g.payreq[b].ats || g.payreq[b].ts)));
+    while (Object.keys(g.payreq).length > 120 && ck.length) delete g.payreq[ck.shift()];
+  } else if (e.t === 'rc') {
+    const i = e.i;
+    if (!Number.isInteger(i) || i < 0 || i >= m.length) return;
+    g.rcvd = g.rcvd || {};
+    if (g.rcvd[i]) return;
+    g.rcvd[i] = ts;
+    logAdd(g, 'rcv', '«' + m[i] + '» أكّد إنه استلم قبضته ✅', ts);
   } else if (e.t === 'do' || e.t === 'dr' || e.t === 'dv') { applyDispute(g, e, ts); }
 }
 
@@ -773,7 +791,7 @@ function renderDash(id) {
     <p>${n} أعضاء · القبضة ${fmt(g.amount * n)} جنيه · ${turnWord(g)} ${fmt(cur+1)} من ${fmt(n)} (${curLbl})</p></header>
 
     <div class="card turn-card">
-      ${g.collected[cur] ? `<div class="who" style="color:#e63946;text-decoration:line-through">${esc(g.members[cur])}</div><div class="when">قبض جمعية ${curLbl} ✅</div>` : `
+      ${g.collected[cur] ? `<div class="who" style="color:#e63946;text-decoration:line-through">${esc(g.members[cur])}</div><div class="when">قبض جمعية ${curLbl} ✅</div>${g.rcvd && g.rcvd[cur] ? `<div class="mini">«${esc(g.members[cur])}» أكّد الاستلام ${tsDate(g.rcvd[cur])} ✓</div>` : `<div class="mini">مستني «${esc(g.members[cur])}» يأكد الاستلام من لينك الأعضاء</div>`}` : `
       <div class="lbl" style="color:#7a4a45;font-size:16px">الدور دلوقتي على</div>
       <div class="who">${esc(g.members[cur])}</div>
       <div class="when">${curLbl} · ${remaining > 0 ? 'فاضل '+fmt(remaining)+' أدوار' : 'آخر دور'}</div>
@@ -790,6 +808,8 @@ function renderDash(id) {
           <span class="${PST[ps][0]}">${PST[ps][1]}${g.paid[k] && g.paidAt && g.paidAt[k] ? ' ' + shortTs(g.paidAt[k]) : ''}</span>
           ${(ps === 'grace' || ps === 'over') ? `<button class="ghost sm" onclick="grantExt('${g.id}',${i},${cur})">منح مهلة ٣ أيام</button>` : ''}
           ${g.ext && g.ext[k] ? '<span class="mini" style="width:100%;text-align:right;margin:0">مهلة ممنوحة (خاصة بيك)</span>' : ''}
+          ${g.payreq && g.payreq[k] && g.payreq[k].st === 'pm' ? `<span class="dnote" style="width:100%">💵 سجّل إنه دفع من لينك الأعضاء${g.payreq[k].n ? ' — مرجع: ' + esc(g.payreq[k].n) : ''}</span><span class="btnrow" style="width:100%"><button class="sm" onclick="ackPayReq('${g.id}','${k}',1)">أكّد الدفع ✅</button><button class="ghost sm" onclick="ackPayReq('${g.id}','${k}',0)">موصلتش</button></span>` : ''}
+          ${g.payreq && g.payreq[k] && g.payreq[k].st === 'ok' && g.payreq[k].n ? `<span class="mini" style="width:100%;text-align:right;margin:0">مرجع الدفع: ${esc(g.payreq[k].n)}</span>` : ''}
         </div>`; }).join('')}
       <div class="paycnt">دفع ${fmt(paidThis)} من ${fmt(n)} (${fmt(paidThis * g.amount)} من ${fmt(g.amount * n)} جنيه)</div>
       <button class="ghost" style="margin-top:10px" onclick="remindUnpaid('${g.id}')">فكّر اللي لسه مدفعش 📣</button>
@@ -812,7 +832,7 @@ function renderDash(id) {
         <tbody>${g.members.map((m, i) => `
           <tr class="${g.collected[i] ? 'done' : ''} ${i === cur ? 'me' : ''}">
             <td>${esc(m)}</td><td>${periodLabel(g, i)}</td>
-            <td style="text-decoration:none">${g.collected[i] ? 'قبض ✅' : (i === cur ? 'الدور عليه' : 'لسه')}</td>
+            <td style="text-decoration:none">${g.collected[i] ? 'قبض ✅' + (g.rcvd && g.rcvd[i] ? ' · استلام مؤكد ✓' : '') : (i === cur ? 'الدور عليه' : 'لسه')}</td>
           </tr>`).join('')}</tbody>
       </table></div>
     </div>
@@ -858,9 +878,28 @@ function swapOrgCard(g) {
 function togglePaid(id, i, mo) {
   const g = store.get(id); if (!g) return;
   const k = i + '_' + mo;
-  if (g.paid[k]) { delete g.paid[k]; if (g.paidAt) delete g.paidAt[k]; }
-  else { g.paid[k] = true; if (!g.paidAt) g.paidAt = {}; g.paidAt[k] = Date.now(); }
+  if (g.paid[k]) {
+    delete g.paid[k]; if (g.paidAt) delete g.paidAt[k];
+    if (g.payreq && g.payreq[k] && g.payreq[k].st === 'ok') g.payreq[k].st = 'pm';
+  } else {
+    g.paid[k] = true; if (!g.paidAt) g.paidAt = {}; g.paidAt[k] = Date.now();
+    if (g.payreq && g.payreq[k] && g.payreq[k].st === 'pm') { g.payreq[k].st = 'ok'; g.payreq[k].ats = Date.now(); }
+  }
   store.put(g); renderDash(id); fsPush(g);
+}
+function ackPayReq(id, k, ok) {
+  const g = store.get(id); if (!g || !g.payreq || !g.payreq[k]) return;
+  const parts = k.split('_'), i = +parts[0], mo = +parts[1], pr = g.payreq[k];
+  if (ok) {
+    g.paid[k] = true; if (!g.paidAt) g.paidAt = {}; g.paidAt[k] = Date.now();
+    pr.st = 'ok'; pr.ats = Date.now();
+    logAdd(g, 'pay', 'المنظم أكّد دفعة «' + g.members[i] + '» — ' + periodLabel(g, mo) + (pr.n ? ' (مرجع: ' + pr.n + ')' : ''));
+  } else {
+    pr.st = 'ig';
+    logAdd(g, 'pay', 'المنظم سجّل إن دفعة «' + g.members[i] + '» — ' + periodLabel(g, mo) + ' لسه موصلتش (لو في لبس يتكلموا مع بعض)');
+  }
+  store.put(g); renderDash(id); fsPush(g);
+  toast(ok ? 'الدفعة اتأكدت ✅' : 'اتسجل إنها موصلتش');
 }
 function markCollected(id, i) {
   const g = store.get(id); if (!g) return;
@@ -1021,8 +1060,10 @@ function paintView(g, live) {
   g.paid = g.paid || {}; g.collected = g.collected || {};
   g.log = Array.isArray(g.log) ? g.log.slice(-250).map(e => ({ ts: +e.ts || 0, k: String(e.k || ''), x: String(e.x || '').slice(0, 240) })) : [];
   g.swaps = Array.isArray(g.swaps) ? g.swaps.filter(x => x && typeof x.id === 'string').map(x => ({ id: String(x.id).replace(/[^A-Za-z0-9_-]/g, ''), a: +x.a, b: +x.b, an: String(x.an || '').slice(0, 60), bn: String(x.bn || '').slice(0, 60), st: String(x.st || ''), ts: +x.ts || 0 })) : [];
-  g.inbox = Array.isArray(g.inbox) ? g.inbox.filter(e => e && typeof e.id === 'string').slice(-300).map(e => ({ id: String(e.id).replace(/[^A-Za-z0-9_-]/g, ''), ts: +e.ts || 0, t: String(e.t || ''), i: e.i, j: e.j, v: e.v, s: String(e.s || '').replace(/[^A-Za-z0-9_-]/g, ''), k: e.k, r: String(e.r || '').replace(/[^A-Za-z0-9_:-]/g, '').slice(0, 80), n: String(e.n || '').slice(0, 80), d: String(e.d || '').replace(/[^A-Za-z0-9_-]/g, ''), x: String(e.x || '').slice(0, 80) })) : [];
+  g.inbox = Array.isArray(g.inbox) ? g.inbox.filter(e => e && typeof e.id === 'string').slice(-300).map(e => ({ id: String(e.id).replace(/[^A-Za-z0-9_-]/g, ''), ts: +e.ts || 0, t: String(e.t || ''), i: e.i, j: e.j, v: e.v, p: e.p, s: String(e.s || '').replace(/[^A-Za-z0-9_-]/g, ''), k: e.k, r: String(e.r || '').replace(/[^A-Za-z0-9_:-]/g, '').slice(0, 80), n: String(e.n || '').slice(0, 80), d: String(e.d || '').replace(/[^A-Za-z0-9_-]/g, ''), x: String(e.x || '').slice(0, 80) })) : [];
   g.disputes = Array.isArray(g.disputes) ? g.disputes.filter(d => d && typeof d.id === 'string').slice(-40).map(d => ({ id: String(d.id).replace(/[^A-Za-z0-9_-]/g, ''), r: String(d.r || '').replace(/[^A-Za-z0-9_:-]/g, '').slice(0, 80), by: +d.by, n: String(d.n || '').slice(0, 80), st: d.st === 'cl' ? 'cl' : 'op', ts: +d.ts || 0, dec: d.dec === 'accept' ? 'accept' : (d.dec === 'keep' ? 'keep' : ''), vt: (d.vt && typeof d.vt === 'object') ? Object.fromEntries(Object.entries(d.vt).slice(0, 60).map(([k, v]) => [String(+k), v ? 1 : 0])) : {}, rep: Array.isArray(d.rep) ? d.rep.slice(0, 4).map(x => ({ i: +x.i, x: String(x.x || '').slice(0, 80), ts: +x.ts || 0 })) : [] })) : [];
+  g.payreq = g.payreq && typeof g.payreq === 'object' ? Object.fromEntries(Object.entries(g.payreq).slice(0, 150).map(([k, v]) => [String(k).replace(/[^0-9_]/g, '').slice(0, 9), { n: String((v || {}).n || '').slice(0, 80), ts: +(v || {}).ts || 0, ats: +(v || {}).ats || 0, st: String((v || {}).st || 'pm').slice(0, 4) }])) : {};
+  g.rcvd = g.rcvd && typeof g.rcvd === 'object' ? Object.fromEntries(Object.entries(g.rcvd).slice(0, 250).map(([k, v]) => [String(parseInt(k) || 0), +v || 0])) : {};
   g.proc = g.proc && typeof g.proc === 'object' ? g.proc : {};
   VIEWG = g;
   const c = live ? deriveView(g) : g;
@@ -1042,6 +1083,7 @@ function paintView(g, live) {
       <div class="lbl" style="color:#7a4a45;font-size:16px">الدور دلوقتي على</div>
       <div class="who">${esc(g.members[cur])}</div>
       <div class="when">${curLbl} · ${remaining > 0 ? 'فاضل '+fmt(remaining)+' أدوار على الآخر' : 'آخر دور'}</div>
+      ${g.collected[cur] ? `<div class="mini">قبض ✅${c.rcvd && c.rcvd[cur] ? ' · أكّد الاستلام ' + tsDate(c.rcvd[cur]) : ''}</div>` : ''}
     </div>
     <div class="card">
       <label>الأعضاء والأدوار</label>
@@ -1066,12 +1108,13 @@ function paintView(g, live) {
       <label>أنا مين؟</label>
       <select id="meSel" onchange="setMe('${g.id}')"><option value="">اختار اسمك…</option>${g.members.map(m => `<option value="${esc(m)}" ${m === meName ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>
       ${meIdx >= 0 ? `
+      ${paySelfCard(c, meIdx, cur)}
       <label>عاوز أبدّل دوري مع</label>
       <select id="swWith"><option value="">اختار العضو…</option>${others.map(i => `<option value="${i}">${esc(c.members[i])} (دور ${fmt(i + 1)})</option>`).join('')}</select>
       <button class="ghost" onclick="reqSwap('${g.id}')">ابعت طلب التبديل 🔁</button>
       <div style="height:14px"></div>
       <button class="ghost" onclick="needTime('${g.id}')">محتاج مهلة في الدفع ⏳</button>
-      <p class="mini">«محتاج مهلة» بتوصل للمنظم لوحده كإشعار خاص، ومش بتظهر لحد تاني. مفيش حاجة بتتغير في ترتيبك.</p>` : '<p class="mini">اختار اسمك الأول عشان تطلب تبديل أو مهلة.</p>'}
+      <p class="mini">«محتاج مهلة» بتوصل للمنظم لوحده كإشعار خاص، ومش بتظهر لحد تاني. مفيش حاجة بتتغير في ترتيبك.</p>` : '<p class="mini">اختار اسمك الأول عشان تسجّل دفعتك أو استلامك، أو تطلب تبديل أو مهلة.</p>'}
     </div>` : ''}
     ${live ? dispViewCard(c, g, meIdx) + dispForm(c, meIdx, cur) : ''}
     ${logCard(live ? c : g)}
@@ -1110,6 +1153,38 @@ async function evSend(gid, member, local) {
   return token;
 }
 function meIndex(gid) { if (!VIEWG) return -1; return VIEWG.members.indexOf(localStorage.getItem('me_' + gid) || ''); }
+function paySelfCard(c, me, cur) {
+  if (me < 0) return '';
+  const k = me + '_' + cur, pr = c.payreq && c.payreq[k], curLbl = periodLabel(c, cur);
+  let h = '';
+  if (c.paid[k]) h += `<p class="mini" style="text-align:right;margin-bottom:10px">دفعتك لـ${curLbl} متسجلة ✓${pr && pr.n ? ' — مرجعك: ' + esc(pr.n) : ''}</p>`;
+  else if (pr && pr.st === 'pm') h += `<p class="mini" style="text-align:right;margin-bottom:10px">سجّلت إنك دفعت ${curLbl}${pr.n ? ' (مرجعك: ' + esc(pr.n) + ')' : ''} — مستني تأكيد المنظم ⏳</p>`;
+  else h += `<label>دفعت قسط ${curLbl}؟ سجّله للمنظم</label>
+    <input type="text" id="prRef" maxlength="25" placeholder="رقم مرجعي (إنستا باي / فودافون كاش) — اختياري">
+    <button class="ghost" onclick="sendPaid('${c.id}')">سجّل إني دفعت ✅</button>
+    <p class="mini">المنظم هيراجع ويأكد. لو دفعت كاش، سيب الخانة فاضية.</p>`;
+  if (me <= cur && !(c.rcvd && c.rcvd[me])) h += `<button style="margin-top:10px" onclick="sendRcvd('${c.id}')">استلمت قبضتي ✅</button>`;
+  else if (c.rcvd && c.rcvd[me]) h += `<p class="mini" style="margin-top:8px">استلامك للقبضة متسجل ✓ (${tsDate(c.rcvd[me])})</p>`;
+  return h + '<div style="height:14px"></div>';
+}
+async function sendPaid(gid) {
+  const g = VIEWG; if (!g) return; const c = deriveView(g), me = meIndex(gid);
+  if (me < 0) { toast('اختار اسمك الأول'); return; }
+  let cur = curPeriod(g); if (cur < 0) cur = 0; if (cur > g.members.length - 1) cur = g.members.length - 1;
+  const k = me + '_' + cur;
+  if (c.paid[k]) { toast('دفعتك متسجلة بالفعل ✅'); return; }
+  if (c.payreq && c.payreq[k] && c.payreq[k].st === 'pm') { toast('طلبك مستني تأكيد المنظم بالفعل'); return; }
+  const refEl = $('#prRef'), ref = ((refEl && refEl.value) || '').trim().slice(0, 25);
+  const pre = 'E|pr|' + me + '|' + cur + '|', nf = noteFit(ref, pre.length);
+  try { await evSend(gid, pre + nf[1], { t: 'pr', i: me, p: cur, n: nf[0] }); toast('اتبعت للمنظم ✅ مستني تأكيده'); paintView(g, true); }
+  catch (e) { toast('حصلت مشكلة — جرب تاني'); }
+}
+async function sendRcvd(gid) {
+  const g = VIEWG; if (!g) return; const me = meIndex(gid);
+  if (me < 0) { toast('اختار اسمك الأول'); return; }
+  try { await evSend(gid, 'E|rc|' + me, { t: 'rc', i: me }); toast('استلامك اتسجل ✅'); paintView(g, true); }
+  catch (e) { toast('حصلت مشكلة — جرب تاني'); }
+}
 async function reqSwap(gid) {
   const g = VIEWG; if (!g) return;
   const c = deriveView(g), me = meIndex(gid), w = parseInt($('#swWith').value);
