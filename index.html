@@ -603,6 +603,7 @@ function shareApp() {
   window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
 }
 const shortTs = ts => { const d = new Date(ts); return fmt(d.getDate()) + '/' + fmt(d.getMonth() + 1); };
+const dayMonth = ts => { const d = new Date(ts); return fmt(d.getDate()) + ' ' + MONTHS[d.getMonth()]; };
 const tsDate = ts => { const d = new Date(ts); return fmt(d.getDate()) + ' ' + MONTHS[d.getMonth()]; };
 function periodEnd(g, mo) {
   const f = freqOf(g);
@@ -810,8 +811,8 @@ function renderDash(id) {
   const rows = g.members.map((m, i) => {
     const k = i + '_' + cur, isPaid = !!g.paid[k], isGot = !!g.collected[i];
     const bits = [];
-    bits.push(isPaid ? 'دفع ✓' + (g.paidAt && g.paidAt[k] ? ' ' + shortTs(g.paidAt[k]) : '') : 'لسه ما دفعش');
-    if (isGot) bits.push('قبض ✓' + (g.collectedAt && g.collectedAt[i] ? ' ' + shortTs(g.collectedAt[i]) : ''));
+    bits.push(isPaid ? 'دفع ✓' + (g.paidAt && g.paidAt[k] ? ' ' + dayMonth(g.paidAt[k]) : '') : 'لسه ما دفعش');
+    if (isGot) bits.push('قبض ✓' + (g.collectedAt && g.collectedAt[i] ? ' ' + dayMonth(g.collectedAt[i]) : ''));
     else if (i === cur) bits.push('عليه الدور');
     return `<div class="nb-row ${i === cur ? 'now' : ''} ${isGot ? 'done' : ''}">
       <div class="nb-info"><div class="nb-name">${esc(m)}</div><div class="nb-sub">${bits.join(' · ')}</div></div>
@@ -824,24 +825,24 @@ function renderDash(id) {
     <header><h1>${esc(g.name)}${g.archived ? ' 📦' : ''}</h1>
     <p>القسط ${fmt(g.amount)} جنيه · ${n} أعضاء · ${curLbl}</p></header>
 
-    <div class="card turn-card">
-      <div class="lbl" style="color:#7a4a45;font-size:17px">الدور على</div>
-      <div class="who">${esc(g.members[cur])}</div>
-      <div class="when">${curLbl} · ${remaining > 0 ? 'فاضل ' + fmt(remaining) + ' أدوار' : 'آخر دور'}${g.collected[cur] ? ' · قبض ✓' : ''}</div>
+    <div class="card turn-card" style="padding:10px 14px">
+      <div class="lbl" style="color:#7a4a45;font-size:16px;margin:0">الدور على</div>
+      <div class="who" style="font-size:27px;line-height:1.25">${esc(g.members[cur])}</div>
+      <div class="when" style="font-size:16px;margin-top:0">${curLbl} · ${remaining > 0 ? 'فاضل ' + fmt(remaining) + ' أدوار' : 'آخر دور'}${g.collected[cur] ? ' · قبض ✓' : ''}</div>
       ${g.rcvd && g.rcvd[cur] ? `<div class="mini">أكّد الاستلام ${tsDate(g.rcvd[cur])} ✓</div>` : ''}
     </div>
     <div class="saved" id="savedLine"></div>
 
     <div class="card">
-      <div class="sec-t">دفتر ${turnWord(g)} ${curLbl}</div>
+      <div class="sec-t">دفتر جمعية ${curLbl}</div>
       ${rows}
-      <div class="paycnt">دفع ${fmt(paidThis)} من ${fmt(n)} · قبض ${fmt(collectedCount)} من ${fmt(n)}</div>
+      <div class="paycnt">دفع ${fmt(paidThis)} من أصل ${fmt(n)} · قبض ${fmt(collectedCount)} من أصل ${fmt(n)}</div>
       <button class="wa" style="margin-top:12px" onclick="shareSheet('${g.id}')">ابعت كشف الجمعية 📤</button>
-      <button class="ghost" style="margin-top:8px" onclick="remindUnpaid('${g.id}')">فكّر اللي لسه مدفعش 📣</button>
-      <p class="mini">دوس «دفع» جنب اللي دفع، و«قبض» جنب اللي استلم. لو غلطت، زرار «تراجع» بيظهر تحت ٥ ثواني.</p>
+      <button class="ghost" style="margin-top:8px" onclick="remindUnpaid('${g.id}')">فكّر اللي لسه ما دفعوش 📣</button>
+      <p class="mini">اضغط «دفع» جنب اسم اللي دفع، و«قبض» جنب اللي استلم. لو سجلت حاجة بالغلط، تقدر ترجع عنها خلال ٥ ثواني.</p>
     </div>
 
-    <details class="morebox"><summary>تفاصيل أكتر</summary>
+    <details class="morebox"><summary>اعرف تفاصيل أكتر</summary>
       ${ruleCard(g)}
       ${swapOrgCard(g)}
       ${dispOrgCard(g)}
@@ -923,7 +924,7 @@ function showUndo(msg, snap, id) {
   bar = document.createElement('div');
   bar.className = 'undo-bar';
   bar.id = 'undoBar';
-  bar.innerHTML = '<span>' + msg + '</span><button onclick="doUndo()">تراجع</button>';
+  bar.innerHTML = '<span>' + msg + '</span><button onclick="doUndo()">رجوع عن التسجيل</button>';
   document.body.appendChild(bar);
   clearTimeout(undoTimer);
   undoTimer = setTimeout(() => { hideUndo(); }, 5000);
@@ -956,23 +957,23 @@ function snapNow(g) {
 function tapPaid(id, i, mo) {
   const g = store.get(id); if (!g) return;
   const k = i + '_' + mo;
-  if (g.paid[k]) { toast('«' + g.members[i] + '» متسجل إنه دفع'); return; }
+  if (g.paid[k]) { toast('متسجل إن «' + g.members[i] + '» دفعت'); return; }
   const snap = snapNow(g);
   togglePaid(id, i, mo);
   const g2 = store.get(id);
   if (g2) saveNow(g2);
-  showUndo('اتسجل دفع «' + g.members[i] + '»', snap, id);
+  showUndo('اتسجل إن «' + g.members[i] + '» دفعت', snap, id);
 }
 function tapRcvd(id, i) {
   const g = store.get(id); if (!g) return;
-  if (g.collected[i]) { toast('«' + g.members[i] + '» متسجل إنه قبض'); return; }
+  if (g.collected[i]) { toast('متسجل إن «' + g.members[i] + '» استلمت'); return; }
   let cur = curPeriod(g); if (cur < 0) cur = 0; if (cur > g.members.length - 1) cur = g.members.length - 1;
   if (i !== cur && !confirm('مش دور «' + g.members[i] + '» دلوقتي. متأكد إنه قبض؟')) return;
   const snap = snapNow(g);
   markCollected(id, i);
   const g2 = store.get(id);
   if (g2) saveNow(g2);
-  showUndo('اتسجل قبض «' + g.members[i] + '»', snap, id);
+  showUndo('اتسجل إن «' + g.members[i] + '» استلمت', snap, id);
 }
 
 /* ---------- كشف الجمعية: صورة + نص واتساب ---------- */
@@ -984,10 +985,11 @@ function shareText(g) {
   const paid = g.members.filter((_, i) => g.paid[i + '_' + cur]);
   const unpaid = g.members.filter((_, i) => !g.paid[i + '_' + cur]);
   const next = cur + 1 < n ? g.members[cur + 1] : '';
-  let t = 'كشف جمعية «' + g.name + '»\n' + curLbl + '\n\n';
+  let t = 'كشف جمعية ' + g.name + ' — ' + curLbl + '\n\n';
   t += 'القسط: ' + fmt(g.amount) + ' جنيه\n';
   t += (g.collected[cur] ? 'اللي قبض: ' : 'اللي هيقبض: ') + g.members[cur] + (g.collected[cur] ? ' (قبض ✓)' : '') + '\n';
   if (next) t += 'الدور الجاي: ' + next + '\n';
+  t += '\n';
   t += 'دفعوا: ' + (paid.length ? paid.join('، ') + ' (' + fmt(paid.length) + ' من ' + fmt(n) + ')' : 'لسه محدش') + '\n';
   t += 'لسه ما دفعوش: ' + (unpaid.length ? unpaid.join('، ') : 'محدش، الكل دفع ✅');
   return t;
@@ -1117,7 +1119,7 @@ function buildGamayaImage(g) {
   let cur = curPeriod(g);
   if (cur < 0) cur = 0; if (cur > n - 1) cur = n - 1;
   const W = 760, pad = 36, rowH = 56;
-  const headH = 160, footH = 60;
+  const headH = 196, footH = 60;
   const H = headH + n * rowH + footH;
   const cv = document.createElement('canvas');
   const sc = 2;
@@ -1133,6 +1135,10 @@ function buildGamayaImage(g) {
   ctx.fillStyle = '#7a4a45';
   ctx.font = '400 20px Cairo, sans-serif';
   ctx.fillText('جمعية ' + fmt(n) + ' أعضاء · القبضة ' + fmt(g.amount * n) + ' جنيه كل ' + FREQ[freqOf(g)].word + ' · بدأت ' + periodLabel(g, 0), W / 2, 98);
+  const paidN = g.members.filter((_, i) => g.paid[i + '_' + cur]).length;
+  ctx.fillStyle = '#0a7f82';
+  ctx.font = '800 22px Cairo, sans-serif';
+  ctx.fillText(periodLabel(g, cur) + ' · القسط ' + fmt(g.amount) + ' جنيه · اللي هيقبض: ' + g.members[cur] + ' · دفع ' + fmt(paidN) + ' من ' + fmt(n), W / 2, 138);
   const y0 = headH;
   ctx.font = '600 17px Cairo, sans-serif';
   ctx.fillStyle = '#a4133c';
@@ -1244,11 +1250,11 @@ function paintView(g, live) {
       ${g.collected[cur] ? `<div class="mini">قبض ✅${c.rcvd && c.rcvd[cur] ? ' · أكّد الاستلام ' + tsDate(c.rcvd[cur]) : ''}</div>` : ''}
     </div>
     <div class="card">
-      <div class="sec-t">ورقتك في الجمعية</div>
+      <div class="sec-t">حسابك في الجمعية</div>
       ${meIdx >= 0 ? `
-      <div class="row"><span>دورك إمتى؟</span><b>${periodLabel(g, meIdx)}</b></div>
-      <div class="row"><span>عليك كام؟</span><b>${fmt(g.amount)} جنيه</b></div>
-      <div class="row"><span>دفعت ولا لأ؟</span><b>${g.paid[meIdx + '_' + cur] ? 'دفعت ✓' : 'لسه ما دفعتش'}</b></div>
+      <div class="row"><span>هتقبض إمتى؟</span><b>${periodLabel(g, meIdx)}</b></div>
+      <div class="row"><span>عليك تدفع كام؟</span><b>${fmt(g.amount)} جنيه</b></div>
+      <div class="row"><span>دفعت القسط؟</span><b>${g.paid[meIdx + '_' + cur] ? 'دفعت ✓' : 'لسه ما دفعتش'}</b></div>
       <div class="row"><span>الجمعية وصلت لفين؟</span><b>${fmt(cur + 1)} من ${fmt(n)} — الدور على ${esc(g.members[cur])}</b></div>` : `<p class="mini">اختار اسمك تحت عشان تشوف ورقتك.</p>`}
     </div>
     <div class="card">
