@@ -985,7 +985,7 @@ function shareText(g) {
   const paid = g.members.filter((_, i) => g.paid[i + '_' + cur]);
   const unpaid = g.members.filter((_, i) => !g.paid[i + '_' + cur]);
   const next = cur + 1 < n ? g.members[cur + 1] : '';
-  let t = 'كشف جمعية ' + g.name + ' — ' + curLbl + '\n\n';
+  let t = 'كشف ' + g.name + ' — ' + curLbl + '\n\n';
   t += 'القسط: ' + fmt(g.amount) + ' جنيه\n';
   t += (g.collected[cur] ? 'اللي قبض: ' : 'اللي هيقبض: ') + g.members[cur] + (g.collected[cur] ? ' (قبض ✓)' : '') + '\n';
   if (next) t += 'الدور الجاي: ' + next + '\n';
@@ -1242,7 +1242,7 @@ function paintView(g, live) {
   const others = c.members.map((m, i) => i).filter(i => i !== meIdx && !c.collected[i]);
   $('#app').innerHTML = `
     <header><div class="coin">🪙</div><h1>${esc(g.name)}</h1>
-    <p>جمعية ${n} أعضاء · القبضة ${fmt(g.amount * n)} جنيه كل ${FREQ[freqOf(g)].word}</p></header>
+    <p>جمعية ${fmt(n)} أعضاء · القبضة ${fmt(g.amount * n)} جنيه كل ${FREQ[freqOf(g)].word}</p></header>
     <div class="card turn-card">
       <div class="lbl" style="color:#7a4a45;font-size:16px">الدور دلوقتي على</div>
       <div class="who">${esc(g.members[cur])}</div>
@@ -1255,7 +1255,7 @@ function paintView(g, live) {
       <div class="row"><span>هتقبض إمتى؟</span><b>${periodLabel(g, meIdx)}</b></div>
       <div class="row"><span>عليك تدفع كام؟</span><b>${fmt(g.amount)} جنيه</b></div>
       <div class="row"><span>دفعت القسط؟</span><b>${g.paid[meIdx + '_' + cur] ? 'دفعت ✓' : 'لسه ما دفعتش'}</b></div>
-      <div class="row"><span>الجمعية وصلت لفين؟</span><b>${fmt(cur + 1)} من ${fmt(n)} — الدور على ${esc(g.members[cur])}</b></div>` : `<p class="mini">اختار اسمك تحت عشان تشوف ورقتك.</p>`}
+      <div class="row" style="display:block"><span>الجمعية وصلت لفين؟</span><b style="display:block;margin-top:2px">${fmt(cur + 1)} من ${fmt(n)} — الدور على ${esc(g.members[cur])}</b></div>` : `<p class="mini">اختار اسمك تحت عشان تشوف ورقتك.</p>`}
     </div>
     <div class="card">
       <label>الأعضاء والأدوار</label>
