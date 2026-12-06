@@ -681,7 +681,7 @@ function renderHome() {
       <label>جمعياتي</label>
       ${act.length ? act.map(g => `
         <div class="linkitem">
-          <div><b>${esc(g.name)}</b><small>${g.members.length} أعضاء · ${fmt(g.amount)} ج كل ${FREQ[freqOf(g)].word} · بدأت ${periodLabel(g, 0)}</small></div>
+          <div><b>${esc(g.name)}</b><small>${fmt(g.members.length)} أعضاء · ${fmt(g.amount)} ج كل ${FREQ[freqOf(g)].word} · بدأت ${periodLabel(g, 0)}</small></div>
           <button class="ghost" style="width:auto;padding:8px 14px;font-size:17px" onclick="location.hash='#g=${g.id}'">افتح</button>
         </div>`).join('') : '<p class="mini">لسه مفيش جمعيات. اعمل أول واحدة من الزرار فوق، أو جرّب <a href="?demo=1" style="color:#a4133c">مثال جاهز</a>.</p>'}
     </div>
@@ -823,7 +823,7 @@ function renderDash(id) {
   }).join('');
   $('#app').innerHTML = `
     <header><h1>${esc(g.name)}${g.archived ? ' 📦' : ''}</h1>
-    <p>القسط ${fmt(g.amount)} جنيه · ${n} أعضاء · ${curLbl}</p></header>
+    <p>القسط ${fmt(g.amount)} جنيه · ${fmt(n)} أعضاء · ${curLbl}</p></header>
 
     <div class="card turn-card" style="padding:10px 14px">
       <div class="lbl" style="color:#7a4a45;font-size:16px;margin:0">الدور على</div>
