@@ -89,6 +89,27 @@
   .pst { font-size: 14.5px; padding: 2px 9px; border-radius: 20px; font-weight: 700; white-space: nowrap; }
   .pst.ok { background: #d6f7ec; color: #04504a; } .pst.late { background: #fff0d6; color: #7a4a00; } .pst.wait { background: #fff0f3; color: #7a4a45; border: 1.5px solid #d9728b; } .pst.over { background: #ffe9d2; color: #8a3b00; }
   .warn { background: #fff0d6; border: 2px solid #f0c987; border-radius: 12px; padding: 8px 10px; font-size: 15.5px; margin-top: 8px; }
+  .nb-row { display:flex; align-items:center; gap:8px; padding:12px 4px; border-bottom:2px dotted #ffd6dd; }
+  .nb-row:last-of-type { border-bottom:none; }
+  .nb-info { flex:1; min-width:0; }
+  .nb-name { font-size:23px; font-weight:800; color:#3a1a1f; line-height:1.35; }
+  .nb-sub { font-size:16px; font-weight:700; color:#7a4a45; }
+  .nb-row.now { background:#fff0f3; border-radius:16px; padding-right:8px; }
+  .nb-row.done .nb-name { color:#0a7f82; }
+  .nb-btns { display:flex; gap:8px; flex-shrink:0; }
+  .nb-btn { width:auto; min-width:74px; padding:13px 8px; font-size:18px; border-radius:15px; font-weight:800; }
+  .nb-btn.off { background:#fff; border:2.5px solid #d9728b; color:#a4133c; box-shadow:0 4px 0 #ffd6dd; }
+  .nb-btn.on { background:linear-gradient(90deg,#06d6a0,#1b9aaa); color:#04312b; border:none; box-shadow:0 4px 0 #046c64; }
+  .saved { text-align:center; font-size:16px; font-weight:700; color:#0a7f82; min-height:22px; margin:10px 0 0; }
+  .saved.warn { color:#8a3b00; }
+  .morebox { background:#fffdf7; border:2.5px dashed #d9728b; border-radius:20px; margin-top:18px; padding:6px 14px; }
+  .morebox > summary { font-size:20px; font-weight:800; color:#a4133c; padding:12px 0; cursor:pointer; }
+  .undo-bar { position:fixed; bottom:0; right:0; left:0; background:#3a1a1f; color:#fff; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px; font-size:18px; font-weight:700; z-index:40; }
+  .undo-bar button { width:auto; background:#06d6a0; color:#04312b; padding:10px 22px; font-size:19px; box-shadow:none; }
+  .sheet { position:fixed; inset:0; background:rgba(58,26,31,.55); z-index:50; display:flex; align-items:flex-end; }
+  .sheet .in { background:#fffdf7; border-radius:22px 22px 0 0; padding:16px 16px 24px; width:100%; max-height:92vh; overflow:auto; }
+  .sheet img { width:100%; border-radius:14px; border:2px solid #ffd6dd; display:block; }
+
 </style>
 </head>
 <body>
@@ -786,87 +807,219 @@ function renderDash(id) {
   const paidThis = g.members.filter((_, i) => g.paid[i + '_' + cur]).length;
   const collectedCount = Object.keys(g.collected).length;
   const remaining = n - cur - 1;
+  const rows = g.members.map((m, i) => {
+    const k = i + '_' + cur, isPaid = !!g.paid[k], isGot = !!g.collected[i];
+    const bits = [];
+    bits.push(isPaid ? 'دفع ✓' + (g.paidAt && g.paidAt[k] ? ' ' + shortTs(g.paidAt[k]) : '') : 'لسه ما دفعش');
+    if (isGot) bits.push('قبض ✓' + (g.collectedAt && g.collectedAt[i] ? ' ' + shortTs(g.collectedAt[i]) : ''));
+    else if (i === cur) bits.push('عليه الدور');
+    return `<div class="nb-row ${i === cur ? 'now' : ''} ${isGot ? 'done' : ''}">
+      <div class="nb-info"><div class="nb-name">${esc(m)}</div><div class="nb-sub">${bits.join(' · ')}</div></div>
+      <div class="nb-btns">
+        <button class="nb-btn ${isPaid ? 'on' : 'off'}" onclick="tapPaid('${g.id}',${i},${cur})">${isPaid ? 'دفع ✓' : 'دفع'}</button>
+        <button class="nb-btn ${isGot ? 'on' : 'off'}" onclick="tapRcvd('${g.id}',${i})">${isGot ? 'قبض ✓' : 'قبض'}</button>
+      </div></div>`;
+  }).join('');
   $('#app').innerHTML = `
     <header><h1>${esc(g.name)}${g.archived ? ' 📦' : ''}</h1>
-    <p>${n} أعضاء · القبضة ${fmt(g.amount * n)} جنيه · ${turnWord(g)} ${fmt(cur+1)} من ${fmt(n)} (${curLbl})</p></header>
+    <p>القسط ${fmt(g.amount)} جنيه · ${n} أعضاء · ${curLbl}</p></header>
 
     <div class="card turn-card">
-      ${g.collected[cur] ? `<div class="who" style="color:#e63946;text-decoration:line-through">${esc(g.members[cur])}</div><div class="when">قبض جمعية ${curLbl} ✅</div>${g.rcvd && g.rcvd[cur] ? `<div class="mini">«${esc(g.members[cur])}» أكّد الاستلام ${tsDate(g.rcvd[cur])} ✓</div>` : `<div class="mini">مستني «${esc(g.members[cur])}» يأكد الاستلام من لينك الأعضاء</div>`}` : `
-      <div class="lbl" style="color:#7a4a45;font-size:16px">الدور دلوقتي على</div>
+      <div class="lbl" style="color:#7a4a45;font-size:17px">الدور على</div>
       <div class="who">${esc(g.members[cur])}</div>
-      <div class="when">${curLbl} · ${remaining > 0 ? 'فاضل '+fmt(remaining)+' أدوار' : 'آخر دور'}</div>
-      <button style="margin-top:10px" onclick="markCollected('${g.id}',${cur})">سجّل إنه قبض ✅</button>`}
-      ${collectedCount ? `<div class="mini">${fmt(collectedCount)} قبضوا من ${fmt(n)}</div>` : ''}
+      <div class="when">${curLbl} · ${remaining > 0 ? 'فاضل ' + fmt(remaining) + ' أدوار' : 'آخر دور'}${g.collected[cur] ? ' · قبض ✓' : ''}</div>
+      ${g.rcvd && g.rcvd[cur] ? `<div class="mini">أكّد الاستلام ${tsDate(g.rcvd[cur])} ✓</div>` : ''}
     </div>
+    <div class="saved" id="savedLine"></div>
 
     <div class="card">
-      <label>${turnWord(g)} ${curLbl} — مين دفع ومين لسه</label>
-      ${g.members.map((m, i) => { const ps = payState(g, i, cur); const k = i + '_' + cur; return `
-        <div class="member ${g.collected[i] ? 'done' : ''} ${i === cur ? 'now' : ''}" style="flex-wrap:wrap">
-          <button class="paydot ${g.paid[k] ? 'on' : ''}" onclick="togglePaid('${g.id}',${i},${cur})">✓</button>
-          <span class="nm">${esc(m)}</span>
-          <span class="${PST[ps][0]}">${PST[ps][1]}${g.paid[k] && g.paidAt && g.paidAt[k] ? ' ' + shortTs(g.paidAt[k]) : ''}</span>
-          ${(ps === 'grace' || ps === 'over') ? `<button class="ghost sm" onclick="grantExt('${g.id}',${i},${cur})">منح مهلة ٣ أيام</button>` : ''}
-          ${g.ext && g.ext[k] ? '<span class="mini" style="width:100%;text-align:right;margin:0">مهلة ممنوحة (خاصة بيك)</span>' : ''}
-          ${g.payreq && g.payreq[k] && g.payreq[k].st === 'pm' ? `<span class="dnote" style="width:100%">💵 سجّل إنه دفع من لينك الأعضاء${g.payreq[k].n ? ' — مرجع: ' + esc(g.payreq[k].n) : ''}</span><span class="btnrow" style="width:100%"><button class="sm" onclick="ackPayReq('${g.id}','${k}',1)">أكّد الدفع ✅</button><button class="ghost sm" onclick="ackPayReq('${g.id}','${k}',0)">موصلتش</button></span>` : ''}
-          ${g.payreq && g.payreq[k] && g.payreq[k].st === 'ok' && g.payreq[k].n ? `<span class="mini" style="width:100%;text-align:right;margin:0">مرجع الدفع: ${esc(g.payreq[k].n)}</span>` : ''}
-        </div>`; }).join('')}
-      <div class="paycnt">دفع ${fmt(paidThis)} من ${fmt(n)} (${fmt(paidThis * g.amount)} من ${fmt(g.amount * n)} جنيه)</div>
-      <button class="ghost" style="margin-top:10px" onclick="remindUnpaid('${g.id}')">فكّر اللي لسه مدفعش 📣</button>
-      <p class="mini">الحالات للمعلومة بس: التأخير مبيغيّرش الترتيب ومبيظهرش للأعضاء. فترة السماح ${fmt(graceOf(g))} ${graceOf(g) > 2 && graceOf(g) < 11 ? 'أيام' : 'يوم'}.</p>
-    </div>
-    ${ruleCard(g)}
-    ${swapOrgCard(g)}
-    ${dispOrgCard(g)}
-
-    ${g.id !== 'demo' ? `
-    <div class="card" style="text-align:center">
-      ${(g.fcmTokens && g.fcmTokens.length) ? `<p style="font-size:18px;color:#0a7f82">الإشعارات مفعّلة على الموبايل ده 🔔</p>` : `<button class="ghost" onclick="enablePushOrganizer('${g.id}')">فعّل إشعارات الموبايل 🔔</button>`}
-      <p class="mini">إشعار حقيقي على موبايلك أول ما يبدأ دور جديد، وتذكير بالمتأخرين — بيوصل حتى والتطبيق مقفول.</p>
-    </div>` : ''}
-
-    <div class="card">
-      <label>جدول الأدوار</label>
-      <div class="scrollx"><table>
-        <thead><tr><th>الشهر</th><th>التاريخ</th><th>الحالة</th></tr></thead>
-        <tbody>${g.members.map((m, i) => `
-          <tr class="${g.collected[i] ? 'done' : ''} ${i === cur ? 'me' : ''}">
-            <td>${esc(m)}</td><td>${periodLabel(g, i)}</td>
-            <td style="text-decoration:none">${g.collected[i] ? 'قبض ✅' + (g.rcvd && g.rcvd[i] ? ' · استلام مؤكد ✓' : '') : (i === cur ? 'الدور عليه' : 'لسه')}</td>
-          </tr>`).join('')}</tbody>
-      </table></div>
+      <div class="sec-t">دفتر ${turnWord(g)} ${curLbl}</div>
+      ${rows}
+      <div class="paycnt">دفع ${fmt(paidThis)} من ${fmt(n)} · قبض ${fmt(collectedCount)} من ${fmt(n)}</div>
+      <button class="wa" style="margin-top:12px" onclick="shareSheet('${g.id}')">ابعت كشف الجمعية 📤</button>
+      <button class="ghost" style="margin-top:8px" onclick="remindUnpaid('${g.id}')">فكّر اللي لسه مدفعش 📣</button>
+      <p class="mini">دوس «دفع» جنب اللي دفع، و«قبض» جنب اللي استلم. لو غلطت، زرار «تراجع» بيظهر تحت ٥ ثواني.</p>
     </div>
 
-    <div class="card">
-      <details><summary>كل دفعات الشهور</summary>
-      <div class="scrollx"><table>
-        <thead><tr><th>العضو</th>${g.members.map((_, mo) => `<th>${shortPeriod(g, mo)}</th>`).join('')}</tr></thead>
-        <tbody>${g.members.map((m, i) => `<tr><td style="text-align:right">${esc(m)}</td>${g.members.map((_, mo) => `<td><button class="paydot ${g.paid[i + '_' + mo] ? 'on' : ''}" style="width:26px;height:26px;font-size:14.5px" onclick="togglePaid('${g.id}',${i},${mo})">✓</button></td>`).join('')}</tr>`).join('')}</tbody>
-      </table></div></details>
-    </div>
+    <details class="morebox"><summary>تفاصيل أكتر</summary>
+      ${ruleCard(g)}
+      ${swapOrgCard(g)}
+      ${dispOrgCard(g)}
 
-    <div class="card">
-      <label>شارك مع الأعضاء</label>
-      <button class="wa" onclick="shareWhatsApp('${g.id}')">ابعت اللينك على واتساب 📲</button>
-      <button class="ghost" style="margin-top:8px" onclick="shareView('${g.id}')">انسخ لينك المشاهدة 🔗</button>
-      <button class="ghost" style="margin-top:8px" onclick="exportImage('${g.id}')">حمّل الجدول كصورة 🖼️</button>
-      <p class="mini">اللينك بيتحدّث عندهم لوحده لما تعدّل أي حاجة. الصورة للي مش بيفتح لينكات.</p>
-    </div>
-    ${logCard(g, g.id !== 'demo' ? `<input id="lognote" placeholder="ضيف ملاحظة أو تصحيح للسجل" maxlength="200"><button class="ghost" style="margin-bottom:10px" onclick="addNote('${g.id}')">ضيف للسجل</button>` : '')}
-    ${g.archived ? `
-    <div class="card" style="text-align:center">
-      <p style="font-size:17px;color:#7a4a45;margin-bottom:8px">الجمعية دي في الأرشيف 📦</p>
-      <button class="ghost" onclick="archiveGamaya('${g.id}',false)">ارجعها لجمعياتي</button>
-    </div>` : (g.id !== 'demo' ? `
-    <div class="card" style="text-align:center">
-      <p style="font-size:17px;color:#7a4a45;margin-bottom:8px">الجمعية خلصت؟ انقلها للأرشيف وهتفضل متسجلة عندك بكل الدفعات.</p>
-      <button class="ghost" onclick="archiveGamaya('${g.id}',true)">انقلها للأرشيف 📦</button>
-    </div>` : '')}
+      ${g.id !== 'demo' ? `
+      <div class="card" style="text-align:center">
+        ${(g.fcmTokens && g.fcmTokens.length) ? `<p style="font-size:18px;color:#0a7f82">الإشعارات مفعّلة على الموبايل ده 🔔</p>` : `<button class="ghost" onclick="enablePushOrganizer('${g.id}')">فعّل إشعارات الموبايل 🔔</button>`}
+        <p class="mini">إشعار على موبايلك أول ما يبدأ دور جديد، وتذكير بالمتأخرين — بيوصل حتى والتطبيق مقفول.</p>
+      </div>` : ''}
+
+      <div class="card">
+        <label>جدول الأدوار</label>
+        <div class="scrollx"><table>
+          <thead><tr><th>الشهر</th><th>التاريخ</th><th>الحالة</th></tr></thead>
+          <tbody>${g.members.map((m, i) => `
+            <tr class="${g.collected[i] ? 'done' : ''} ${i === cur ? 'me' : ''}">
+              <td>${esc(m)}</td><td>${periodLabel(g, i)}</td>
+              <td style="text-decoration:none">${g.collected[i] ? 'قبض ✅' + (g.rcvd && g.rcvd[i] ? ' · استلام مؤكد ✓' : '') : (i === cur ? 'الدور عليه' : 'لسه')}</td>
+            </tr>`).join('')}</tbody>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <details><summary>كل دفعات الشهور</summary>
+        <div class="scrollx"><table>
+          <thead><tr><th>العضو</th>${g.members.map((_, mo) => `<th>${shortPeriod(g, mo)}</th>`).join('')}</tr></thead>
+          <tbody>${g.members.map((m, i) => `<tr><td style="text-align:right">${esc(m)}</td>${g.members.map((_, mo) => `<td><button class="paydot ${g.paid[i + '_' + mo] ? 'on' : ''}" style="width:26px;height:26px;font-size:14.5px" onclick="togglePaid('${g.id}',${i},${mo})">✓</button></td>`).join('')}</tr>`).join('')}</tbody>
+        </table></div></details>
+      </div>
+
+      <div class="card">
+        <label>شارك مع الأعضاء</label>
+        <button class="wa" onclick="shareWhatsApp('${g.id}')">ابعت اللينك على واتساب 📲</button>
+        <button class="ghost" style="margin-top:8px" onclick="shareView('${g.id}')">انسخ لينك المشاهدة 🔗</button>
+        <button class="ghost" style="margin-top:8px" onclick="exportImage('${g.id}')">حمّل الجدول كصورة 🖼️</button>
+        <p class="mini">اللينك بيتحدّث عندهم لوحده لما تعدّل أي حاجة. الصورة للي مش بيفتح لينكات.</p>
+      </div>
+      ${logCard(g, g.id !== 'demo' ? `<input id="lognote" placeholder="ضيف ملاحظة أو تصحيح للسجل" maxlength="200"><button class="ghost" style="margin-bottom:10px" onclick="addNote('${g.id}')">ضيف للسجل</button>` : '')}
+      ${g.archived ? `
+      <div class="card" style="text-align:center">
+        <p style="font-size:17px;color:#7a4a45;margin-bottom:8px">الجمعية دي في الأرشيف 📦</p>
+        <button class="ghost" onclick="archiveGamaya('${g.id}',false)">ارجعها لجمعياتي</button>
+      </div>` : (g.id !== 'demo' ? `
+      <div class="card" style="text-align:center">
+        <p style="font-size:17px;color:#7a4a45;margin-bottom:8px">الجمعية خلصت؟ انقلها للأرشيف وهتفضل متسجلة عندك بكل الدفعات.</p>
+        <button class="ghost" onclick="archiveGamaya('${g.id}',true)">انقلها للأرشيف 📦</button>
+      </div>` : '')}
+    </details>
+
     <div class="tabs">
       <button class="ghost" onclick="location.hash=''">جمعياتي</button>
       <button class="danger" onclick="delGamaya('${g.id}')">امسح الجمعية</button>
     </div>`;
 }
+
+/* ---------- دفتر: تسجيل بضغطة، تراجع، وحفظ واضح ---------- */
+let undoState = null, undoTimer = null, pendingG = null;
+function setSaved(txt, warn) {
+  const el = document.getElementById('savedLine');
+  if (!el) return;
+  el.textContent = txt || '';
+  el.className = 'saved' + (warn ? ' warn' : '');
+}
+async function saveNow(g) {
+  if (!g || g.id === 'demo') { setSaved(''); return; }
+  pendingG = g;
+  setSaved('بيتحفظ…');
+  let ok = false;
+  try { ok = await fsPush(g); } catch (e) { ok = false; }
+  if (ok) { pendingG = null; setSaved('اتحفظ ✓'); }
+  else setSaved('مستني النت… هيتحفظ لوحده', true);
+}
+window.addEventListener('online', () => { if (pendingG) saveNow(pendingG); });
+
+function showUndo(msg, snap, id) {
+  undoState = { snap: snap, id: id };
+  let bar = document.getElementById('undoBar');
+  if (bar) bar.remove();
+  bar = document.createElement('div');
+  bar.className = 'undo-bar';
+  bar.id = 'undoBar';
+  bar.innerHTML = '<span>' + msg + '</span><button onclick="doUndo()">تراجع</button>';
+  document.body.appendChild(bar);
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(() => { hideUndo(); }, 5000);
+}
+function hideUndo() {
+  const bar = document.getElementById('undoBar');
+  if (bar) bar.remove();
+  undoState = null;
+  clearTimeout(undoTimer);
+}
+function doUndo() {
+  if (!undoState) return;
+  const g = store.get(undoState.id);
+  if (!g) { hideUndo(); return; }
+  const s = JSON.parse(undoState.snap);
+  g.paid = s.paid || {};
+  g.paidAt = s.paidAt || {};
+  g.payreq = s.payreq || {};
+  g.collected = s.collected || {};
+  g.collectedAt = s.collectedAt || {};
+  store.put(g);
+  hideUndo();
+  renderDash(g.id);
+  saveNow(g);
+  toast('اترجع ✅');
+}
+function snapNow(g) {
+  return JSON.stringify({ paid: g.paid || {}, paidAt: g.paidAt || {}, payreq: g.payreq || {}, collected: g.collected || {}, collectedAt: g.collectedAt || {} });
+}
+function tapPaid(id, i, mo) {
+  const g = store.get(id); if (!g) return;
+  const k = i + '_' + mo;
+  if (g.paid[k]) { toast('«' + g.members[i] + '» متسجل إنه دفع'); return; }
+  const snap = snapNow(g);
+  togglePaid(id, i, mo);
+  const g2 = store.get(id);
+  if (g2) saveNow(g2);
+  showUndo('اتسجل دفع «' + g.members[i] + '»', snap, id);
+}
+function tapRcvd(id, i) {
+  const g = store.get(id); if (!g) return;
+  if (g.collected[i]) { toast('«' + g.members[i] + '» متسجل إنه قبض'); return; }
+  let cur = curPeriod(g); if (cur < 0) cur = 0; if (cur > g.members.length - 1) cur = g.members.length - 1;
+  if (i !== cur && !confirm('مش دور «' + g.members[i] + '» دلوقتي. متأكد إنه قبض؟')) return;
+  const snap = snapNow(g);
+  markCollected(id, i);
+  const g2 = store.get(id);
+  if (g2) saveNow(g2);
+  showUndo('اتسجل قبض «' + g.members[i] + '»', snap, id);
+}
+
+/* ---------- كشف الجمعية: صورة + نص واتساب ---------- */
+function shareText(g) {
+  const n = g.members.length;
+  let cur = curPeriod(g);
+  if (cur < 0) cur = 0; if (cur > n - 1) cur = n - 1;
+  const curLbl = periodLabel(g, cur);
+  const paid = g.members.filter((_, i) => g.paid[i + '_' + cur]);
+  const unpaid = g.members.filter((_, i) => !g.paid[i + '_' + cur]);
+  const next = cur + 1 < n ? g.members[cur + 1] : '';
+  let t = 'كشف جمعية «' + g.name + '»\n' + curLbl + '\n\n';
+  t += 'القسط: ' + fmt(g.amount) + ' جنيه\n';
+  t += (g.collected[cur] ? 'اللي قبض: ' : 'اللي هيقبض: ') + g.members[cur] + (g.collected[cur] ? ' (قبض ✓)' : '') + '\n';
+  if (next) t += 'الدور الجاي: ' + next + '\n';
+  t += 'دفعوا: ' + (paid.length ? paid.join('، ') + ' (' + fmt(paid.length) + ' من ' + fmt(n) + ')' : 'لسه محدش') + '\n';
+  t += 'لسه ما دفعوش: ' + (unpaid.length ? unpaid.join('، ') : 'محدش، الكل دفع ✅');
+  return t;
+}
+async function shareSheet(id) {
+  const g = store.get(id); if (!g) return;
+  toast('بيجهّز الكشف…');
+  try { await document.fonts.ready; } catch (e) {}
+  const img = buildGamayaImage(g);
+  const txt = shareText(g);
+  window.__kashfImg = img;
+  window.__kashfTxt = txt;
+  const old = document.getElementById('sheetBox'); if (old) old.remove();
+  const d = document.createElement('div');
+  d.className = 'sheet'; d.id = 'sheetBox';
+  d.innerHTML = '<div class="in"><div class="sec-t">كشف الجمعية</div>' +
+    '<img src="' + img + '" alt="كشف الجمعية">' +
+    '<button class="wa" style="margin-top:12px" onclick="waSheet()">ابعت النص على واتساب 📲</button>' +
+    '<button class="ghost" style="margin-top:8px" onclick="dlSheet()">نزّل الصورة 🖼️</button>' +
+    '<p class="mini">الواتساب بيبعت النص. لو عايز الصورة كمان، نزّلها وابعتها في الجروب.</p>' +
+    '<button class="ghost" style="margin-top:8px" onclick="closeSheet()">قفل</button></div>';
+  document.body.appendChild(d);
+}
+function waSheet() { window.open('https://wa.me/?text=' + encodeURIComponent(window.__kashfTxt || ''), '_blank'); }
+function dlSheet() {
+  const a = document.createElement('a');
+  a.download = 'كشف-الجمعية.png';
+  a.href = window.__kashfImg;
+  a.click();
+}
+function closeSheet() { const d = document.getElementById('sheetBox'); if (d) d.remove(); }
+
 const SWST = { pm: 'مستني موافقة العضو التاني', po: 'العضو التاني وافق — مستني موافقتك' };
 function swapOrgCard(g) {
   const act = (g.swaps || []).filter(x => x.st === 'pm' || x.st === 'po');
@@ -903,7 +1056,11 @@ function ackPayReq(id, k, ok) {
 }
 function markCollected(id, i) {
   const g = store.get(id); if (!g) return;
-  g.collected[i] = true; store.put(g); renderDash(id); fsPush(g);
+  if (g.collected[i]) { toast('متسجل إنه قبض بالفعل'); return; }
+  g.collected[i] = true;
+  g.collectedAt = g.collectedAt || {};
+  g.collectedAt[i] = Date.now();
+  store.put(g); renderDash(id); fsPush(g);
   toast('اتسجل إنه قبض ✅');
 }
 function delGamaya(id) {
@@ -1064,6 +1221,7 @@ function paintView(g, live) {
   g.disputes = Array.isArray(g.disputes) ? g.disputes.filter(d => d && typeof d.id === 'string').slice(-40).map(d => ({ id: String(d.id).replace(/[^A-Za-z0-9_-]/g, ''), r: String(d.r || '').replace(/[^A-Za-z0-9_:-]/g, '').slice(0, 80), by: +d.by, n: String(d.n || '').slice(0, 80), st: d.st === 'cl' ? 'cl' : 'op', ts: +d.ts || 0, dec: d.dec === 'accept' ? 'accept' : (d.dec === 'keep' ? 'keep' : ''), vt: (d.vt && typeof d.vt === 'object') ? Object.fromEntries(Object.entries(d.vt).slice(0, 60).map(([k, v]) => [String(+k), v ? 1 : 0])) : {}, rep: Array.isArray(d.rep) ? d.rep.slice(0, 4).map(x => ({ i: +x.i, x: String(x.x || '').slice(0, 80), ts: +x.ts || 0 })) : [] })) : [];
   g.payreq = g.payreq && typeof g.payreq === 'object' ? Object.fromEntries(Object.entries(g.payreq).slice(0, 150).map(([k, v]) => [String(k).replace(/[^0-9_]/g, '').slice(0, 9), { n: String((v || {}).n || '').slice(0, 80), ts: +(v || {}).ts || 0, ats: +(v || {}).ats || 0, st: String((v || {}).st || 'pm').slice(0, 4) }])) : {};
   g.rcvd = g.rcvd && typeof g.rcvd === 'object' ? Object.fromEntries(Object.entries(g.rcvd).slice(0, 250).map(([k, v]) => [String(parseInt(k) || 0), +v || 0])) : {};
+  g.collectedAt = g.collectedAt && typeof g.collectedAt === 'object' ? Object.fromEntries(Object.entries(g.collectedAt).slice(0, 250).map(([k, v]) => [String(parseInt(k) || 0), +v || 0])) : {};
   g.proc = g.proc && typeof g.proc === 'object' ? g.proc : {};
   VIEWG = g;
   const c = live ? deriveView(g) : g;
@@ -1084,6 +1242,14 @@ function paintView(g, live) {
       <div class="who">${esc(g.members[cur])}</div>
       <div class="when">${curLbl} · ${remaining > 0 ? 'فاضل '+fmt(remaining)+' أدوار على الآخر' : 'آخر دور'}</div>
       ${g.collected[cur] ? `<div class="mini">قبض ✅${c.rcvd && c.rcvd[cur] ? ' · أكّد الاستلام ' + tsDate(c.rcvd[cur]) : ''}</div>` : ''}
+    </div>
+    <div class="card">
+      <div class="sec-t">ورقتك في الجمعية</div>
+      ${meIdx >= 0 ? `
+      <div class="row"><span>دورك إمتى؟</span><b>${periodLabel(g, meIdx)}</b></div>
+      <div class="row"><span>عليك كام؟</span><b>${fmt(g.amount)} جنيه</b></div>
+      <div class="row"><span>دفعت ولا لأ؟</span><b>${g.paid[meIdx + '_' + cur] ? 'دفعت ✓' : 'لسه ما دفعتش'}</b></div>
+      <div class="row"><span>الجمعية وصلت لفين؟</span><b>${fmt(cur + 1)} من ${fmt(n)} — الدور على ${esc(g.members[cur])}</b></div>` : `<p class="mini">اختار اسمك تحت عشان تشوف ورقتك.</p>`}
     </div>
     <div class="card">
       <label>الأعضاء والأدوار</label>
