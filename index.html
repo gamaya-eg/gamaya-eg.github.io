@@ -1096,6 +1096,14 @@ function renderDash(id) {
         <div id="memberLogBox"></div>
       </div>
       <div class="card">
+        <div class="sec-t">لينك العرض</div>
+        ${g.shareClosed
+          ? '<p class="mini" style="text-align:right">اللينك مقفول دلوقتي — اللي بيفتحه مش بيشوف حاجة. الجمعية على موبايلك زي ما هي.</p><button class="ghost" style="margin-top:8px" onclick="toggleShare(&#39;${g.id}&#39;, false)">افتح اللينك تاني</button>'
+          : '<p class="mini" style="text-align:right">لو اللينك اتبعت لناس مش عايزهم، اقفله. الجمعية بتفضل على موبايلك زي ما هي، اللي بيتقفل هو المشاركة.</p><button class="ghost" style="margin-top:8px" onclick="toggleShare(&#39;${g.id}&#39;, true)">اقفل لينك العرض</button>'}
+        <button class="danger" style="margin-top:10px" onclick="wipeServerCopy(&#39;${g.id}&#39;)">اقفله وامسح نسخة السيرفر</button>
+        <p class="mini">«امسح نسخة السيرفر» معناه إن البيانات اللي على سيرفر جوجل تتشال خالص، وأي لينك قديم مش هيلاقي حاجة. اللي على موبايلك بيفضل.</p>
+      </div>
+      <div class="card">
         <div class="sec-t">الجمعية بدأت قبل كده؟</div>
         <p class="mini" style="text-align:right">لو الجمعية شغالة من قبل ومحدش سجلها هنا، اكتب كام دور اتقبض خلاص وهنسجلهم كلهم مرة واحدة.</p>
         <div class="row"><span>أدوار اتقبضت</span><input id="preDoneIn" type="number" min="0" max="${n}" value="${collectedCount}" style="max-width:96px;margin:0;text-align:center"></div>
@@ -1103,7 +1111,7 @@ function renderDash(id) {
       </div>
       <button class="ghost" style="margin-top:10px" onclick="location.hash='#members'">سجل التزام الأعضاء</button>
       <p class="mini">بيجمع كل الجمعيات ويوريك مين بيلتزم في الدفع ومين بيتأخر.</p>
-      <p class="mini" style="margin-top:10px">نسخة التطبيق ٢٦</p>
+      <p class="mini" style="margin-top:10px">نسخة التطبيق ٢٧</p>
     </details>
 
     <div class="tabs">
@@ -1274,6 +1282,23 @@ function ackPayReq(id, k, ok) {
   }
   store.put(g); renderDash(id); fsPush(g);
   toast(ok ? 'الدفعة اتأكدت ✅' : 'اتسجل إنها موصلتش');
+}
+function toggleShare(id, close) {
+  const g = store.get(id); if (!g) return;
+  if (close && !confirm('تقفل لينك العرض؟ الأعضاء مش هيشوفوا الجمعية من اللينك. الجمعية على موبايلك زي ما هي.')) return;
+  g.shareClosed = !!close;
+  logAdd(g, 'shr', close ? 'المنظم قفل لينك العرض' : 'المنظم فتح لينك العرض تاني');
+  store.put(g); renderDash(id); fsPush(g);
+  toast(close ? 'لينك العرض اتقفل' : 'لينك العرض رجع شغال ✅');
+}
+async function wipeServerCopy(id) {
+  const g = store.get(id); if (!g) return;
+  if (!confirm('هتقفل اللينك وتشيل نسخة الجمعية من سيرفر جوجل خالص. البيانات على موبايلك بتفضل. تمام؟')) return;
+  g.shareClosed = true;
+  logAdd(g, 'shr', 'المنظم قفل اللينك وشال نسخة السيرفر');
+  store.put(g); renderDash(id);
+  try { await fsDelete(id); } catch(e) {}
+  toast('اتشالت من السيرفر، واللينك اتقفل');
 }
 function markPreDone(id) {
   const g = store.get(id); if (!g) return;
@@ -1483,6 +1508,11 @@ function renderView(seg) {
       if (!lastJson) $('#app').innerHTML = '<p class="note" style="margin-top:60px">مش قادر يوصل للجمعية دلوقتي.<br>اتأكد من النت وجرب تاني.</p>';
       return;
     }
+    if (g.shareClosed) {
+      if (viewPoll) { clearInterval(viewPoll); viewPoll = null; }
+      $('#app').innerHTML = '<p class="note" style="margin-top:60px">اللينك ده اتقفل.<br>صاحب الجمعية وقف المشاركة.</p>';
+      return;
+    }
     const j = JSON.stringify(g);
     if (j !== lastJson) { lastJson = j; paintView(g, true); }
   };
@@ -1490,6 +1520,7 @@ function renderView(seg) {
   viewPoll = setInterval(load, 15000);
 }
 function paintView(g, live) {
+  if (g && g.shareClosed) { $('#app').innerHTML = '<p class="note" style="margin-top:60px">اللينك ده اتقفل.<br>صاحب الجمعية وقف المشاركة.</p>'; return; }
   if (!g || !Array.isArray(g.members) || g.members.length < 1 || g.members.length > 200) { $('#app').innerHTML = '<p class="note" style="margin-top:60px">اللينك ده مش شغال.</p>'; return; }
   g.id = String(g.id || '').replace(/[^A-Za-z0-9_-]/g, '');
   g.members = g.members.map(x => String(x).slice(0, 60));
