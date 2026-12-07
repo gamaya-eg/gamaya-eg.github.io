@@ -101,7 +101,7 @@
   .nb-btns { display:flex; gap:8px; flex-shrink:0; }
   .nb-btn { width:auto; min-width:74px; padding:13px 8px; font-size:18px; border-radius:15px; font-weight:800; }
   .latechip { display:inline-block; background:#ffe1e6; color:#a4133c; font-size:13px; font-weight:800; padding:1px 7px; border-radius:11px; white-space:nowrap; }
-  .latecnt { display:inline-block; color:#7a4a45; font-size:13px; font-weight:700; white-space:nowrap; }
+  .latecnt { display:inline-block; color:#b5651d; font-size:13px; font-weight:800; white-space:nowrap; }
   .lgrid { display:grid; grid-template-columns: 1fr auto auto; gap:6px 8px; align-items:center; font-size:16.5px; padding:8px 2px; border-bottom:2px dotted #ffd6dd; }
   .lgrid .lh { font-size:14px; color:#a4133c; font-weight:800; border-bottom:2px solid #ffb3c1; padding-bottom:4px; }
   .lgrid .st-ontime { color:#0a7f82; font-weight:800; }
@@ -706,6 +706,42 @@ function clearPay(id, i, p) {
   store.put(g); saveNow(g); renderDash(id);
   showUndo('اتلغى دفع «' + g.members[i] + '»', snap, id);
 }
+let logEdit = {};
+function logStartEdit(id, i, p) {
+  const g = store.get(id); if (!g) return;
+  const paidOn = paidYMD(g, i, p) || todayYMD();
+  const [y, m, d] = paidOn.split('-').map(Number);
+  logEdit[i + '_' + p] = { d, m, y };
+  paintMemberLog(id);
+}
+function logCancelEdit(id, i, p) {
+  delete logEdit[i + '_' + p];
+  paintMemberLog(id);
+}
+function logSaveEdit(id, i, p) {
+  const g = store.get(id); if (!g) return;
+  const dEl = document.getElementById('ld_' + i + '_' + p);
+  const mEl = document.getElementById('lm_' + i + '_' + p);
+  const yEl = document.getElementById('ly_' + i + '_' + p);
+  if (!dEl || !mEl || !yEl) return;
+  const v = yEl.value + '-' + String(mEl.value).padStart(2, '0') + '-' + String(dEl.value).padStart(2, '0');
+  delete logEdit[i + '_' + p];
+  setPayDateValue(id, i, p, v);
+}
+function setPayDateValue(id, i, p, v) {
+  const g = store.get(id); if (!g) return;
+  const k = i + '_' + p;
+  const was = !!g.paid[k];
+  const snap = snapNow(g);
+  g.paid = g.paid || {}; g.paidAt = g.paidAt || {};
+  g.paid[k] = true;
+  g.paidAt[k] = new Date(v + 'T12:00:00').getTime();
+  g.ver = (g.ver || 0) + 1;
+  const st = monthStatus(g, i, p);
+  logAdd(g, was ? 'payedit' : 'pay', (was ? 'تاريخ دفعة «' : 'اتسجل دفع «') + g.members[i] + '» لشهر ' + periodLabel(g, p) + ' بتاريخ ' + ymdLabel(v) + (st.st === 'late' ? ' — متأخر ' + dayWord(st.days) : ''));
+  store.put(g); saveNow(g); renderDash(id);
+  showUndo(was ? 'اتغيّر تاريخ دفع «' + g.members[i] + '»' : 'اتسجل إن «' + g.members[i] + '» دفعت', snap, id);
+}
 function paintMemberLog(id) {
   const g = store.get(id); if (!g) return;
   const box = document.getElementById('memberLogBox'); if (!box) return;
@@ -714,24 +750,40 @@ function paintMemberLog(id) {
   const ms = memberSummary(g, i);
   let curP = curPeriod(g); if (curP < 0) curP = 0; if (curP > g.members.length - 1) curP = g.members.length - 1;
   const sCur = monthStatus(g, i, curP);
-  const sumBits = [fmt(ms.ontime) + ' في الميعاد'];
+  const sumBits = [];
+  if (ms.ontime) sumBits.push(fmt(ms.ontime) + ' في الميعاد');
   if (ms.late) sumBits.push('اتأخر ' + fmt(ms.late) + (ms.late === 1 ? ' مرة' : ' مرات'));
   if (sCur.st === 'openlate') sumBits.push('متأخر دلوقتي ' + dayWord(sCur.days));
-  const sumTxt = sumBits.join(' · ');
+  const sumTxt = sumBits.length ? sumBits.join(' · ') : 'لسه ما دفعش ولا شهر';
+  const startY = Number(String(g.start).slice(0, 4));
+  const years = []; for (let y = startY; y <= startY + g.members.length + 1; y++) years.push(y);
+  const sStyle = 'flex:1;margin:0;padding:8px 4px;font-size:15.5px;min-width:0';
   let rows = '<div class="lgrid"><div class="lh">الشهر</div><div class="lh">الاستحقاق</div><div class="lh">الحالة</div></div>';
   for (let p = 0; p < g.members.length; p++) {
-    const s = monthStatus(g, i, p);
-    const paidOn = s.paid;
+    const st = monthStatus(g, i, p);
+    const paidOn = st.paid;
+    const key = i + '_' + p;
+    const isPaid = !!(g.paid || {})[key];
     rows += '<div class="lgrid">' +
       '<div>' + periodLabel(g, p) + (paidOn ? '<div class="mini" style="text-align:right;margin:0">دفع ' + ymdLabel(paidOn) + '</div>' : '') + '</div>' +
-      '<div>' + ymdLabel(s.due) + '</div>' +
-      '<div class="' + stClass(s) + '">' + stLabel(s) + '</div>' +
+      '<div>' + ymdLabel(st.due) + '</div>' +
+      '<div class="' + stClass(st) + '">' + stLabel(st) + '</div>' +
       '</div>';
-    rows += '<div style="display:flex;gap:6px;align-items:center;margin:2px 0 8px">' +
-      '<input type="date" lang="ar-EG" id="pd_' + i + '_' + p + '" value="' + (paidOn || todayYMD()) + '" style="flex:1;margin:0;padding:8px 6px;font-size:15px">' +
-      '<button class="ghost" style="width:auto;white-space:nowrap;padding:8px 10px;font-size:15px;box-shadow:none" onclick="setPayDate(\'' + id + '\',' + i + ',' + p + ')">' + ((g.paid || {})[i + '_' + p] ? 'عدّل' : 'سجّل') + '</button>' +
-      ((g.paid || {})[i + '_' + p] ? '<button class="danger" style="width:auto;padding:8px 10px" onclick="clearPay(\'' + id + '\',' + i + ',' + p + ')">الغي</button>' : '') +
-      '</div>';
+    const ed = logEdit[key];
+    if (ed) {
+      rows += '<div style="display:flex;gap:5px;align-items:center;margin:2px 0 8px;flex-wrap:wrap">' +
+        '<select id="ld_' + i + '_' + p + '" style="' + sStyle + '">' + Array.from({ length: 31 }, (_, k) => k + 1).map(d => '<option value="' + d + '"' + (d === ed.d ? ' selected' : '') + '>' + fmt(d) + '</option>').join('') + '</select>' +
+        '<select id="lm_' + i + '_' + p + '" style="' + sStyle + '">' + MONTHS.map((nm, k) => '<option value="' + (k + 1) + '"' + (k + 1 === ed.m ? ' selected' : '') + '>' + nm + '</option>').join('') + '</select>' +
+        '<select id="ly_' + i + '_' + p + '" style="' + sStyle + '">' + years.map(y => '<option value="' + y + '"' + (y === ed.y ? ' selected' : '') + '>' + Number(y).toLocaleString('ar-EG', { useGrouping: false }) + '</option>').join('') + '</select>' +
+        '<button style="width:auto;white-space:nowrap;padding:8px 12px;font-size:15px" onclick="logSaveEdit(\'' + id + '\',' + i + ',' + p + ')">احفظ</button>' +
+        '<button class="ghost" style="width:auto;white-space:nowrap;padding:8px 10px;font-size:15px;box-shadow:none" onclick="logCancelEdit(\'' + id + '\',' + i + ',' + p + ')">إلغاء</button>' +
+        '</div>';
+    } else {
+      rows += '<div style="display:flex;gap:6px;align-items:center;margin:2px 0 8px">' +
+        '<button class="ghost" style="width:auto;white-space:nowrap;padding:8px 12px;font-size:15px;box-shadow:none" onclick="logStartEdit(\'' + id + '\',' + i + ',' + p + ')">' + (isPaid ? 'عدّل التاريخ' : 'سجّل') + '</button>' +
+        (isPaid ? '<button class="danger" style="width:auto;white-space:nowrap;padding:8px 10px" onclick="clearPay(\'' + id + '\',' + i + ',' + p + ')">الغي</button>' : '') +
+        '</div>';
+    }
   }
   box.innerHTML = '<p class="mini" style="text-align:right">' + sumTxt + '</p>' + rows;
 }
@@ -1037,7 +1089,7 @@ function renderDash(id) {
         </select>
         <div id="memberLogBox"></div>
       </div>
-      <p class="mini" style="margin-top:10px">نسخة التطبيق ١٧</p>
+      <p class="mini" style="margin-top:10px">نسخة التطبيق ١٨</p>
     </details>
 
     <div class="tabs">
