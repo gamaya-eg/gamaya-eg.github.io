@@ -42,11 +42,13 @@
   .turn-card { text-align: center; padding: 14px; }
   .turn-card .who { font-size: 32.5px; font-weight: 800; color: #ff4d6d; }
   .turn-card .when { color: #7a4a45; font-size: 17px; margin-top: 2px; font-weight: 600; }
-  .member { display: flex; align-items: center; gap: 10px; padding: 10px 6px; border-bottom: 2px dotted #ffd6dd; font-size: 18.5px; }
+  .member { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "dot nm badge" "dot mo badge"; align-items: center; column-gap: 10px; row-gap: 1px; padding: 10px 6px; border-bottom: 2px dotted #ffd6dd; font-size: 18.5px; }
   .member:last-child { border-bottom: none; }
-  .member .nm { flex: 1; font-weight: 600; }
-  .member .mo { color: #7a4a45; font-size: 15.5px; }
-  .member.done .nm { color: #e63946; text-decoration: line-through; text-decoration-thickness: 2px; }
+  .member .paydot { grid-area: dot; }
+  .member .nm { grid-area: nm; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+  .member .mo { grid-area: mo; color: #7a4a45; font-size: 15.5px; }
+  .member .badge { grid-area: badge; align-self: center; white-space: nowrap; }
+  .member.done .nm { color: #e63946; }
   .member.now { background: #fff0f3; border-radius: 12px; }
   .member.now .nm { color: #c9184a; font-weight: 800; }
   .badge { font-size: 14.5px; padding: 3px 10px; border-radius: 20px; font-weight: 700; }
@@ -1118,8 +1120,9 @@ function buildGamayaImage(g) {
   const n = g.members.length;
   let cur = curPeriod(g);
   if (cur < 0) cur = 0; if (cur > n - 1) cur = n - 1;
-  const W = 760, pad = 36, rowH = 56;
-  const headH = 196, footH = 60;
+  const W = 760, pad = 36, rowH = 60;
+  const headH = 214, footH = 60;
+  const monthX = W * 0.36;
   const H = headH + n * rowH + footH;
   const cv = document.createElement('canvas');
   const sc = 2;
@@ -1128,22 +1131,37 @@ function buildGamayaImage(g) {
   ctx.scale(sc, sc);
   ctx.direction = 'rtl';
   const bgGrad = ctx.createLinearGradient(0, 0, W, H); bgGrad.addColorStop(0,'#fff1ea'); bgGrad.addColorStop(.55,'#ffe6d6'); bgGrad.addColorStop(1,'#ffeccf'); ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+  const fitFont = (txt, maxW, weight, sizes) => {
+    for (const sz of sizes) { const f = weight + ' ' + sz + 'px Cairo, sans-serif'; ctx.font = f; if (ctx.measureText(txt).width <= maxW) return f; }
+    return weight + ' ' + sizes[sizes.length - 1] + 'px Cairo, sans-serif';
+  };
+  const clip = (txt, maxW, font) => {
+    ctx.font = font;
+    if (ctx.measureText(txt).width <= maxW) return txt;
+    let t = txt;
+    while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+    return t + '…';
+  };
   ctx.fillStyle = '#a4133c';
-  ctx.font = '800 34px Cairo, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('🪙 ' + g.name, W / 2, 58);
+  ctx.font = fitFont('🪙 ' + g.name, W - 2 * pad, '800', [34, 30, 26, 23]);
+  ctx.fillText('🪙 ' + g.name, W / 2, 56);
   ctx.fillStyle = '#7a4a45';
-  ctx.font = '400 20px Cairo, sans-serif';
-  ctx.fillText('جمعية ' + fmt(n) + ' أعضاء · القبضة ' + fmt(g.amount * n) + ' جنيه كل ' + FREQ[freqOf(g)].word + ' · بدأت ' + periodLabel(g, 0), W / 2, 98);
+  ctx.font = fitFont('جمعية ' + fmt(n) + ' أعضاء · القسط ' + fmt(g.amount) + ' جنيه · القبضة ' + fmt(g.amount * n) + ' جنيه', W - 2 * pad, '400', [20, 18]);
+  ctx.fillText('جمعية ' + fmt(n) + ' أعضاء · القسط ' + fmt(g.amount) + ' جنيه · القبضة ' + fmt(g.amount * n) + ' جنيه', W / 2, 96);
   const paidN = g.members.filter((_, i) => g.paid[i + '_' + cur]).length;
+  const sum = periodLabel(g, cur) + ' · اللي هيقبض: ' + g.members[cur] + ' · دفع ' + fmt(paidN) + ' من ' + fmt(n);
   ctx.fillStyle = '#0a7f82';
-  ctx.font = '800 22px Cairo, sans-serif';
-  ctx.fillText(periodLabel(g, cur) + ' · القسط ' + fmt(g.amount) + ' جنيه · اللي هيقبض: ' + g.members[cur] + ' · دفع ' + fmt(paidN) + ' من ' + fmt(n), W / 2, 138);
+  ctx.font = fitFont(sum, W - 2 * pad, '800', [22, 20, 18, 17]);
+  ctx.fillText(sum, W / 2, 140);
+  ctx.fillStyle = '#6b3a38';
+  ctx.font = '400 16px Cairo, sans-serif';
+  ctx.fillText('كل ' + FREQ[freqOf(g)].word + ' · بدأت ' + periodLabel(g, 0), W / 2, 176);
   const y0 = headH;
   ctx.font = '600 17px Cairo, sans-serif';
   ctx.fillStyle = '#a4133c';
   ctx.textAlign = 'right'; ctx.fillText('العضو', W - pad, y0);
-  ctx.textAlign = 'center'; ctx.fillText('الشهر', W / 2 + 30, y0);
+  ctx.textAlign = 'center'; ctx.fillText('الشهر', monthX, y0);
   ctx.textAlign = 'left'; ctx.fillText('الحالة', pad, y0);
   ctx.strokeStyle = 'rgba(164,19,60,.4)';
   ctx.beginPath(); ctx.moveTo(pad, y0 + 14); ctx.lineTo(W - pad, y0 + 14); ctx.stroke();
@@ -1155,13 +1173,15 @@ function buildGamayaImage(g) {
       roundRect(ctx, pad - 12, y - 26, W - 2 * pad + 24, rowH - 10, 12); ctx.fill();
     }
     ctx.textAlign = 'right';
-    ctx.font = (isCur ? '800' : '400') + ' 21px Cairo, sans-serif';
+    const nameFont = (isCur ? '800' : '400') + ' 21px Cairo, sans-serif';
+    const nameMax = W - pad - (monthX + 82);
+    ctx.font = nameFont;
     ctx.fillStyle = done ? '#e63946' : (isCur ? '#0a7f82' : '#3a1a1f');
-    ctx.fillText(m, W - pad, y);
+    ctx.fillText(clip(m, nameMax, nameFont), W - pad, y);
     ctx.textAlign = 'center';
-    ctx.font = '400 18px Cairo, sans-serif';
-    ctx.fillStyle = '#7a4a45';
-    ctx.fillText(periodLabel(g, i), W / 2 + 30, y);
+    ctx.font = '600 22px Cairo, sans-serif';
+    ctx.fillStyle = done ? '#a4133c' : (isCur ? '#0a7f82' : '#5a2a2f');
+    ctx.fillText(periodLabel(g, i), monthX, y);
     ctx.textAlign = 'left';
     ctx.fillStyle = done ? '#e63946' : (isCur ? '#0a7f82' : '#7a4a45');
     ctx.font = '600 18px Cairo, sans-serif';
@@ -1242,7 +1262,7 @@ function paintView(g, live) {
   const others = c.members.map((m, i) => i).filter(i => i !== meIdx && !c.collected[i]);
   $('#app').innerHTML = `
     <header><div class="coin">🪙</div><h1>${esc(g.name)}</h1>
-    <p>جمعية ${fmt(n)} أعضاء · القبضة ${fmt(g.amount * n)} جنيه كل ${FREQ[freqOf(g)].word}</p></header>
+    <p>جمعية ${fmt(n)} أعضاء · القسط ${fmt(g.amount)} جنيه · القبضة ${fmt(g.amount * n)} جنيه</p></header>
     <div class="card turn-card">
       <div class="lbl" style="color:#7a4a45;font-size:16px">الدور دلوقتي على</div>
       <div class="who">${esc(g.members[cur])}</div>
