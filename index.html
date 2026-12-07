@@ -1047,7 +1047,7 @@ function renderDash(id) {
       </div>
       <button class="ghost" style="margin-top:10px" onclick="location.hash='#members'">سجل التزام الأعضاء</button>
       <p class="mini">بيجمع كل الجمعيات ويوريك مين بيلتزم في الدفع ومين بيتأخر.</p>
-      <p class="mini" style="margin-top:10px">نسخة التطبيق ٢٠</p>
+      <p class="mini" style="margin-top:10px">نسخة التطبيق ٢١</p>
     </details>
 
     <div class="tabs">
@@ -1429,7 +1429,7 @@ function paintView(g, live) {
       <div class="lbl" style="color:#7a4a45;font-size:16px">الدور دلوقتي على</div>
       <div class="who">${esc(g.members[cur])}</div>
       <div class="when">${curLbl} · ${remaining > 0 ? 'فاضل '+fmt(remaining)+' أدوار على الآخر' : 'آخر دور'}</div>
-      ${g.collected[cur] ? `<div class="mini">قبض ✅${c.rcvd && c.rcvd[cur] ? ' · أكّد الاستلام ' + tsDate(c.rcvd[cur]) : ''}</div>` : ''}
+      ${g.collected[cur] ? '<div class="mini">القبضة اتسلمت ✓</div>' : ''}
     </div>
     <div class="card">
       <div class="sec-t">حسابك في الجمعية</div>
@@ -1437,18 +1437,17 @@ function paintView(g, live) {
       <div class="row"><span>هتقبض إمتى؟</span><b>${periodLabel(g, meIdx)}</b></div>
       <div class="row"><span>عليك تدفع كام؟</span><b>${fmt(g.amount)} جنيه</b></div>
       <div class="row"><span>دفعت القسط؟</span><b>${g.paid[meIdx + '_' + cur] ? 'دفعت ✓' : 'لسه ما دفعتش'}</b></div>
-      <div class="row" style="display:block"><span>الجمعية وصلت لفين؟</span><b style="display:block;margin-top:2px">${fmt(cur + 1)} من ${fmt(n)} — الدور على ${esc(g.members[cur])}</b></div>` : `<p class="mini">اختار اسمك تحت عشان تشوف ورقتك.</p>`}
+      <div class="row" style="display:block"><span>الجمعية وصلت لفين؟</span><b style="display:block;margin-top:2px">${fmt(cur + 1)} من ${fmt(n)} — الدور على ${esc(g.members[cur])}</b></div>` : `<p class="mini">اختار اسمك تحت مرة واحدة عشان تشوف دورك.</p>`}
     </div>
     <div class="card">
-      <label>الأعضاء والأدوار</label>
+      <label>ترتيب الأدوار</label>
       ${g.members.map((m, i) => `
-        <div class="member ${g.collected[i] ? 'done' : ''} ${i === cur ? 'now' : ''}">
-          <button class="paydot ro ${g.paid[i + '_' + cur] ? 'on' : ''}">✓</button>
-          <span class="nm">${esc(m)}${dispFor(c, 'p:' + i + ':' + cur) ? '<span class="tag">🔎 قيد المراجعة</span>' : ''}</span>
+        <div class="member ro ${i === cur ? 'now' : ''}">
+          <span class="nm">${esc(m)}${i === meIdx ? ' <span class="tag">إنت</span>' : ''}</span>
           <span class="mo">${periodLabel(g, i)}</span>
-          <span class="badge ${g.collected[i] ? 'done' : (i === cur ? 'now' : 'wait')}">${g.collected[i] ? 'قبض' : (i === cur ? 'عليه الدور' : 'لسه')}</span>
+          ${i === cur ? '<span class="badge now">عليه الدور</span>' : ''}
         </div>`).join('')}
-      <p class="mini">علامة الصح جنب الاسم = دفع ${turnWord(g)} ${curLbl}</p>
+      <p class="mini">ده ترتيب الأدوار بس. اللي دفع واللي لسه بيسجله المنظم في دفتره.</p>
     </div>
     ${ruleCard(g)}
     ${live ? `
@@ -1459,8 +1458,9 @@ function paintView(g, live) {
       <p class="mini">التبديل: العضو يطلب ← العضو التاني يوافق ← المنظم يوافق وينفّذ. بيتقفل قبل القبض بـ${lockWord(g)}، ومبينفعش لو حد قبض.</p>
     </div>
     <div class="card"><div class="sec-t">طلباتي ✋</div>
-      <label>أنا مين؟</label>
-      <select id="meSel" onchange="setMe('${g.id}')"><option value="">اختار اسمك…</option>${g.members.map(m => `<option value="${esc(m)}" ${m === meName ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>
+      ${meName ? `<div class="row"><span>إنت</span><b>${esc(meName)}</b></div><button class="ghost" style="margin-top:8px" onclick="forgetMe('${g.id}')">مش إنت؟ غيّر الاسم</button>` : `<label>اختار اسمك — مرة واحدة بس</label>
+      <select id="meSel" onchange="setMe('${g.id}')"><option value="">اختار اسمك…</option>${g.members.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('')}</select>
+      <p class="mini">هيفضل محفوظ على موبايلك، ومش هيتسأل تاني.</p>`}
       ${meIdx >= 0 ? `
       ${paySelfCard(c, meIdx, cur)}
       <label>عاوز أبدّل دوري مع</label>
@@ -1491,6 +1491,7 @@ function deriveView(g) {
   (g.inbox || []).concat(loc).sort((a, b) => a.ts - b.ts).forEach(e => applyEvent(c, e));
   return c;
 }
+function forgetMe(gid) { localStorage.removeItem('me_' + gid); if (VIEWG) paintView(VIEWG, true); }
 function setMe(gid) { const v = $('#meSel').value; if (v) localStorage.setItem('me_' + gid, v); else localStorage.removeItem('me_' + gid); if (VIEWG) paintView(VIEWG, true); }
 async function evSend(gid, member, local) {
   const token = 'e' + rnd(30);
