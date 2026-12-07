@@ -261,6 +261,14 @@
   html .turn-card .who { color: var(--blue) !important; }
   html .card.c-green .big, html .card.c-green .big-amt { color: var(--green) !important; }
   html .card.c-sky .big-wallet { color: var(--sky) !important; }
+  @media (prefers-color-scheme: light) {
+    html:not([data-theme="dark"]) .card.c-honey .sec-t,
+    html:not([data-theme="dark"]) .card.c-honey b,
+    html:not([data-theme="dark"]) .card.c-honey button.ghost { color: #8a5c00 !important; }
+  }
+  html[data-theme="light"] .card.c-honey .sec-t,
+  html[data-theme="light"] .card.c-honey b,
+  html[data-theme="light"] .card.c-honey button.ghost { color: #8a5c00 !important; }
 </style>
 </head>
 <body>
@@ -1241,7 +1249,7 @@ function renderDash(id) {
       </div>
       <button class="ghost" style="margin-top:10px" onclick="location.hash='#members'">سجل التزام الأعضاء</button>
       <p class="mini">بيجمع كل الجمعيات ويوريك مين بيلتزم في الدفع ومين بيتأخر.</p>
-      <p class="mini" style="margin-top:10px">نسخة التطبيق ٤٣</p>
+      <p class="mini" style="margin-top:10px">نسخة التطبيق ٤٤</p>
     </details>
 
     <div class="tabs">
