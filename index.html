@@ -1053,7 +1053,7 @@ function renderDash(id) {
       </div>
       <button class="ghost" style="margin-top:10px" onclick="location.hash='#members'">سجل التزام الأعضاء</button>
       <p class="mini">بيجمع كل الجمعيات ويوريك مين بيلتزم في الدفع ومين بيتأخر.</p>
-      <p class="mini" style="margin-top:10px">نسخة التطبيق ٢٣</p>
+      <p class="mini" style="margin-top:10px">نسخة التطبيق ٢٤</p>
     </details>
 
     <div class="tabs">
@@ -1262,8 +1262,12 @@ function remindUnpaid(id) {
   const unpaid = g.members.filter((_, i) => !g.paid[i + '_' + cur]);
   if (!unpaid.length) { toast('كل الأعضاء دفعوا ' + curLbl + ' ✅'); return; }
   const pot = g.amount * n, dd = dueDayOf(g);
+  const todayD = parseInt(cairoYMD(Date.now()).slice(8, 10), 10) || 1;
+  const whenLine = todayD <= dd
+    ? 'الميعاد يوم ' + fmt(dd) + ' من الشهر، واللي لسه ما دفعش يا ريت يخلص.'
+    : 'الميعاد كان يوم ' + fmt(dd) + '، واللي لسه ما دفعش يا ريت يخلص.';
   const msg = 'فاكرين جمعية «' + g.name + '»؟\n' + curLbl + ' الدور على ' + g.members[cur] + ' والقبضة ' + fmt(pot) + ' جنيه.\n' +
-    'اللي دفع شكرًا 🙏 واللي لسه ما دفعش (' + unpaid.join('، ') + ') يا ريت يخلص قبل يوم ' + fmt(dd) + ' من الشهر.';
+    whenLine + '\nاللي دفع شكرًا 🙏 واللي لسه ما دفعش: ' + unpaid.join('، ') + '.';
   window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
 }
 function archiveGamaya(id, on) {
