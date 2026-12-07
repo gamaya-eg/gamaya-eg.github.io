@@ -1149,7 +1149,7 @@ function renderDash(id) {
       </div>
       <button class="ghost" style="margin-top:10px" onclick="location.hash='#members'">سجل التزام الأعضاء</button>
       <p class="mini">بيجمع كل الجمعيات ويوريك مين بيلتزم في الدفع ومين بيتأخر.</p>
-      <p class="mini" style="margin-top:10px">نسخة التطبيق ٣٠</p>
+      <p class="mini" style="margin-top:10px">نسخة التطبيق ٣١</p>
     </details>
 
     <div class="tabs">
@@ -1326,9 +1326,9 @@ function ackPayReq(id, k, ok) {
   toast(ok ? 'الدفعة اتأكدت ✅' : 'اتسجل إنها موصلتش');
 }
 function telMap(gid) { try { return JSON.parse(localStorage.getItem('tel_' + gid) || '{}'); } catch(e) { return {}; } }
-function telSave(gid) { localStorage.setItem('tel_' + gid, JSON.stringify(telMap(gid))); }
+function telSave(gid, m) { localStorage.setItem('tel_' + gid, JSON.stringify(m || telMap(gid))); }
 function telGet(gid, name) { return telMap(gid)[name] || ''; }
-function telSet(gid, name, val) { const m = telMap(gid); const d = normWa(val); if (d) m[name] = d; else delete m[name]; telSave(gid); }
+function telSet(gid, name, val) { const m = telMap(gid); const d = normWa(val); if (d) m[name] = d; else delete m[name]; telSave(gid, m); }
 function askTel(gid, name) {
   const cur = telGet(gid, name);
   const v = prompt('رقم موبايل «' + name + '» (اختياري، بيتحفظ على موبايلك بس ومش بيتبعت للسيرفر)', cur || '');
