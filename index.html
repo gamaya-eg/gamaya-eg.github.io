@@ -2113,6 +2113,16 @@ window.addEventListener('hashchange', mountThemeBtn);
   location.hash = '#g=demo';
 })();
 
+/* ---------- تنضيف أسماء النموذج القديم ---------- */
+(function cleanDemo() {
+  const g = store.get('demo');
+  if (!g || !Array.isArray(g.members)) return;
+  const map = { 'إسماعيل': 'سعيد', 'شهد': 'هدى' };
+  let changed = false;
+  g.members = g.members.map(m => { const n = map[m]; if (n) { changed = true; return n; } return m; });
+  if (changed) store.put(g);
+})();
+
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 route();
 mountThemeBtn();
