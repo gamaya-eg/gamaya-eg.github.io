@@ -100,6 +100,15 @@
   .nb-row.done .nb-name { color:#0a7f82; }
   .nb-btns { display:flex; gap:8px; flex-shrink:0; }
   .nb-btn { width:auto; min-width:74px; padding:13px 8px; font-size:18px; border-radius:15px; font-weight:800; }
+  .latechip { display:inline-block; background:#ffe1e6; color:#a4133c; font-size:13.5px; font-weight:800; padding:2px 8px; border-radius:12px; margin-inline-start:6px; white-space:nowrap; }
+  .latecnt { display:inline-block; color:#7a4a45; font-size:13.5px; font-weight:700; margin-inline-start:6px; white-space:nowrap; }
+  .lgrid { display:grid; grid-template-columns: 1fr auto auto; gap:6px 8px; align-items:center; font-size:16.5px; padding:8px 2px; border-bottom:2px dotted #ffd6dd; }
+  .lgrid .lh { font-size:14px; color:#a4133c; font-weight:800; border-bottom:2px solid #ffb3c1; padding-bottom:4px; }
+  .lgrid .st-ontime { color:#0a7f82; font-weight:800; }
+  .lgrid .st-late { color:#b5651d; font-weight:800; }
+  .lgrid .st-openlate { color:#a4133c; font-weight:800; }
+  .lgrid .st-wait { color:#7a4a45; font-weight:700; }
+  .lgrid .st-na { color:#9a8a86; font-weight:600; }
   .nb-btn.off { background:#fff; border:2.5px solid #d9728b; color:#a4133c; box-shadow:0 4px 0 #ffd6dd; }
   .nb-btn.on { background:linear-gradient(90deg,#06d6a0,#1b9aaa); color:#04312b; border:none; box-shadow:0 4px 0 #046c64; }
   .saved { text-align:center; font-size:16px; font-weight:700; color:#0a7f82; min-height:22px; margin:10px 0 0; }
@@ -606,6 +615,127 @@ function shareApp() {
 }
 const shortTs = ts => { const d = new Date(ts); return fmt(d.getDate()) + '/' + fmt(d.getMonth() + 1); };
 const dayMonth = ts => { const d = new Date(ts); return fmt(d.getDate()) + ' ' + MONTHS[d.getMonth()]; };
+
+/* ---------- monthly due date + lateness (admin only, Cairo day-based) ---------- */
+const CAIRO = 'Africa/Cairo';
+const cairoYMD = ts => {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: CAIRO, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(ts));
+  const o = {}; parts.forEach(p => { o[p.type] = p.value; });
+  return o.year + '-' + o.month + '-' + o.day;
+};
+const todayYMD = () => cairoYMD(Date.now());
+const ymdNum = y => Number(String(y).replace(/-/g, ''));
+const dayDiff = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);
+const dueDayOf = g => { if (g.dueDay) return g.dueDay; const c = g.createdAt ? new Date(g.createdAt) : new Date(); return Math.min(28, Math.max(1, c.getDate())); };
+const dueFromOf = g => g.dueFrom || (g.dueDay ? g.start : nowYM());
+const periodYM = (g, p) => addMonths(g.start, p);
+const dueYMD = (g, p) => {
+  const ym = periodYM(g, p), [y, m] = ym.split('-').map(Number);
+  const dim = new Date(y, m, 0).getDate();
+  const d = Math.min(Math.max(1, dueDayOf(g)), dim);
+  return ym + '-' + String(d).padStart(2, '0');
+};
+const paidYMD = (g, i, p) => { const t = (g.paidAt || {})[i + '_' + p]; return t ? cairoYMD(t) : null; };
+function monthStatus(g, i, p) {
+  const due = dueYMD(g, p);
+  const paidOn = paidYMD(g, i, p);
+  const isPaid = !!(g.paid || {})[i + '_' + p];
+  if (isPaid) {
+    if (!paidOn) return { st: 'ontime', days: 0, due, paid: null, nodate: true };
+    const late = dayDiff(due, paidOn);
+    return { st: late > 0 ? 'late' : 'ontime', days: Math.max(0, late), due, paid: paidOn };
+  }
+  const from = ymdNum(dueFromOf(g) + '-01');
+  if (ymdNum(due) < from) return { st: 'na', days: 0, due, paid: null };
+  const late = dayDiff(due, todayYMD());
+  if (late > 0) return { st: 'openlate', days: late, due, paid: null };
+  return { st: 'wait', days: 0, due, paid: null };
+}
+function memberSummary(g, i) {
+  let ontime = 0, late = 0, lateDays = 0, open = 0;
+  for (let p = 0; p < g.members.length; p++) {
+    const s = monthStatus(g, i, p);
+    if (s.st === 'ontime') ontime++;
+    else if (s.st === 'late') { late++; lateDays += s.days; }
+    else if (s.st === 'openlate') { open++; lateDays += s.days; }
+  }
+  return { ontime, late, lateDays, open };
+}
+const dayWord = n => fmt(n) + ' ' + (n === 1 ? 'يوم' : 'أيام');
+const stLabel = s => s.st === 'ontime' ? 'في الميعاد' : s.st === 'late' ? ('متأخر ' + dayWord(s.days)) : s.st === 'openlate' ? ('متأخر ' + dayWord(s.days) + ' لحد دلوقتي') : s.st === 'wait' ? 'لسه ميعاده' : 'مش متسجل';
+const stClass = s => 'st-' + s.st;
+const ymdLabel = y => { if (!y) return '—'; const [yy, mm, dd] = y.split('-').map(Number); return fmt(dd) + ' ' + MONTHS[mm - 1] + ' ' + fmt(yy); };
+
+function saveDueDay(id) {
+  const g = store.get(id); if (!g) return;
+  const el = document.getElementById('dueDayIn');
+  let v = parseInt(el && el.value, 10);
+  if (!v || v < 1 || v > 28) { toast('اكتب يوم من ١ إلى ٢٨'); return; }
+  if (!g.dueFrom) g.dueFrom = nowYM();
+  g.dueDay = v; g.ver = (g.ver || 0) + 1;
+  logAdd(g, 'due', 'ميعاد الدفع اتحدد: يوم ' + fmt(v) + ' من كل شهر');
+  store.put(g); saveNow(g); renderDash(id);
+  toast('الميعاد اتحدد: يوم ' + fmt(v));
+}
+function setPayDate(id, i, p) {
+  const g = store.get(id); if (!g) return;
+  const inp = document.getElementById('pd_' + i + '_' + p);
+  const v = inp && inp.value;
+  if (!v) { toast('اختار التاريخ الأول'); return; }
+  const k = i + '_' + p;
+  const was = !!g.paid[k];
+  const snap = snapNow(g);
+  g.paid = g.paid || {}; g.paidAt = g.paidAt || {};
+  g.paid[k] = true;
+  g.paidAt[k] = new Date(v + 'T12:00:00').getTime();
+  g.ver = (g.ver || 0) + 1;
+  const s = monthStatus(g, i, p);
+  logAdd(g, was ? 'payedit' : 'pay', (was ? 'تاريخ دفعة «' : 'اتسجل دفع «') + g.members[i] + '» لشهر ' + periodLabel(g, p) + ' بتاريخ ' + ymdLabel(cairoYMD(g.paidAt[k])) + (s.st === 'late' ? ' — متأخر ' + dayWord(s.days) : ''));
+  store.put(g); saveNow(g); renderDash(id);
+  showUndo(was ? 'اتغيّر تاريخ دفع «' + g.members[i] + '»' : 'اتسجل إن «' + g.members[i] + '» دفعت', snap, id);
+  toast(was ? 'التاريخ اتعدّل' : 'اتسجل الدفع');
+}
+function clearPay(id, i, p) {
+  const g = store.get(id); if (!g) return;
+  const k = i + '_' + p;
+  if (!(g.paid || {})[k]) return;
+  const snap = snapNow(g);
+  delete g.paid[k]; if (g.paidAt) delete g.paidAt[k];
+  g.ver = (g.ver || 0) + 1;
+  logAdd(g, 'paydel', 'اتلغى دفع «' + g.members[i] + '» لشهر ' + periodLabel(g, p));
+  store.put(g); saveNow(g); renderDash(id);
+  showUndo('اتلغى دفع «' + g.members[i] + '»', snap, id);
+}
+function paintMemberLog(id) {
+  const g = store.get(id); if (!g) return;
+  const box = document.getElementById('memberLogBox'); if (!box) return;
+  const sel = document.getElementById('logMember');
+  const i = Math.max(0, parseInt(sel && sel.value, 10) || 0);
+  const ms = memberSummary(g, i);
+  let curP = curPeriod(g); if (curP < 0) curP = 0; if (curP > g.members.length - 1) curP = g.members.length - 1;
+  const sCur = monthStatus(g, i, curP);
+  const sumBits = [fmt(ms.ontime) + ' في الميعاد'];
+  if (ms.late) sumBits.push('اتأخر ' + fmt(ms.late) + (ms.late === 1 ? ' مرة' : ' مرات'));
+  if (sCur.st === 'openlate') sumBits.push('متأخر دلوقتي ' + dayWord(sCur.days));
+  const sumTxt = sumBits.join(' · ');
+  let rows = '<div class="lgrid"><div class="lh">الشهر</div><div class="lh">الاستحقاق</div><div class="lh">الحالة</div></div>';
+  for (let p = 0; p < g.members.length; p++) {
+    const s = monthStatus(g, i, p);
+    const paidOn = s.paid;
+    rows += '<div class="lgrid">' +
+      '<div>' + periodLabel(g, p) + (paidOn ? '<div class="mini" style="text-align:right;margin:0">دفع ' + ymdLabel(paidOn) + '</div>' : '') + '</div>' +
+      '<div>' + ymdLabel(s.due) + '</div>' +
+      '<div class="' + stClass(s) + '">' + stLabel(s) + '</div>' +
+      '</div>';
+    rows += '<div style="display:flex;gap:6px;align-items:center;margin:2px 0 8px">' +
+      '<input type="date" id="pd_' + i + '_' + p + '" value="' + (paidOn || todayYMD()) + '" style="flex:1;margin:0;padding:8px 10px;font-size:15.5px">' +
+      '<button class="ghost" style="width:auto;padding:8px 12px;font-size:15.5px;box-shadow:none" onclick="setPayDate(\'' + id + '\',' + i + ',' + p + ')">' + ((g.paid || {})[i + '_' + p] ? 'عدّل التاريخ' : 'سجّل') + '</button>' +
+      ((g.paid || {})[i + '_' + p] ? '<button class="danger" style="width:auto;padding:8px 10px" onclick="clearPay(\'' + id + '\',' + i + ',' + p + ')">الغي</button>' : '') +
+      '</div>';
+  }
+  box.innerHTML = '<p class="mini" style="text-align:right">' + sumTxt + '</p>' + rows;
+}
+
 const tsDate = ts => { const d = new Date(ts); return fmt(d.getDate()) + ' ' + MONTHS[d.getMonth()]; };
 function periodEnd(g, mo) {
   const f = freqOf(g);
@@ -812,12 +942,13 @@ function renderDash(id) {
   const remaining = n - cur - 1;
   const rows = g.members.map((m, i) => {
     const k = i + '_' + cur, isPaid = !!g.paid[k], isGot = !!g.collected[i];
+    const stNow = monthStatus(g, i, cur), msNow = memberSummary(g, i);
     const bits = [];
     bits.push(isPaid ? 'دفع ✓' + (g.paidAt && g.paidAt[k] ? ' ' + dayMonth(g.paidAt[k]) : '') : 'لسه ما دفعش');
     if (isGot) bits.push('قبض ✓' + (g.collectedAt && g.collectedAt[i] ? ' ' + dayMonth(g.collectedAt[i]) : ''));
     else if (i === cur) bits.push('عليه الدور');
     return `<div class="nb-row ${i === cur ? 'now' : ''} ${isGot ? 'done' : ''}">
-      <div class="nb-info"><div class="nb-name">${esc(m)}</div><div class="nb-sub">${bits.join(' · ')}</div></div>
+      <div class="nb-info"><div class="nb-name">${esc(m)}${stNow.st === 'openlate' ? '<span class="latechip">متأخر ' + dayWord(stNow.days) + '</span>' : ''}${msNow.late ? '<span class="latecnt">اتأخر ' + fmt(msNow.late) + ' ' + (msNow.late === 1 ? 'مرة' : 'مرات') + '</span>' : ''}</div><div class="nb-sub">${bits.join(' · ')}</div></div>
       <div class="nb-btns">
         <button class="nb-btn ${isPaid ? 'on' : 'off'}" onclick="tapPaid('${g.id}',${i},${cur})">${isPaid ? 'دفع ✓' : 'دفع'}</button>
         <button class="nb-btn ${isGot ? 'on' : 'off'}" onclick="tapRcvd('${g.id}',${i})">${isGot ? 'قبض ✓' : 'قبض'}</button>
@@ -892,13 +1023,28 @@ function renderDash(id) {
         <p style="font-size:17px;color:#7a4a45;margin-bottom:8px">الجمعية خلصت؟ انقلها للأرشيف وهتفضل متسجلة عندك بكل الدفعات.</p>
         <button class="ghost" onclick="archiveGamaya('${g.id}',true)">انقلها للأرشيف 📦</button>
       </div>` : '')}
-      <p class="mini" style="margin-top:10px">نسخة التطبيق ١٤</p>
+      <div class="card">
+        <div class="sec-t">ميعاد الدفع كل شهر</div>
+        <div class="row"><span>يوم الاستحقاق</span><input id="dueDayIn" type="number" min="1" max="28" value="${dueDayOf(g)}" style="max-width:96px;margin:0;text-align:center"></div>
+        <button class="ghost" style="margin-top:8px" onclick="saveDueDay('${g.id}')">احفظ الميعاد</button>
+        <p class="mini">التأخير بيتحسب على اليوم بتوقيت القاهرة. الشهور اللي قبل ما تحدد الميعاد بتتكتب «مش متسجل» مش «متأخر».</p>
+      </div>
+
+      <div class="card">
+        <div class="sec-t">سجل شهور كل عضو</div>
+        <select id="logMember" onchange="paintMemberLog('${g.id}')">
+          ${g.members.map((m, i) => `<option value="${i}">${esc(m)}</option>`).join('')}
+        </select>
+        <div id="memberLogBox"></div>
+      </div>
+      <p class="mini" style="margin-top:10px">نسخة التطبيق ١٥</p>
     </details>
 
     <div class="tabs">
       <button class="ghost" onclick="location.hash=''">جمعياتي</button>
       <button class="danger" onclick="delGamaya('${g.id}')">امسح الجمعية</button>
     </div>`;
+  try { paintMemberLog(g.id); } catch (e) {}
 }
 
 /* ---------- دفتر: تسجيل بضغطة، تراجع، وحفظ واضح ---------- */
