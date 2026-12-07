@@ -945,6 +945,7 @@ function renderDash(id) {
   if (cur < 0) cur = 0; if (cur > n - 1) cur = n - 1;
   const curLbl = periodLabel(g, cur);
   const paidThis = g.members.filter((_, i) => g.paid[i + '_' + cur]).length;
+  const unpaidNow = g.members.filter((_, i) => !g.paid[i + '_' + cur]);
   const collectedCount = Object.keys(g.collected).length;
   const remaining = n - cur - 1;
   const rows = g.members.map((m, i) => {
@@ -972,6 +973,12 @@ function renderDash(id) {
       ${g.rcvd && g.rcvd[cur] ? `<div class="mini">أكّد الاستلام ${tsDate(g.rcvd[cur])} ✓</div>` : ''}
     </div>
     <div class="saved" id="savedLine"></div>
+
+    <div class="card" style="padding:12px 14px">
+      <div class="sec-t" style="margin:0 0 6px">تذكير ${curLbl}</div>
+      ${unpaidNow.length ? `<p style="font-size:17px;margin:0 0 10px;line-height:1.7">لسه ما دفعوش: <b>${unpaidNow.map(esc).join('، ')}</b></p>` : '<p style="font-size:17px;margin:0 0 10px">كله دفع الشهر ده ✓</p>'}
+      <button class="wa" onclick="remindUnpaid('${g.id}')">ابعت تذكير في واتساب</button>
+    </div>
 
     <div class="card">
       <div class="sec-t">دفتر جمعية ${curLbl}</div>
@@ -1046,7 +1053,7 @@ function renderDash(id) {
       </div>
       <button class="ghost" style="margin-top:10px" onclick="location.hash='#members'">سجل التزام الأعضاء</button>
       <p class="mini">بيجمع كل الجمعيات ويوريك مين بيلتزم في الدفع ومين بيتأخر.</p>
-      <p class="mini" style="margin-top:10px">نسخة التطبيق ٢٢</p>
+      <p class="mini" style="margin-top:10px">نسخة التطبيق ٢٣</p>
     </details>
 
     <div class="tabs">
@@ -1254,7 +1261,9 @@ function remindUnpaid(id) {
   const curLbl = periodLabel(g, cur);
   const unpaid = g.members.filter((_, i) => !g.paid[i + '_' + cur]);
   if (!unpaid.length) { toast('كل الأعضاء دفعوا ' + curLbl + ' ✅'); return; }
-  const msg = 'تذكير بخصوص جمعية «' + g.name + '» 🪙\nلسه مستنيين دفعة ' + curLbl + ' (' + fmt(g.amount) + ' جنيه) من:\n' + unpaid.map(m => '• ' + m).join('\n') + '\nياريت تظبطوها بدري 🙏';
+  const pot = g.amount * n, dd = dueDayOf(g);
+  const msg = 'فاكرين جمعية «' + g.name + '»؟\n' + curLbl + ' الدور على ' + g.members[cur] + ' والقبضة ' + fmt(pot) + ' جنيه.\n' +
+    'اللي دفع شكرًا 🙏 واللي لسه ما دفعش (' + unpaid.join('، ') + ') يا ريت يخلص قبل يوم ' + fmt(dd) + ' من الشهر.';
   window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
 }
 function archiveGamaya(id, on) {
