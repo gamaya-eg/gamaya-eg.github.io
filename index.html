@@ -437,8 +437,8 @@ async function reqDispute(gid) {
 }
 async function ingest(id) {
   const g = store.get(id); if (!g || g.id === 'demo') return false;
-  let r; try { r = await fsGet(id); } catch(e) { return false; }
-  if (!r || r === 'notfound') return false;
+  let r; try { r = await fsGet(id, g.k); } catch(e) { return false; }
+  if (!r || r === 'notfound' || r === 'locked') return false;
   const proc = g.proc || {};
   const evs = (r.inbox || []).filter(e => e && typeof e.id === 'string' && !proc[e.id]);
   if (!evs.length) return false;
@@ -547,6 +547,24 @@ function logCard(g, extra, pub) {
 const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const dec = s => JSON.parse(decodeURIComponent(escape(atob(s))));
 
+/* ---------- تشفير البيانات: المفتاح جوه اللينك بعد # ومش بيتبعت للسيرفر ---------- */
+const b64u = b => btoa(String.fromCharCode.apply(null, new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+function newKey() { return b64u(crypto.getRandomValues(new Uint8Array(32))); }
+async function encData(keyB64, obj) {
+  const k = await crypto.subtle.importKey('raw', unb64u(keyB64), 'AES-GCM', false, ['encrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, new TextEncoder().encode(JSON.stringify(obj)));
+  return 'e1.' + b64u(iv) + '.' + b64u(ct);
+}
+async function decData(keyB64, str) {
+  const p = String(str).split('.');
+  if (p[0] !== 'e1' || p.length !== 3) throw new Error('fmt');
+  const k = await crypto.subtle.importKey('raw', unb64u(keyB64), 'AES-GCM', false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64u(p[1]) }, k, unb64u(p[2]));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
 /* ---------- Live sync (Firestore + anonymous auth, organizer owns docs) ---------- */
 const FS = {
   key: 'AIzaSyDFzN6jqAhdkFaNN4onKE68k9mH8Q25XbU',
@@ -581,6 +599,7 @@ async function fsEnsureAuth() {
 }
 async function fsPush(g) {
   if (!g || !g.id || g.id === 'demo') return;
+  if (!g.k) g.k = newKey();
   try {
     const a = await fsEnsureAuth();
     for (let attempt = 0; attempt < 3; attempt++) {
@@ -588,17 +607,18 @@ async function fsPush(g) {
       const rr = await fetch(FS.base + '/' + g.id);
       if (rr.ok) {
         const d = await rr.json(); ut = d.updateTime;
-        try { rin = JSON.parse(d.fields.data.stringValue).inbox || []; } catch(e) {}
+        const raw = (d.fields && d.fields.data && d.fields.data.stringValue) || '';
+        try { const prev = raw.charAt(0) === '{' ? JSON.parse(raw) : await decData(g.k, raw); rin = prev.inbox || []; } catch(e) {}
       }
       const proc = g.proc || {};
-      const out = Object.assign({}, g); delete out.ext;
+      const out = Object.assign({}, g); delete out.ext; delete out.k;
       out.inbox = rin.filter(e => e && e.id && !proc[e.id]).slice(-300);
       const keys = Object.keys(proc); if (keys.length > 300) { const np = {}; keys.slice(-300).forEach(k => np[k] = 1); out.proc = np; }
       const q = '?updateMask.fieldPaths=owner&updateMask.fieldPaths=data' + (ut ? '&currentDocument.updateTime=' + encodeURIComponent(ut) : '');
       const r = await fetch(FS.base + '/' + g.id + q, {
         method: 'PATCH',
         headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + a.idToken},
-        body: JSON.stringify({ fields: { owner: {stringValue: a.uid}, data: {stringValue: JSON.stringify(out)} } })
+        body: JSON.stringify({ fields: { owner: {stringValue: a.uid}, data: {stringValue: await encData(g.k, out)} } })
       });
       if (r.ok) return true;
       if (r.status !== 400 && r.status !== 409) return false;
@@ -613,16 +633,23 @@ async function fsDelete(id) {
     await fetch(FS.base + '/' + id, { method: 'DELETE', headers: {'Authorization': 'Bearer ' + a.idToken} });
   } catch(e) {}
 }
-async function fsGet(id) {
+async function fsGet(id, key) {
   const r = await fetch(FS.base + '/' + id);
   if (r.status === 404) return 'notfound';
   if (!r.ok) return null;
   const d = await r.json();
   if (!d.fields || !d.fields.data) return 'notfound';
-  return JSON.parse(d.fields.data.stringValue);
+  const raw = d.fields.data.stringValue;
+  if (raw.charAt(0) === '{') return 'legacy';
+  if (!key) return 'locked';
+  try { return await decData(key, raw); } catch(e) { return 'locked'; }
 }
 function fsMigrate() {
-  fsEnsureAuth().then(() => store.load().forEach(g => fsPush(g))).catch(() => {});
+  fsEnsureAuth().then(() => store.load().forEach(g => {
+    if (!g || g.id === 'demo') return;
+    if (!g.k) { g.k = newKey(); store.put(g); }
+    fsPush(g);
+  })).catch(() => {});
 }
 
 const store = {
@@ -899,6 +926,7 @@ function renderHome() {
       <button onclick="location.hash='#new'">اعمل جمعية جديدة</button>
       <button class="ghost" onclick="location.href='?demo=1'">جرّب مثال</button>
     </div>
+    ${linkNotice()}
     <div class="card">
       <label>جمعياتي</label>
       ${act.length ? act.map(g => `
@@ -937,6 +965,17 @@ function renderHome() {
     <p class="note">بياناتك محفوظة على موبايلك، وبتترفع على سيرفر جوجل عشان لينك الجمعية يشتغل. اللي معاه لينك الجمعية يقدر يشوف بياناتها. مجاني وبيشتغل من غير نت بعد أول فتحة.</p>`;
   bindInstall();
   checkTurn();
+}
+function linkNotice() {
+  if (localStorage.getItem('linkNotice56') === 'done') return '';
+  const list = store.load().filter(g => g.id !== 'demo' && !g.archived);
+  if (!list.length) return '';
+  return `<div class="card" style="border-color:#b3352f">
+      <div class="sec-t" style="color:#b3352f">تحديث الأمان</div>
+      <p>لينك الجمعية بقى فيه مفتاح خاص بيها، ومحدش يقدر يفتحها من غير المفتاح. اللينك القديم اللي بعتّه قبل كده مبقاش شغال، فابعت اللينك الجديد للناس.</p>
+      ${list.map(g => `<button class="ghost" style="margin-top:10px" onclick="copyNewLink(&#39;${g.id}&#39;)">انسخ اللينك الجديد — ${esc(g.name)}</button>`).join('')}
+      <button class="ghost" style="margin-top:10px;font-size:17px" onclick="dismissLinkNotice()">تمام، قفلت التنبيه</button>
+    </div>`;
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -1001,7 +1040,7 @@ function createGamaya() {
   if (!name || !amount || amount <= 0 || !start || members.length < 2) { toast('كمّل البيانات الأول '); return; }
   const rule = $('#grule').value; const grace = Math.max(0, Math.min(14, parseInt($('#ggrace').value) || 0));
   let order = members.slice();
-  const g = { id: 'g' + Date.now().toString(36) + rnd(16), name, amount, start, freq, members: order, collected: {}, paid: {}, grace, ver: 0, swaps: [], log: [], proc: {}, rule: { t: rule, at: Date.now() } };
+  const g = { id: 'g' + Date.now().toString(36) + rnd(16), k: newKey(), name, amount, start, freq, members: order, collected: {}, paid: {}, grace, ver: 0, swaps: [], log: [], proc: {}, rule: { t: rule, at: Date.now() } };
   logAdd(g, 'create', 'اتعملت الجمعية («' + name + '»، ' + fmt(members.length) + ' أعضاء). قاعدة الترتيب: ' + RULES[rule][0] + '. القاعدة اتقفلت.');
   if (rule === 'random') {
     const typed = members.slice();
@@ -1173,6 +1212,7 @@ function renderDash(id) {
         ${g.shareClosed
           ? '<p class="mini" style="text-align:right">اللينك مقفول دلوقتي — اللي بيفتحه مش بيشوف حاجة. الجمعية على موبايلك زي ما هي.</p><button class="ghost" style="margin-top:8px" onclick="toggleShare(&#39;${g.id}&#39;, false)">افتح اللينك تاني</button>'
           : '<p class="mini" style="text-align:right">لو اللينك اتبعت لناس مش عايزهم، اقفله. الجمعية بتفضل على موبايلك زي ما هي، اللي بيتقفل هو المشاركة.</p><button class="ghost" style="margin-top:8px" onclick="toggleShare(&#39;${g.id}&#39;, true)">اقفل لينك العرض</button>'}
+        <button class="ghost" style="margin-top:10px" onclick="rotateLink(&#39;${g.id}&#39;)">غيّر اللينك (القديم يتقفل)</button>
         <button class="danger" style="margin-top:10px" onclick="wipeServerCopy(&#39;${g.id}&#39;)">اقفله وامسح نسخة السيرفر</button>
         <p class="mini">«امسح نسخة السيرفر» معناه إن البيانات اللي على سيرفر جوجل تتشال خالص، وأي لينك قديم مش هيلاقي حاجة. اللي على موبايلك بيفضل.</p>
       </div>
@@ -1428,15 +1468,18 @@ async function tbPush(gid) {
     const a = await fsEnsureAuth();
     const id = tbId(gid);
     const payload = { t: 'tel', g: gid, n: g.name || '', m: telMap(gid), at: Date.now() };
+    if (!g.k) g.k = newKey();
+    const blob = await encData(g.k, payload);
     const r = await fetch('https://firestore.googleapis.com/v1/projects/hekayet-hobna/databases/(default)/documents/gamaya/' + id, {
       method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.idToken },
-      body: JSON.stringify({ fields: { owner: { stringValue: a.uid }, data: { stringValue: JSON.stringify(payload) } } })
+      body: JSON.stringify({ fields: { owner: { stringValue: a.uid }, data: { stringValue: blob } } })
     });
     return r.ok;
   } catch(e) { return false; }
 }
 function tbLink(gid) {
-  const u = location.href.split('#')[0].split('?')[0] + '#t=' + tbId(gid);
+  const g0 = store.get(gid) || {};
+  const u = location.href.split('#')[0].split('?')[0] + '#t=' + tbId(gid) + (g0.k ? '.' + g0.k : '');
   copy(u, 'لينك دفتر الأرقام اتنسخ ');
   toast('لينك الدفتر اتنسخ — احفظه عندك');
 }
@@ -1507,6 +1550,18 @@ function notifyOrg(gid) {
   msg += ' ممكن؟';
   window.open('https://wa.me/' + g.wa + '?text=' + encodeURIComponent(msg), '_blank');
 }
+async function rotateLink(id) {
+  const g = store.get(id); if (!g) return;
+  if (!confirm('لو غيّرت اللينك، اللينك القديم يتقفل فورًا واللي معاه ميشوفش حاجة. تحب نكمل؟')) return;
+  g.k = newKey();
+  logAdd(g, 'shr', 'المنظّم غيّر لينك المشاركة — اللينك القديم اتقفل');
+  store.put(g);
+  const ok = await fsPush(g);
+  renderDash(id);
+  if (!ok) { toast('مقدرتش أرفع التحديث — جرب تاني'); return; }
+  try { copy(await viewUrl(g), 'اللينك الجديد اتنسخ '); } catch(e) {}
+  toast('اللينك القديم اتقفل — ابعت اللينك الجديد');
+}
 function toggleShare(id, close) {
   const g = store.get(id); if (!g) return;
   if (close && !confirm('تقفل لينك العرض؟ الأعضاء مش هيشوفوا الجمعية من اللينك. الجمعية على موبايلك زي ما هي.')) return;
@@ -1566,8 +1621,9 @@ function delGamaya(id) {
 async function viewUrl(g) {
   const u = new URL(location.href.split('#')[0].split('?')[0]);
   if (g.id === 'demo') { u.hash = '#v=' + enc(g); return u.toString(); }
+  if (!g.k) g.k = newKey();
   await fsPush(g);
-  u.hash = '#v=' + g.id;
+  u.hash = '#v=' + g.id + '.' + g.k;
   return u.toString();
 }
 async function shareView(id) {
@@ -1709,6 +1765,21 @@ async function exportImage(id) {
 
 /* ---------- Read-only member view ---------- */
 let viewPoll = null;
+const OLD_LINK_MSG = '<div class="card" style="margin-top:40px;text-align:center">' +
+  '<div class="sec-t">اللينك ده قديم</div>' +
+  '<p>اللينك اللي معاك من قبل تحديث الأمان، ومبقاش شغال.</p>' +
+  '<p class="mini">كل جمعية بقى ليها لينك جديد فيه مفتاح خاص بيها. اطلب من اللي عامل الجمعية يبعتلك اللينك الجديد.</p>' +
+  '</div>';
+
+async function copyNewLink(id) {
+  const g = store.get(id); if (!g) return;
+  if (!g.k) { g.k = newKey(); store.put(g); }
+  const ok = await fsPush(g);
+  if (!ok) { toast('مش قادر يحدّث دلوقتي — اتأكد من النت وجرب تاني'); return; }
+  try { copy(await viewUrl(g), 'اللينك الجديد اتنسخ '); } catch(e) {}
+}
+function dismissLinkNotice() { localStorage.setItem('linkNotice56', 'done'); renderHome(); }
+
 function renderView(seg) {
   if (viewPoll) { clearInterval(viewPoll); viewPoll = null; }
   if (seg.startsWith('eyJ')) {
@@ -1719,10 +1790,23 @@ function renderView(seg) {
   // Live view from shared storage
   $('#app').innerHTML = '<p class="note" style="margin-top:60px">بيفتح الجمعية...</p>';
   let lastJson = '';
+  const dot = seg.indexOf('.');
+  const vid = dot > 0 ? seg.slice(0, dot) : seg;
+  const vkey = dot > 0 ? seg.slice(dot + 1) : '';
   const load = async () => {
     if (location.hash !== '#v=' + seg) return;
     let g = null;
-    try { g = await fsGet(seg); } catch(e) {}
+    try { g = await fsGet(vid, vkey); } catch(e) {}
+    if (g === 'legacy' || (g === 'locked' && !vkey)) {
+      if (viewPoll) { clearInterval(viewPoll); viewPoll = null; }
+      $('#app').innerHTML = OLD_LINK_MSG;
+      return;
+    }
+    if (g === 'locked') {
+      if (viewPoll) { clearInterval(viewPoll); viewPoll = null; }
+      $('#app').innerHTML = OLD_LINK_MSG;
+      return;
+    }
     if (g === 'notfound') {
       if (viewPoll) { clearInterval(viewPoll); viewPoll = null; }
       $('#app').innerHTML = '<p class="note" style="margin-top:60px">الجمعية دي مش موجودة.<br>يمكن اللينك اتبعت ناقص، أو المنظّم مسحها.</p>';
@@ -1994,15 +2078,21 @@ function bindInstall() {
 }
 
 /* ---------- دفتر الأرقام (يشتغل بكوده بس) ---------- */
-async function renderTelBook(id) {
+async function renderTelBook(seg) {
   $('#app').innerHTML = '<p class="note" style="margin-top:60px">بيفتح دفتر الأرقام...</p>';
+  const tdot = String(seg).indexOf('.');
+  const id = tdot > 0 ? seg.slice(0, tdot) : seg;
+  const tkey = tdot > 0 ? seg.slice(tdot + 1) : '';
   let doc = null;
   try {
     const r = await fetch('https://firestore.googleapis.com/v1/projects/hekayet-hobna/databases/(default)/documents/gamaya/' + encodeURIComponent(id));
     if (r.ok) doc = await r.json();
   } catch(e) {}
   let d = null;
-  try { d = JSON.parse(doc.fields.data.stringValue); } catch(e) {}
+  try {
+    const raw = doc.fields.data.stringValue;
+    d = raw.charAt(0) === '{' ? JSON.parse(raw) : await decData(tkey, raw);
+  } catch(e) {}
   if (!d || !d.m) { $('#app').innerHTML = '<p class="note" style="margin-top:60px">دفتر الأرقام ده مش موجود.<br>اتأكد إن اللينك كامل.</p>'; return; }
   const names = Object.keys(d.m);
   $('#app').innerHTML = `
