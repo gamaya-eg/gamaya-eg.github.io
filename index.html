@@ -1727,6 +1727,13 @@ function paintView(g, live) {
       <div class="row"><span>دفعت القسط؟</span><b>${g.paid[meIdx + '_' + cur] ? 'دفعت ✓' : 'لسه ما دفعتش'}</b></div>
       <div class="row" style="display:block"><span>اتقبض كام دور لحد دلوقتي؟</span><b style="display:block;margin-top:2px">${fmt(cur + 1)} من ${fmt(n)} أدوار — الدور الحالي على ${esc(g.members[cur])}</b></div>` : `<p class="mini">اختار اسمك تحت مرة واحدة عشان تشوف دورك.</p>`}
     </div>
+    ${live && meIdx >= 0 ? `<div class="card">
+      <div class="sec-t">رقمك (اختياري)</div>
+      <p class="mini" style="text-align:right">لو حبيت، اكتب رقم موبايلك مرة واحدة. بيتحفظ على موبايلك بس ومحدش بيشوفه غيرك. لو عايز المنظّم يعرفه، ابعتهوله على واتساب من الزرار اللي تحت.</p>
+      <input id="myTelIn" inputmode="tel" placeholder="01xxxxxxxxx" value="${esc(myTel(g.id))}">
+      <button class="ghost" style="margin-top:10px" onclick="myTelSave('${g.id}')">احفظ رقمي</button>
+      <button class="ghost" style="margin-top:10px" onclick="myTelToOrg('${g.id}')">ابعته للمنظّم على واتساب</button>
+    </div>` : ''}
     <div class="card">
       <label>ترتيب الأدوار</label>
       ${g.members.map((m, i) => `
@@ -1786,6 +1793,26 @@ function deriveView(g) {
   localStorage.setItem('lev_' + g.id, JSON.stringify(loc));
   (g.inbox || []).concat(loc).sort((a, b) => a.ts - b.ts).forEach(e => applyEvent(c, e));
   return c;
+}
+function myTel(gid) { return localStorage.getItem('mytel_' + gid) || ''; }
+function myTelSave(gid) {
+  const el = document.getElementById('myTelIn');
+  const v = String((el && el.value) || '').replace(/[^0-9+]/g, '').slice(0, 20);
+  if (v) localStorage.setItem('mytel_' + gid, v); else localStorage.removeItem('mytel_' + gid);
+  if (VIEWG) paintView(VIEWG, true);
+  toast(v ? 'رقمك اتحفظ على موبايلك ✅' : 'الرقم اتشال');
+}
+function myTelToOrg(gid) {
+  const g = VIEWG || store.get(gid); if (!g) return;
+  if (!g.wa) { toast('المنظّم لسه مسجلش رقمه'); return; }
+  const me = localStorage.getItem('me_' + gid) || '';
+  if (!me) { toast('اختار اسمك الأول'); return; }
+  const raw = myTel(gid);
+  if (!raw) { toast('اكتب رقمك واحفظه الأول'); return; }
+  const num = normWa(raw);
+  if (!num || num.length < 10) { toast('الرقم مش مظبوط — اكتبه بالكود الدولي'); return; }
+  const msg = 'السلام عليكم، أنا ' + me + ' من جمعية «' + g.name + '». رقمي: ' + num;
+  window.open('https://wa.me/' + g.wa + '?text=' + encodeURIComponent(msg), '_blank');
 }
 function forgetMe(gid) { localStorage.removeItem('me_' + gid); if (VIEWG) paintView(VIEWG, true); }
 function setMe(gid) { const v = $('#meSel').value; if (v) localStorage.setItem('me_' + gid, v); else localStorage.removeItem('me_' + gid); if (VIEWG) paintView(VIEWG, true); }
