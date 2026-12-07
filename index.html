@@ -100,8 +100,8 @@
   .nb-row.done .nb-name { color:#0a7f82; }
   .nb-btns { display:flex; gap:8px; flex-shrink:0; }
   .nb-btn { width:auto; min-width:74px; padding:13px 8px; font-size:18px; border-radius:15px; font-weight:800; }
-  .latechip { display:inline-block; background:#ffe1e6; color:#a4133c; font-size:13.5px; font-weight:800; padding:2px 8px; border-radius:12px; margin-inline-start:6px; white-space:nowrap; }
-  .latecnt { display:inline-block; color:#7a4a45; font-size:13.5px; font-weight:700; margin-inline-start:6px; white-space:nowrap; }
+  .latechip { display:inline-block; background:#ffe1e6; color:#a4133c; font-size:13px; font-weight:800; padding:1px 7px; border-radius:11px; white-space:nowrap; }
+  .latecnt { display:inline-block; color:#7a4a45; font-size:13px; font-weight:700; white-space:nowrap; }
   .lgrid { display:grid; grid-template-columns: 1fr auto auto; gap:6px 8px; align-items:center; font-size:16.5px; padding:8px 2px; border-bottom:2px dotted #ffd6dd; }
   .lgrid .lh { font-size:14px; color:#a4133c; font-weight:800; border-bottom:2px solid #ffb3c1; padding-bottom:4px; }
   .lgrid .st-ontime { color:#0a7f82; font-weight:800; }
@@ -948,7 +948,7 @@ function renderDash(id) {
     if (isGot) bits.push('قبض ✓' + (g.collectedAt && g.collectedAt[i] ? ' ' + dayMonth(g.collectedAt[i]) : ''));
     else if (i === cur) bits.push('عليه الدور');
     return `<div class="nb-row ${i === cur ? 'now' : ''} ${isGot ? 'done' : ''}">
-      <div class="nb-info"><div class="nb-name">${esc(m)}${stNow.st === 'openlate' ? '<span class="latechip">متأخر ' + dayWord(stNow.days) + '</span>' : ''}${msNow.late ? '<span class="latecnt">اتأخر ' + fmt(msNow.late) + ' ' + (msNow.late === 1 ? 'مرة' : 'مرات') + '</span>' : ''}</div><div class="nb-sub">${bits.join(' · ')}</div></div>
+      <div class="nb-info"><div class="nb-name">${esc(m)}</div><div class="nb-sub">${bits.join(' · ')}${stNow.st === 'openlate' ? ' · <span class="latechip">متأخر ' + dayWord(stNow.days) + '</span>' : ''}${msNow.late ? ' · <span class="latecnt">اتأخر ' + fmt(msNow.late) + ' ' + (msNow.late === 1 ? 'مرة' : 'مرات') + '</span>' : ''}</div></div>
       <div class="nb-btns">
         <button class="nb-btn ${isPaid ? 'on' : 'off'}" onclick="tapPaid('${g.id}',${i},${cur})">${isPaid ? 'دفع ✓' : 'دفع'}</button>
         <button class="nb-btn ${isGot ? 'on' : 'off'}" onclick="tapRcvd('${g.id}',${i})">${isGot ? 'قبض ✓' : 'قبض'}</button>
@@ -1037,7 +1037,7 @@ function renderDash(id) {
         </select>
         <div id="memberLogBox"></div>
       </div>
-      <p class="mini" style="margin-top:10px">نسخة التطبيق ١٥</p>
+      <p class="mini" style="margin-top:10px">نسخة التطبيق ١٦</p>
     </details>
 
     <div class="tabs">
