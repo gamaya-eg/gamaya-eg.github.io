@@ -198,22 +198,7 @@ function applyEvent(g, e) {
   if (!e || typeof e.id !== 'string' || g.proc[e.id]) return;
   g.proc[e.id] = 1;
   const ts = +e.ts || Date.now(), m = g.members;
-  if (e.t === 'sr') {
-    const i = e.i, j = e.j;
-    if (!Number.isInteger(i) || !Number.isInteger(j) || i < 0 || j < 0 || i >= m.length || j >= m.length) return;
-    const why = (e.v || 0) !== (g.ver || 0) ? 'الصفحة كانت قديمة (الترتيب اتغيّر)، جدّد وجرّب تاني' : swapBlock(g, i, j);
-    if (why) { logAdd(g, 'rej', 'طلب تبديل بين «' + m[i] + '» و«' + m[j] + '» اتقفل تلقائي: ' + why, ts); return; }
-    g.swaps.push({ id: e.id, a: i, b: j, an: m[i], bn: m[j], st: 'pm', ts });
-    logAdd(g, 'req', '«' + m[i] + '» طلب يبدّل دوره مع «' + m[j] + '» — مستني موافقة «' + m[j] + '»', ts);
-  } else if (e.t === 'sa' || e.t === 'sc') {
-    const sw = g.swaps.find(x => x.id === e.s); if (!sw) return;
-    if (e.t === 'sa' && sw.st === 'pm' && e.i === sw.b) {
-      if (e.k) { sw.st = 'po'; logAdd(g, 'ack', '«' + sw.bn + '» وافق على التبديل — مستني موافقة المنظم', ts); }
-      else { sw.st = 'dc'; logAdd(g, 'dec', '«' + sw.bn + '» رفض طلب التبديل مع «' + sw.an + '»', ts); }
-    } else if (e.t === 'sc' && (sw.st === 'pm' || sw.st === 'po') && e.i === sw.a) {
-      sw.st = 'cx'; logAdd(g, 'can', '«' + sw.an + '» لغى طلب التبديل مع «' + sw.bn + '»', ts);
-    }
-  } else if (e.t === 'pr') {
+  if (e.t === 'pr') {
     const i = e.i, p = e.p;
     if (!Number.isInteger(i) || !Number.isInteger(p) || i < 0 || p < 0 || i >= m.length || p >= m.length) return;
     const k = i + '_' + p;
@@ -221,7 +206,7 @@ function applyEvent(g, e) {
     g.payreq = g.payreq || {};
     const had = g.payreq[k];
     g.payreq[k] = { n: String(e.n || '').slice(0, 80), ts, st: 'pm' };
-    if (!had || had.st !== 'pm') logAdd(g, 'pay', '«' + m[i] + '» سجّل إنه دفع دفعة ' + periodLabel(g, p) + ' — مستني تأكيد المنظم', ts);
+    if (!had || had.st !== 'pm') logAdd(g, 'pay', 'تسجيل دفع من «' + m[i] + '» لدفعة ' + periodLabel(g, p) + ' — مستني تأكيد المنظم', ts);
     const ck = Object.keys(g.payreq).filter(x => g.payreq[x].st !== 'pm').sort((a, b) => ((g.payreq[a].ats || g.payreq[a].ts) - (g.payreq[b].ats || g.payreq[b].ts)));
     while (Object.keys(g.payreq).length > 120 && ck.length) delete g.payreq[ck.shift()];
   } else if (e.t === 'rc') {
@@ -230,7 +215,7 @@ function applyEvent(g, e) {
     g.rcvd = g.rcvd || {};
     if (g.rcvd[i]) return;
     g.rcvd[i] = ts;
-    logAdd(g, 'rcv', '«' + m[i] + '» أكّد إنه استلم قبضته ✅', ts);
+    logAdd(g, 'rcv', 'اتسجل إن «' + m[i] + '» استلم القبض ✅', ts);
   } else if (e.t === 'do' || e.t === 'dr' || e.t === 'dv') { applyDispute(g, e, ts); }
 }
 
@@ -276,7 +261,7 @@ function applyDispute(g, e, ts) {
     if (op.length >= 15 || op.filter(d => d.by === e.i).length >= 2) return;
     g.disputes.push({ id: e.id, r, by: e.i, n: String(e.n || '').slice(0, 80), st: 'op', ts, rep: [], vt: {} });
     while (g.disputes.length > 40) { const k = g.disputes.findIndex(d => d.st !== 'op'); if (k < 0) break; g.disputes.splice(k, 1); }
-    logAdd(g, 'dsp', '«' + m[e.i] + '» طلب مراجعة لـ' + refLabel(g, r) + ' — بقت «قيد المراجعة» والباقي ماشي عادي', ts);
+    logAdd(g, 'dsp', 'طلب مراجعة من «' + m[e.i] + '» على ' + refLabel(g, r) + ' — بقت «قيد المراجعة» والباقي ماشي عادي', ts);
   } else {
     const d = dispByShort(g, e.d); if (!d || !vi(e.i)) return;
     if (e.t === 'dr') {
@@ -472,8 +457,9 @@ function ruleCard(g) {
   return `<div class="card"><div class="sec-t">قاعدة الترتيب 📜</div>
     <div class="rulebox"><b>${RULES[g.rule.t][0]}</b><br>${RULES[g.rule.t][1]}<br><small style="color:#6b3a38">${RULE_LOCK}</small></div></div>`;
 }
-function logCard(g, extra) {
-  const L = (g.log || []).slice().reverse();
+function logCard(g, extra, pub) {
+  let L = (g.log || []).slice().reverse();
+  if (pub) L = L.filter(e => ['create', 'order', 'draw', 'due'].indexOf(e.k) >= 0);
   return `<div class="card"><div class="sec-t">سجل التغييرات 🗒️</div>
     ${extra || ''}
     ${L.length ? L.slice(0, 40).map(e => `<div class="logrow">${esc(e.x)}<small>${tsDate(e.ts)} · ${new Date(e.ts).toLocaleTimeString('ar-EG', {hour: '2-digit', minute: '2-digit'})}</small></div>`).join('') : '<p class="mini">لسه مفيش تغييرات.</p>'}
@@ -997,7 +983,6 @@ function renderDash(id) {
 
     ${pendCount ? `<div class="card" style="border-color:#e63946">
       <div class="sec-t">طلبات مستنية منك (${fmt(pendCount)})</div>
-      ${pendSw.map(x => `<div class="swrow"><b>«${esc(x.an)}» عايز يبدّل دوره مع «${esc(x.bn)}»</b><span class="st">${x.st === 'po' ? '«' + esc(x.bn) + '» وافق — مستني موافقتك' : 'مستني موافقة «' + esc(x.bn) + '»'}</span>${x.st === 'po' ? `<div class="btnrow"><button onclick="orgSwap(&#39;${g.id}&#39;,&#39;${x.id}&#39;,&#39;ok&#39;)">وافق ونفّذ</button><button class="ghost" onclick="orgSwap(&#39;${g.id}&#39;,&#39;${x.id}&#39;,&#39;no&#39;)">ارفض</button></div>` : ''}</div>`).join('')}
       ${pendPay.map(([k, v]) => { const p = k.split('_'), i = +p[0], mo = +p[1]; return `<div class="swrow"><b>«${esc(g.members[i] || '')}» بيقول إنه دفع ${periodLabel(g, mo)}</b><span class="st">${v.n ? 'المرجع: ' + esc(v.n) : 'من غير رقم مرجعي'}</span><div class="btnrow"><button onclick="ackPayReq(&#39;${g.id}&#39;,&#39;${k}&#39;,true)">أكد الدفع</button><button class="ghost" onclick="ackPayReq(&#39;${g.id}&#39;,&#39;${k}&#39;,false)">مش دفع</button></div></div>`; }).join('')}
     </div>` : ''}
     <div class="card turn-card" style="padding:10px 14px">
@@ -1069,7 +1054,15 @@ function renderDash(id) {
         <div class="sec-t">رقم المحفظة (فودافون كاش)</div>
         <p class="mini" style="text-align:right">الرقم ده بيظهر للأعضاء عشان يحوّلوا عليه. التطبيق مش بيمسك فلوس.</p>
         <input id="walletIn" type="tel" inputmode="numeric" value="${esc(g.wallet || '')}" placeholder="01012345678">
-        <button class="ghost" style="margin-top:8px" onclick="saveWallet('${g.id}')">احفظ رقم المحفظة</button>
+        <label style="margin-top:10px">نوع المحفظة</label>
+        <select id="walletTypeIn">
+          <option value="فودافون كاش"${(g.walletType || 'فودافون كاش') === 'فودافون كاش' ? ' selected' : ''}>فودافون كاش</option>
+          <option value="إنستاباي"${g.walletType === 'إنستاباي' ? ' selected' : ''}>إنستاباي</option>
+          <option value="محفظة تانية"${g.walletType === 'محفظة تانية' ? ' selected' : ''}>محفظة تانية</option>
+        </select>
+        <label style="margin-top:10px">اسم صاحب المحفظة</label>
+        <input id="walletNameIn" value="${esc(g.walletName || '')}" placeholder="الاسم اللي على المحفظة" maxlength="60">
+        <button class="ghost" style="margin-top:8px" onclick="saveWallet('${g.id}')">احفظ بيانات المحفظة</button>
       </div>
       <div class="card">
         <div class="sec-t">رقم واتساب المنظّم</div>
@@ -1113,7 +1106,7 @@ function renderDash(id) {
       </div>
       <button class="ghost" style="margin-top:10px" onclick="location.hash='#members'">سجل التزام الأعضاء</button>
       <p class="mini">بيجمع كل الجمعيات ويوريك مين بيلتزم في الدفع ومين بيتأخر.</p>
-      <p class="mini" style="margin-top:10px">نسخة التطبيق ٣٧</p>
+      <p class="mini" style="margin-top:10px">نسخة التطبيق ٣٨</p>
     </details>
 
     <div class="tabs">
@@ -1339,6 +1332,8 @@ function saveWallet(id) {
   const el = document.getElementById('walletIn');
   const v = String((el && el.value) || '').replace(/[^0-9+]/g, '');
   g.wallet = v;
+  const tEl = document.getElementById('walletTypeIn'); if (tEl) g.walletType = tEl.value;
+  const nEl = document.getElementById('walletNameIn'); if (nEl) g.walletName = String(nEl.value || '').trim().slice(0, 60);
   logAdd(g, 'wal', v ? 'المنظم سجّل رقم المحفظة' : 'المنظم شال رقم المحفظة');
   store.put(g); renderDash(id); fsPush(g);
   toast(v ? 'رقم المحفظة اتحفظ ✅' : 'الرقم اتشال');
@@ -1715,7 +1710,7 @@ function paintView(g, live) {
     </div>
     ${live && meIdx >= 0 ? `<div class="card">
       <div class="sec-t">رقمك (اختياري)</div>
-      <p class="mini" style="text-align:right">لو حبيت، اكتب رقم موبايلك مرة واحدة. بيتحفظ على موبايلك بس ومحدش بيشوفه غيرك. لو عايز المنظّم يعرفه، ابعتهوله على واتساب من الزرار اللي تحت.</p>
+      <p class="mini" style="text-align:right">لو حبيت، اكتب رقم موبايلك مرة واحدة. بيتحفظ على موبايلك. لو عايز المنظّم يبقى معاه، ابعتهوله على واتسابه من الزرار اللي تحت — مش بيتبعت لأي حد تاني ولا بيتحفظ مع بيانات الجمعية.</p>
       <input id="myTelIn" inputmode="tel" placeholder="01xxxxxxxxx" value="${esc(myTel(g.id))}">
       <button class="ghost" style="margin-top:10px" onclick="myTelSave('${g.id}')">احفظ رقمي</button>
       <button class="ghost" style="margin-top:10px" onclick="myTelToOrg('${g.id}')">ابعته للمنظّم على واتساب</button>
@@ -1734,6 +1729,7 @@ function paintView(g, live) {
     ${live ? `
     ${g.wallet ? `<div class="card">
       <div class="sec-t">تدفع على المحفظة</div>
+      <div class="mini" style="text-align:center;font-weight:800;font-size:17px;color:#7a4a45">${esc(g.walletType || 'فودافون كاش')}${g.walletName ? ' · ' + esc(g.walletName) : ''}</div>
       <div class="big-wallet">${esc(g.wallet)}</div>
       <button class="ghost" style="margin-top:8px" onclick="copy('${esc(g.wallet)}','الرقم اتنسخ ✅')">انسخ الرقم</button>
       <button style="margin-top:10px" onclick="openWallet()">افتح المحفظة</button>
@@ -1761,8 +1757,8 @@ function paintView(g, live) {
       <p class="mini">«محتاج مهلة» بتوصل للمنظم لوحده، ومش بتظهر لحد تاني. مفيش حاجة بتتغير في ترتيبك.</p>` : '<p class="mini">اختار اسمك الأول عشان تسجّل دفعتك أو استلامك، أو تطلب تبديل أو مهلة.</p>'}
     </div>` : ''}
     ${live ? dispViewCard(c, g, meIdx) + dispForm(c, meIdx, cur) : ''}
-    ${logCard(live ? c : g)}
-    <p class="note">دي صفحة مشاهدة بس. أي تعديل بيتم من المنظم.${live ? '<br>بتتحدّث لوحدها كل شوية.' : ''}</p>`;
+    ${logCard(live ? c : g, '', true)}
+    <p class="note">الصفحة دي بتوريك حسابك، والأزرار اللي فيها بتبلّغ طلبك للمنظّم. القرار والتسجيل في الآخر بإيد المنظّم.${live ? '<br>بتتحدّث لوحدها كل شوية.' : ''}</p>`;
 }
 
 let VIEWG = null;
@@ -1843,30 +1839,6 @@ async function sendRcvd(gid) {
   if (me < 0) { toast('اختار اسمك الأول'); return; }
   try { await evSend(gid, 'E|rc|' + me, { t: 'rc', i: me }); toast('استلامك اتسجل ✅'); paintView(g, true); }
   catch (e) { toast('حصلت مشكلة — جرب تاني'); }
-}
-async function reqSwap(gid) {
-  const g = VIEWG; if (!g) return;
-  const c = deriveView(g), me = meIndex(gid), w = parseInt($('#swWith').value);
-  if (me < 0) { toast('اختار اسمك الأول'); return; }
-  if (isNaN(w)) { toast('اختار العضو اللي عاوز تبدّل معاه'); return; }
-  const why = swapBlock(c, me, w);
-  if (why) { toast('مينفعش: ' + why); return; }
-  try {
-    const v = g.ver || 0;
-    await evSend(gid, 'E|sr|' + me + '|' + w + '|' + v, { t: 'sr', i: me, j: w, v });
-    toast('الطلب اتبعت ✅ مستني موافقة ' + c.members[w]);
-    paintView(g, true);
-  } catch(e) { toast('حصلت مشكلة — جرب تاني'); }
-}
-async function ackSwap(gid, sid, ok) {
-  const g = VIEWG; if (!g) return; const me = meIndex(gid); if (me < 0) return;
-  try { await evSend(gid, 'E|sa|' + sid + '|' + (ok ? 1 : 0) + '|' + me, { t: 'sa', s: sid, k: ok ? 1 : 0, i: me }); toast(ok ? 'وافقت ✅ باقي موافقة المنظم' : 'رفضت الطلب'); paintView(g, true); }
-  catch(e) { toast('حصلت مشكلة — جرب تاني'); }
-}
-async function cancelSwap(gid, sid) {
-  const g = VIEWG; if (!g) return; const me = meIndex(gid); if (me < 0) return;
-  try { await evSend(gid, 'E|sc|' + sid + '|' + me, { t: 'sc', s: sid, i: me }); toast('الطلب اتلغى'); paintView(g, true); }
-  catch(e) { toast('حصلت مشكلة — جرب تاني'); }
 }
 async function needTime(gid) {
   const g = VIEWG; if (!g) return; const me = meIndex(gid); if (me < 0) { toast('اختار اسمك الأول'); return; }
