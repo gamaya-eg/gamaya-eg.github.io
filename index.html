@@ -66,14 +66,14 @@
   tr.done td { color: #e63946; text-decoration: line-through; }
   .tabs { display: flex; gap: 8px; margin-top: 14px; }
   .tabs button { flex: 1; }
-  .note { text-align: center; color: #6b3a38; font-size: 15px; margin-top: 16px; line-height: 1.8;  }
+  .note { text-align: center; color: #6b3a38; font-size: 16px; margin-top: 16px; line-height: 1.8;  }
   .linkitem { display: flex; justify-content: space-between; align-items: center; padding: 12px 6px; border-bottom: 2px dotted #ffd6dd; font-size: 18.5px; }
   .linkitem:last-child { border-bottom: none; }
   .linkitem small { color: #7a4a45; display: block; font-size: 15px; }
   .ok { color: #0a7f82; } .no { color: #e63946; }
   #toast { display: none; position: fixed; bottom: 24px; right: 50%; transform: translateX(50%); background: #06d6a0; color: #04312b; font-weight: 800; padding: 10px 22px; border-radius: 30px; font-size: 17.5px; z-index: 9; box-shadow: 0 4px 0 #046c64; }
   .scrollx { overflow-x: auto; }
-  .mini { font-size: 14.5px; color: #6b3a38; margin-top: 6px; text-align: center; }
+  .mini { font-size: 16px; color: #6b3a38; margin-top: 6px; text-align: center; }
   details summary { color: #a4133c; font-size: 17.5px; font-weight: 700; cursor: pointer; padding: 6px 0; }
   .sec-t { font-size: 19px; font-weight: 800; color: #a4133c; margin-bottom: 6px; }
   .rulebox { background: #fff7e6; border: 2px solid #f0c987; border-radius: 14px; padding: 10px 12px; font-size: 17px; line-height: 1.8; color: #3a1a1f; }
@@ -88,6 +88,10 @@
   .btnrow { display: flex; gap: 8px; margin-top: 8px; }
   .btnrow button { padding: 9px; font-size: 17px; box-shadow: none; }
   button.sm { padding: 7px 12px; font-size: 15.5px; width: auto; box-shadow: none; }
+  .hero { margin-top: 14px; }
+  .hero button { min-height: 54px; font-size: 20px; }
+  .hero button + button { margin-top: 10px; }
+  .emptyline { font-size: 16.5px; color: #6b3a38; text-align: center; line-height: 1.9; margin: 6px 0; }
   .pst { font-size: 14.5px; padding: 2px 9px; border-radius: 20px; font-weight: 700; white-space: nowrap; }
   .pst.ok { background: #d6f7ec; color: #04504a; } .pst.late { background: #fff0d6; color: #7a4a00; } .pst.wait { background: #fff0f3; color: #7a4a45; border: 1.5px solid #d9728b; } .pst.over { background: #ffe9d2; color: #8a3b00; }
   .warn { background: #fff0d6; border: 2px solid #f0c987; border-radius: 12px; padding: 8px 10px; font-size: 15.5px; margin-top: 8px; }
@@ -706,84 +710,37 @@ function clearPay(id, i, p) {
   store.put(g); saveNow(g); renderDash(id);
   showUndo('اتلغى دفع «' + g.members[i] + '»', snap, id);
 }
-let logEdit = {};
-function logStartEdit(id, i, p) {
-  const g = store.get(id); if (!g) return;
-  const paidOn = paidYMD(g, i, p) || todayYMD();
-  const [y, m, d] = paidOn.split('-').map(Number);
-  logEdit[i + '_' + p] = { d, m, y };
-  paintMemberLog(id);
-}
-function logCancelEdit(id, i, p) {
-  delete logEdit[i + '_' + p];
-  paintMemberLog(id);
-}
-function logSaveEdit(id, i, p) {
-  const g = store.get(id); if (!g) return;
-  const dEl = document.getElementById('ld_' + i + '_' + p);
-  const mEl = document.getElementById('lm_' + i + '_' + p);
-  const yEl = document.getElementById('ly_' + i + '_' + p);
-  if (!dEl || !mEl || !yEl) return;
-  const v = yEl.value + '-' + String(mEl.value).padStart(2, '0') + '-' + String(dEl.value).padStart(2, '0');
-  delete logEdit[i + '_' + p];
-  setPayDateValue(id, i, p, v);
-}
-function setPayDateValue(id, i, p, v) {
-  const g = store.get(id); if (!g) return;
-  const k = i + '_' + p;
-  const was = !!g.paid[k];
-  const snap = snapNow(g);
-  g.paid = g.paid || {}; g.paidAt = g.paidAt || {};
-  g.paid[k] = true;
-  g.paidAt[k] = new Date(v + 'T12:00:00').getTime();
-  g.ver = (g.ver || 0) + 1;
-  const st = monthStatus(g, i, p);
-  logAdd(g, was ? 'payedit' : 'pay', (was ? 'تاريخ دفعة «' : 'اتسجل دفع «') + g.members[i] + '» لشهر ' + periodLabel(g, p) + ' بتاريخ ' + ymdLabel(v) + (st.st === 'late' ? ' — متأخر ' + dayWord(st.days) : ''));
-  store.put(g); saveNow(g); renderDash(id);
-  showUndo(was ? 'اتغيّر تاريخ دفع «' + g.members[i] + '»' : 'اتسجل إن «' + g.members[i] + '» دفعت', snap, id);
-}
 function paintMemberLog(id) {
   const g = store.get(id); if (!g) return;
   const box = document.getElementById('memberLogBox'); if (!box) return;
   const sel = document.getElementById('logMember');
   const i = Math.max(0, parseInt(sel && sel.value, 10) || 0);
+  const n = g.members.length;
+  const pot = g.amount * n;
   const ms = memberSummary(g, i);
-  let curP = curPeriod(g); if (curP < 0) curP = 0; if (curP > g.members.length - 1) curP = g.members.length - 1;
+  let curP = curPeriod(g); if (curP < 0) curP = 0; if (curP > n - 1) curP = n - 1;
   const sCur = monthStatus(g, i, curP);
   const sumBits = [];
   if (ms.ontime) sumBits.push(fmt(ms.ontime) + ' في الميعاد');
   if (ms.late) sumBits.push('اتأخر ' + fmt(ms.late) + (ms.late === 1 ? ' مرة' : ' مرات'));
   if (sCur.st === 'openlate') sumBits.push('متأخر دلوقتي ' + dayWord(sCur.days));
   const sumTxt = sumBits.length ? sumBits.join(' · ') : 'لسه ما دفعش ولا شهر';
-  const startY = Number(String(g.start).slice(0, 4));
-  const years = []; for (let y = startY; y <= startY + g.members.length + 1; y++) years.push(y);
-  const sStyle = 'flex:1;margin:0;padding:8px 2px;font-size:15.5px;min-width:0';
   let rows = '<div class="lgrid"><div class="lh">الشهر</div><div class="lh">الاستحقاق</div><div class="lh">الحالة</div></div>';
-  for (let p = 0; p < g.members.length; p++) {
+  for (let p = 0; p < n; p++) {
     const st = monthStatus(g, i, p);
-    const paidOn = st.paid;
-    const key = i + '_' + p;
-    const isPaid = !!(g.paid || {})[key];
+    const gotIt = p === i && !!g.collected[i];
+    const gotOn = gotIt && g.collectedAt && g.collectedAt[i] ? cairoYMD(g.collectedAt[i]) : null;
+    let line = '';
+    if (st.paid) line = '<div class="mini" style="text-align:right;margin:2px 0 0">دفع يوم ' + ymdLabel(st.paid) + '</div>';
+    else if (st.st === 'wait') line = '<div class="mini" style="text-align:right;margin:2px 0 0">لسه ما دفعش</div>';
+    else if (st.st === 'na') line = '<div class="mini" style="text-align:right;margin:2px 0 0">مش متسجل</div>';
+    else line = '<div class="mini" style="text-align:right;margin:2px 0 0">لسه ما دفعش</div>';
+    if (gotIt) line += '<div class="mini" style="text-align:right;margin:0;color:#0a7f82;font-weight:800">قبض يوم ' + (gotOn ? ymdLabel(gotOn) : '—') + ' — ' + fmt(pot) + ' جنيه</div>';
     rows += '<div class="lgrid">' +
-      '<div>' + periodLabel(g, p) + (paidOn ? '<div class="mini" style="text-align:right;margin:0">دفع ' + ymdLabel(paidOn) + '</div>' : '') + '</div>' +
+      '<div>' + periodLabel(g, p) + line + '</div>' +
       '<div>' + ymdLabel(st.due) + '</div>' +
       '<div class="' + stClass(st) + '">' + stLabel(st) + '</div>' +
       '</div>';
-    const ed = logEdit[key];
-    if (ed) {
-      rows += '<div style="display:flex;gap:5px;align-items:center;margin:2px 0 8px;flex-wrap:wrap">' +
-        '<select id="ld_' + i + '_' + p + '" style="flex:0 0 56px;margin:0;padding:8px 0;font-size:15.5px">' + Array.from({ length: 31 }, (_, k) => k + 1).map(d => '<option value="' + d + '"' + (d === ed.d ? ' selected' : '') + '>' + fmt(d) + '</option>').join('') + '</select>' +
-        '<select id="lm_' + i + '_' + p + '" style="flex:1 1 auto;margin:0;padding:8px 0;font-size:15.5px;min-width:0">' + MONTHS.map((nm, k) => '<option value="' + (k + 1) + '"' + (k + 1 === ed.m ? ' selected' : '') + '>' + nm + '</option>').join('') + '</select>' +
-        '<select id="ly_' + i + '_' + p + '" style="flex:0 0 74px;margin:0;padding:8px 0;font-size:15.5px">' + years.map(y => '<option value="' + y + '"' + (y === ed.y ? ' selected' : '') + '>' + Number(y).toLocaleString('ar-EG', { useGrouping: false }) + '</option>').join('') + '</select>' +
-        '<button style="width:auto;white-space:nowrap;padding:8px 12px;font-size:15px" onclick="logSaveEdit(\'' + id + '\',' + i + ',' + p + ')">احفظ</button>' +
-        '<button class="ghost" style="width:auto;white-space:nowrap;padding:8px 10px;font-size:15px;box-shadow:none" onclick="logCancelEdit(\'' + id + '\',' + i + ',' + p + ')">إلغاء</button>' +
-        '</div>';
-    } else {
-      rows += '<div style="display:flex;gap:6px;align-items:center;margin:2px 0 8px">' +
-        '<button class="ghost" style="width:auto;white-space:nowrap;padding:8px 12px;font-size:15px;box-shadow:none" onclick="logStartEdit(\'' + id + '\',' + i + ',' + p + ')">' + (isPaid ? 'عدّل التاريخ' : 'سجّل') + '</button>' +
-        (isPaid ? '<button class="danger" style="width:auto;white-space:nowrap;padding:8px 10px" onclick="clearPay(\'' + id + '\',' + i + ',' + p + ')">الغي</button>' : '') +
-        '</div>';
-    }
   }
   box.innerHTML = '<p class="mini" style="text-align:right">' + sumTxt + '</p>' + rows;
 }
@@ -856,18 +813,18 @@ function renderHome() {
   const arc = all.filter(g => g.archived);
   $('#app').innerHTML = `
     <header><div class="coin">🪙</div><h1>حاسبة الجمعية</h1>
-    <p>نظّم جمعيتك: مين عليه الدور، مين دفع ومين لسه، ومين قبض.</p></header>
-    <div class="tabs">
-      <button onclick="location.hash='#new'">+ جمعية جديدة</button>
-      <button class="ghost" onclick="location.hash='#calc'">حاسبة سريعة</button>
+    <p>اعرف مين عليه الدور، ومين دفع ومين لسه.</p></header>
+    <div class="hero">
+      <button onclick="location.hash='#new'">اعمل جمعية جديدة</button>
+      <button class="ghost" onclick="location.href='?demo=1'">جرّب مثال</button>
     </div>
     <div class="card">
       <label>جمعياتي</label>
       ${act.length ? act.map(g => `
         <div class="linkitem">
           <div><b>${esc(g.name)}</b><small>${fmt(g.members.length)} أعضاء · ${fmt(g.amount)} ج كل ${FREQ[freqOf(g)].word} · بدأت ${periodLabel(g, 0)}</small></div>
-          <button class="ghost" style="width:auto;padding:8px 14px;font-size:17px" onclick="location.hash='#g=${g.id}'">افتح</button>
-        </div>`).join('') : '<p class="mini">لسه مفيش جمعيات. اعمل أول واحدة من الزرار فوق، أو جرّب <a href="?demo=1" style="color:#a4133c">مثال جاهز</a>.</p>'}
+          <button class="ghost" style="width:auto;padding:10px 16px;font-size:18px" onclick="location.hash='#g=${g.id}'">افتح</button>
+        </div>`).join('') : '<p class="emptyline">لسه معندكش جمعيات. اعمل جمعية جديدة أو جرّب مثال.</p>'}
     </div>
     ${arc.length ? `
     <div class="card">
@@ -876,7 +833,7 @@ function renderHome() {
         const doneC = Object.keys(g.collected).length;
         return `<div class="linkitem">
           <div><b>${esc(g.name)}</b><small>خلصت ${periodLabel(g, g.members.length - 1)} · قبض ${fmt(doneC)} من ${fmt(g.members.length)}</small></div>
-          <button class="ghost" style="width:auto;padding:8px 14px;font-size:17px" onclick="location.hash='#g=${g.id}'">افتح</button>
+          <button class="ghost" style="width:auto;padding:10px 16px;font-size:18px" onclick="location.hash='#g=${g.id}'">افتح</button>
         </div>`; }).join('')}
       <p class="mini">افتح أي واحدة تشوف مين قبض ومين دفع بالتفصيل.</p>
     </div>` : ''}
@@ -885,12 +842,11 @@ function renderHome() {
       <button id="installBtn" style="display:none; margin-top:10px;">ثبّت التطبيق 📲</button>
     </div>
     <div class="card" style="text-align:center">
-      <button class="ghost" onclick="setupNotify()">فعّل تنبيه الأدوار 🔔</button>
-      <button class="ghost" style="margin-top:8px" onclick="location.hash='#members'">سجل التزام الأعضاء 📊</button>
-      <button class="ghost" style="margin-top:8px" onclick="shareApp()">ابعت التطبيق لصاحبك 💌</button>
+      <button class="ghost" onclick="setupNotify()">فكّرني بمين عليه الدور</button>
+      <button class="ghost" style="margin-top:10px" onclick="shareApp()">ابعته لحد تعرفه</button>
       <p class="mini">التنبيه بيفكّرك بمين عليه الدور أول ما تفتح التطبيق بعد بداية كل دور.</p>
     </div>
-    <p class="note">بياناتك بتتحفظ على موبايلك بس. مجاني وبيشتغل من غير نت بعد أول فتحة.</p>`;
+    <p class="note">بياناتك محفوظة على موبايلك، وبتترفع على سيرفر جوجل عشان لينك الجمعية يشتغل. اللي معاه لينك الجمعية يقدر يشوف بياناتها. مجاني وبيشتغل من غير نت بعد أول فتحة.</p>`;
   bindInstall();
   checkTurn();
 }
@@ -957,7 +913,7 @@ function createGamaya() {
   if (!name || !amount || amount <= 0 || !start || members.length < 2) { toast('كمّل البيانات الأول 🙏'); return; }
   const rule = $('#grule').value; const grace = Math.max(0, Math.min(14, parseInt($('#ggrace').value) || 0));
   let order = members.slice();
-  const g = { id: 'g' + Date.now().toString(36) + rnd(10), name, amount, start, freq, members: order, collected: {}, paid: {}, grace, ver: 0, swaps: [], log: [], proc: {}, rule: { t: rule, at: Date.now() } };
+  const g = { id: 'g' + Date.now().toString(36) + rnd(16), name, amount, start, freq, members: order, collected: {}, paid: {}, grace, ver: 0, swaps: [], log: [], proc: {}, rule: { t: rule, at: Date.now() } };
   logAdd(g, 'create', 'اتعملت الجمعية («' + name + '»، ' + fmt(members.length) + ' أعضاء). قاعدة الترتيب: ' + RULES[rule][0] + '. القاعدة اتقفلت.');
   if (rule === 'random') {
     const typed = members.slice();
@@ -1079,7 +1035,7 @@ function renderDash(id) {
         <div class="sec-t">ميعاد الدفع كل شهر</div>
         <div class="row"><span>يوم الاستحقاق</span><input id="dueDayIn" type="number" min="1" max="28" value="${dueDayOf(g)}" style="max-width:96px;margin:0;text-align:center"></div>
         <button class="ghost" style="margin-top:8px" onclick="saveDueDay('${g.id}')">احفظ الميعاد</button>
-        <p class="mini">التأخير بيتحسب على اليوم بتوقيت القاهرة. الشهور اللي قبل ما تحدد الميعاد بتتكتب «مش متسجل» مش «متأخر».</p>
+        <p class="mini">التأخير بيتحسب على اليوم بتوقيت القاهرة. الشهور اللي قبل ما تحدد الميعاد بتتكتب «مش متسجل» مش «متأخر». تواريخ الدفع والقبض بتتسجل لوحدها وقت ما تدوس.</p>
       </div>
 
       <div class="card">
@@ -1089,7 +1045,9 @@ function renderDash(id) {
         </select>
         <div id="memberLogBox"></div>
       </div>
-      <p class="mini" style="margin-top:10px">نسخة التطبيق ١٩</p>
+      <button class="ghost" style="margin-top:10px" onclick="location.hash='#members'">سجل التزام الأعضاء</button>
+      <p class="mini">بيجمع كل الجمعيات ويوريك مين بيلتزم في الدفع ومين بيتأخر.</p>
+      <p class="mini" style="margin-top:10px">نسخة التطبيق ٢٠</p>
     </details>
 
     <div class="tabs">
