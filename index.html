@@ -388,6 +388,22 @@ function swapTurns(g, a, b) {
   const swapKey = (o) => { if (!o) return; for (let mo = 0; mo < n; mo++) { const ka = a + '_' + mo, kb = b + '_' + mo; const va = o[ka], vb = o[kb]; if (vb === undefined) delete o[ka]; else o[ka] = vb; if (va === undefined) delete o[kb]; else o[kb] = va; } };
   swapKey(g.paid); swapKey(g.paidAt); swapKey(g.ext);
 }
+function swapDirect(id) {
+  const g = store.get(id); if (!g) return;
+  const aEl = document.getElementById('swA'), bEl = document.getElementById('swB');
+  const a = parseInt(aEl && aEl.value, 10), b = parseInt(bEl && bEl.value, 10);
+  if (isNaN(a) || isNaN(b)) { toast('اختار العضوين'); return; }
+  const why = swapBlock(g, a, b);
+  if (why) { toast('مينفعش: ' + why); return; }
+  const an = g.members[a], bn = g.members[b];
+  if (!confirm('تبدّل دور «' + an + '» مع «' + bn + '»؟')) return;
+  const before = '«' + an + '» دور ' + fmt(a + 1) + ' (' + periodLabel(g, a) + ') و«' + bn + '» دور ' + fmt(b + 1) + ' (' + periodLabel(g, b) + ')';
+  swapTurns(g, a, b);
+  g.ver = (g.ver || 0) + 1;
+  logAdd(g, 'swap', 'المنظم بدّل الدور. قبل: ' + before + '. بعد: «' + an + '» دور ' + fmt(b + 1) + ' (' + periodLabel(g, b) + ') و«' + bn + '» دور ' + fmt(a + 1) + ' (' + periodLabel(g, a) + ').');
+  store.put(g); renderDash(id); fsPush(g);
+  toast('اتنفّذ التبديل واتسجل ✅');
+}
 function orgSwap(id, sid, act) {
   const g = store.get(id); if (!g) return;
   const sw = (g.swaps || []).find(x => x.id === sid); if (!sw) return;
@@ -990,7 +1006,7 @@ function renderDash(id) {
   const curLbl = periodLabel(g, cur);
   const paidThis = g.members.filter((_, i) => g.paid[i + '_' + cur]).length;
   const unpaidNow = g.members.filter((_, i) => !g.paid[i + '_' + cur]);
-  const pendSw = (g.swaps || []).filter(x => x.st === 'pm' || x.st === 'po');
+  const pendSw = [];
   const pendPay = Object.entries(g.payreq || {}).filter(([k, v]) => v && v.st === 'pm');
   const pendCount = pendSw.length + pendPay.length;
   const collectedCount = Object.keys(g.collected).length;
@@ -1125,7 +1141,7 @@ function renderDash(id) {
       </div>
       <button class="ghost" style="margin-top:10px" onclick="location.hash='#members'">سجل التزام الأعضاء</button>
       <p class="mini">بيجمع كل الجمعيات ويوريك مين بيلتزم في الدفع ومين بيتأخر.</p>
-      <p class="mini" style="margin-top:10px">نسخة التطبيق ٢٨</p>
+      <p class="mini" style="margin-top:10px">نسخة التطبيق ٢٩</p>
     </details>
 
     <div class="tabs">
@@ -1262,10 +1278,12 @@ function closeSheet() { const d = document.getElementById('sheetBox'); if (d) d.
 const SWST = { pm: 'مستني موافقة العضو التاني', po: 'العضو التاني وافق — مستني موافقتك' };
 function swapOrgCard(g) {
   const act = (g.swaps || []).filter(x => x.st === 'pm' || x.st === 'po');
-  return `<div class="card"><div class="sec-t">طلبات تبديل الأدوار 🔁</div>
-    ${act.length ? act.map(x => `<div class="swrow">«${esc(x.an)}» ⇄ «${esc(x.bn)}»<span class="st">${x.st === 'pm' ? 'مستني موافقة «' + esc(x.bn) + '»' : '«' + esc(x.bn) + '» وافق — مستني موافقتك'}</span>
-      <div class="btnrow">${x.st === 'po' ? `<button onclick="orgSwap('${g.id}','${x.id}','ok')">وافق ونفّذ</button>` : ''}<button class="ghost" onclick="orgSwap('${g.id}','${x.id}','no')">ارفض</button></div></div>`).join('') : '<p class="mini">مفيش طلبات تبديل دلوقتي.</p>'}
-    <p class="mini">التبديل بيمشي كده: العضو يطلب ← العضو التاني يوافق ← إنت توافق ← بيتنفّذ ويتسجل قبل/بعد. بيتقفل قبل القبض بـ${lockWord(g)}، ومبينفعش لو حد قبض.</p></div>`;
+  return `<div class="card"><div class="sec-t">تبديل دور عضوين</div>
+    <p class="mini" style="text-align:right">التبديل بيتم من هنا. اختار العضوين، والتطبيق ينقل معاهم سجلات دفعهم زي ما هي. مفيش أي حاجة بتوصل للأعضاء.</p>
+    <select id="swA"><option value="">العضو الأول…</option>${g.members.map((m, i) => `<option value="${i}">${esc(m)} (دور ${fmt(i + 1)} · ${periodLabel(g, i)})</option>`).join('')}</select>
+    <select id="swB" style="margin-top:8px"><option value="">العضو التاني…</option>${g.members.map((m, i) => `<option value="${i}">${esc(m)} (دور ${fmt(i + 1)} · ${periodLabel(g, i)})</option>`).join('')}</select>
+    <button class="ghost" style="margin-top:8px" onclick="swapDirect('${g.id}')">نفّذ التبديل</button>
+  </div>`;
 }
 function togglePaid(id, i, mo) {
   const g = store.get(id); if (!g) return;
@@ -1620,12 +1638,9 @@ function paintView(g, live) {
     </div>
     ${ruleCard(g)}
     ${live ? `
-    <div class="card"><div class="sec-t">طلبات تبديل الأدوار 🔁</div>
-      ${pend.length ? pend.map(x => `<div class="swrow">«${esc(x.an)}» ⇄ «${esc(x.bn)}»<span class="st">${x.st === 'pm' ? 'مستني موافقة «' + esc(x.bn) + '»' : '«' + esc(x.bn) + '» وافق — مستني موافقة المنظم'}</span>
-        ${meIdx >= 0 && x.st === 'pm' && meIdx === x.b ? `<div class="btnrow"><button onclick="ackSwap('${g.id}','${x.id}',1)">أوافق</button><button class="ghost" onclick="ackSwap('${g.id}','${x.id}',0)">أرفض</button></div>` : ''}
-        ${meIdx >= 0 && meIdx === x.a ? `<div class="btnrow"><button class="ghost" onclick="cancelSwap('${g.id}','${x.id}')">الغي طلبي</button></div>` : ''}</div>`).join('') : '<p class="mini">مفيش طلبات تبديل دلوقتي.</p>'}
-      ${meIdx >= 0 ? `<button class="ghost" style="margin-top:8px" onclick="notifyOrg('${g.id}')">بلّغ المنظّم على واتساب</button>` : ''}
-      <p class="mini">التبديل: العضو يطلب ← العضو التاني يوافق ← المنظم يوافق وينفّذ. بيتقفل قبل القبض بـ${lockWord(g)}، ومبينفعش لو حد قبض.</p>
+    <div class="card"><div class="sec-t">تبديل دوري</div>
+      <p class="mini" style="text-align:right">لو عاوز تغيّر دورك، كلّم المنظّم وهو اللي يتفق مع الطرف التاني وينفّذ التبديل. مفيش أي تواصل بينك وبين أي عضو تاني من التطبيق.</p>
+      <button class="ghost" style="margin-top:8px" onclick="notifyOrg('${g.id}')">كلّم المنظّم على واتساب</button>
     </div>
     <div class="card"><div class="sec-t">طلباتي ✋</div>
       ${meName ? `<div class="row"><span>إنت</span><b>${esc(meName)}</b></div><button class="ghost" style="margin-top:8px" onclick="forgetMe('${g.id}')">مش إنت؟ غيّر الاسم</button>` : `<label>اختار اسمك — مرة واحدة بس</label>
@@ -1633,10 +1648,7 @@ function paintView(g, live) {
       <p class="mini">هيفضل محفوظ على موبايلك، ومش هيتسأل تاني.</p>`}
       ${meIdx >= 0 ? `
       ${paySelfCard(c, meIdx, cur)}
-      <label>عاوز أبدّل دوري مع</label>
-      <select id="swWith"><option value="">اختار العضو…</option>${others.map(i => `<option value="${i}">${esc(c.members[i])} (دور ${fmt(i + 1)})</option>`).join('')}</select>
-      <button class="ghost" onclick="reqSwap('${g.id}')">ابعت طلب التبديل 🔁</button>
-      <button class="ghost" style="margin-top:10px" onclick="notifyOrg('${g.id}')">بلّغ المنظّم على واتساب</button>
+      <button class="ghost" style="margin-top:10px" onclick="notifyOrg('${g.id}')">كلّم المنظّم على واتساب</button>
       <div style="height:14px"></div>
       <button class="ghost" onclick="needTime('${g.id}')">محتاج مهلة في الدفع ⏳</button>
       <p class="mini">«محتاج مهلة» بتوصل للمنظم لوحده كإشعار خاص، ومش بتظهر لحد تاني. مفيش حاجة بتتغير في ترتيبك.</p>` : '<p class="mini">اختار اسمك الأول عشان تسجّل دفعتك أو استلامك، أو تطلب تبديل أو مهلة.</p>'}
