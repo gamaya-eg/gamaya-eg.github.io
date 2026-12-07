@@ -388,6 +388,13 @@ function swapTurns(g, a, b) {
   const swapKey = (o) => { if (!o) return; for (let mo = 0; mo < n; mo++) { const ka = a + '_' + mo, kb = b + '_' + mo; const va = o[ka], vb = o[kb]; if (vb === undefined) delete o[ka]; else o[ka] = vb; if (va === undefined) delete o[kb]; else o[kb] = va; } };
   swapKey(g.paid); swapKey(g.paidAt); swapKey(g.ext);
 }
+function waSelected(gid, which) {
+  const g = store.get(gid); if (!g) return;
+  const el = document.getElementById(which === 'A' ? 'swA' : 'swB');
+  const i = parseInt(el && el.value, 10);
+  if (isNaN(i)) { toast('اختار العضو الأول'); return; }
+  waTo(gid, g.members[i], 'swap');
+}
 function swapDirect(id) {
   const g = store.get(id); if (!g) return;
   const aEl = document.getElementById('swA'), bEl = document.getElementById('swB');
@@ -1021,6 +1028,7 @@ function renderDash(id) {
     return `<div class="nb-row ${i === cur ? 'now' : ''} ${isGot ? 'done' : ''}">
       <div class="nb-info"><div class="nb-name">${esc(m)}</div><div class="nb-sub">${bits.join(' · ')}${stNow.st === 'openlate' ? ' · <span class="latechip">متأخر ' + dayWord(stNow.days) + '</span>' : ''}${msNow.late ? ' · <span class="latecnt">اتأخر ' + fmt(msNow.late) + ' ' + (msNow.late === 1 ? 'مرة' : 'مرات') + '</span>' : ''}</div></div>
       <div class="nb-btns">
+        <button class="nb-btn off" style="font-size:13px;padding:4px 6px" onclick="askTel('${g.id}', this.dataset.n)" data-n="${esc(m)}">رقم</button>
         <button class="nb-btn ${isPaid ? 'on' : 'off'}" onclick="tapPaid('${g.id}',${i},${cur})">${isPaid ? 'دفع ✓' : 'دفع'}</button>
         <button class="nb-btn ${isGot ? 'on' : 'off'}" onclick="tapRcvd('${g.id}',${i})">${isGot ? 'قبض ✓' : 'قبض'}</button>
       </div></div>`;
@@ -1141,7 +1149,7 @@ function renderDash(id) {
       </div>
       <button class="ghost" style="margin-top:10px" onclick="location.hash='#members'">سجل التزام الأعضاء</button>
       <p class="mini">بيجمع كل الجمعيات ويوريك مين بيلتزم في الدفع ومين بيتأخر.</p>
-      <p class="mini" style="margin-top:10px">نسخة التطبيق ٢٩</p>
+      <p class="mini" style="margin-top:10px">نسخة التطبيق ٣٠</p>
     </details>
 
     <div class="tabs">
@@ -1283,6 +1291,8 @@ function swapOrgCard(g) {
     <select id="swA"><option value="">العضو الأول…</option>${g.members.map((m, i) => `<option value="${i}">${esc(m)} (دور ${fmt(i + 1)} · ${periodLabel(g, i)})</option>`).join('')}</select>
     <select id="swB" style="margin-top:8px"><option value="">العضو التاني…</option>${g.members.map((m, i) => `<option value="${i}">${esc(m)} (دور ${fmt(i + 1)} · ${periodLabel(g, i)})</option>`).join('')}</select>
     <button class="ghost" style="margin-top:8px" onclick="swapDirect('${g.id}')">نفّذ التبديل</button>
+    <div class="btnrow" style="margin-top:10px"><button class="ghost" onclick="waSelected('${g.id}','A')">كلّم الأول</button><button class="ghost" onclick="waSelected('${g.id}','B')">كلّم التاني</button></div>
+    <p class="mini">الأرقام اختيارية وبتتحفظ على موبايلك بس، مش بتتبعت للسيرفر ولا بتظهر لأي عضو.</p>
   </div>`;
 }
 function togglePaid(id, i, mo) {
@@ -1314,6 +1324,34 @@ function ackPayReq(id, k, ok) {
   }
   store.put(g); renderDash(id); fsPush(g);
   toast(ok ? 'الدفعة اتأكدت ✅' : 'اتسجل إنها موصلتش');
+}
+function telMap(gid) { try { return JSON.parse(localStorage.getItem('tel_' + gid) || '{}'); } catch(e) { return {}; } }
+function telSave(gid) { localStorage.setItem('tel_' + gid, JSON.stringify(telMap(gid))); }
+function telGet(gid, name) { return telMap(gid)[name] || ''; }
+function telSet(gid, name, val) { const m = telMap(gid); const d = normWa(val); if (d) m[name] = d; else delete m[name]; telSave(gid); }
+function askTel(gid, name) {
+  const cur = telGet(gid, name);
+  const v = prompt('رقم موبايل «' + name + '» (اختياري، بيتحفظ على موبايلك بس ومش بيتبعت للسيرفر)', cur || '');
+  if (v === null) return;
+  telSet(gid, name, v);
+  if (VIEWG) renderDash(gid);
+  toast(v.trim() ? 'الرقم اتحفظ على موبايلك بس' : 'الرقم اتشال');
+}
+function waTo(gid, name, kind) {
+  const g = store.get(gid); if (!g) return;
+  const num = telGet(gid, name);
+  if (!num) { toast('مفيش رقم لـ«' + name + '» — سجله الأول'); return; }
+  let msg = '';
+  if (kind === 'swap') {
+    const a = document.getElementById('swA'), b = document.getElementById('swB');
+    const ia = parseInt(a && a.value, 10), ib = parseInt(b && b.value, 10);
+    const other = (!isNaN(ia) && g.members[ia] !== name) ? ia : ib;
+    msg = 'السلام عليكم ' + name + '، بخصوص جمعية «' + g.name + '»: ممكن نبدّل الأدوار' +
+      ((!isNaN(other) && g.members[other]) ? (' بينك وبين ' + g.members[other]) : '') + '؟';
+  } else {
+    msg = 'السلام عليكم ' + name + '، بخصوص جمعية «' + g.name + '».';
+  }
+  window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(msg), '_blank');
 }
 function normWa(v) {
   let d = String(v || '').replace(/[^0-9]/g, '');
