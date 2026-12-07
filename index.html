@@ -567,9 +567,8 @@ async function enablePushOrganizer(id) {
   renderDash(id);
 }
 async function enablePushMember(gid) {
-  const sel = $('#subName');
-  const member = sel && sel.value;
-  if (!member) { toast('اختار اسمك الأول من القايمة'); return; }
+  const member = localStorage.getItem('me_' + gid) || '';
+  if (!member) { toast('اختار اسمك الأول فوق'); return; }
   const t = await getPushToken(); if (!t) return;
   try {
     const r = await fetch('https://firestore.googleapis.com/v1/projects/hekayet-hobna/databases/(default)/documents/gamaya_subs', {
@@ -1047,7 +1046,7 @@ function renderDash(id) {
       </div>
       <button class="ghost" style="margin-top:10px" onclick="location.hash='#members'">سجل التزام الأعضاء</button>
       <p class="mini">بيجمع كل الجمعيات ويوريك مين بيلتزم في الدفع ومين بيتأخر.</p>
-      <p class="mini" style="margin-top:10px">نسخة التطبيق ٢١</p>
+      <p class="mini" style="margin-top:10px">نسخة التطبيق ٢٢</p>
     </details>
 
     <div class="tabs">
@@ -1424,11 +1423,11 @@ function paintView(g, live) {
   const others = c.members.map((m, i) => i).filter(i => i !== meIdx && !c.collected[i]);
   $('#app').innerHTML = `
     <header><div class="coin">🪙</div><h1>${esc(g.name)}</h1>
-    <p>جمعية ${fmt(n)} أعضاء · القسط ${fmt(g.amount)} جنيه · القبضة ${fmt(g.amount * n)} جنيه</p></header>
+    <p><span style="white-space:nowrap">جمعية ${fmt(n)} أعضاء</span> · <span style="white-space:nowrap">القسط ${fmt(g.amount)} جنيه</span> · <span style="white-space:nowrap">القبضة ${fmt(g.amount * n)} جنيه</span></p></header>
     <div class="card turn-card">
       <div class="lbl" style="color:#7a4a45;font-size:16px">الدور دلوقتي على</div>
       <div class="who">${esc(g.members[cur])}</div>
-      <div class="when">${curLbl} · ${remaining > 0 ? 'فاضل '+fmt(remaining)+' أدوار على الآخر' : 'آخر دور'}</div>
+      <div class="when">${curLbl} · ${remaining === 0 ? 'آخر دور' : (remaining === 1 ? 'فاضل دور واحد' : (remaining === 2 ? 'فاضل دوران' : (remaining <= 10 ? 'فاضل ' + fmt(remaining) + ' أدوار' : 'فاضل ' + fmt(remaining) + ' دور')))}</div>
       ${g.collected[cur] ? '<div class="mini">القبضة اتسلمت ✓</div>' : ''}
     </div>
     <div class="card">
@@ -1437,7 +1436,7 @@ function paintView(g, live) {
       <div class="row"><span>هتقبض إمتى؟</span><b>${periodLabel(g, meIdx)}</b></div>
       <div class="row"><span>عليك تدفع كام؟</span><b>${fmt(g.amount)} جنيه</b></div>
       <div class="row"><span>دفعت القسط؟</span><b>${g.paid[meIdx + '_' + cur] ? 'دفعت ✓' : 'لسه ما دفعتش'}</b></div>
-      <div class="row" style="display:block"><span>الجمعية وصلت لفين؟</span><b style="display:block;margin-top:2px">${fmt(cur + 1)} من ${fmt(n)} — الدور على ${esc(g.members[cur])}</b></div>` : `<p class="mini">اختار اسمك تحت مرة واحدة عشان تشوف دورك.</p>`}
+      <div class="row" style="display:block"><span>اتقبض كام دور لحد دلوقتي؟</span><b style="display:block;margin-top:2px">${fmt(cur + 1)} من ${fmt(n)} أدوار — الدور الحالي على ${esc(g.members[cur])}</b></div>` : `<p class="mini">اختار اسمك تحت مرة واحدة عشان تشوف دورك.</p>`}
     </div>
     <div class="card">
       <label>ترتيب الأدوار</label>
@@ -1474,9 +1473,8 @@ function paintView(g, live) {
     ${logCard(live ? c : g)}
     <div class="card">
       <label>إشعارات الموبايل 🔔</label>
-      <select id="subName"><option value="">اختار اسمك…</option>${g.members.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('')}</select>
-      <button onclick="enablePushMember('${g.id}')">فعّل الإشعارات</button>
-      <p class="mini">هيوصلك إشعار على موبايلك لما يجي دورك تقبض، وتذكير لو اتأخرت في الدفع — حتى والتطبيق مقفول.</p>
+      ${meName ? `<button class="ghost" onclick="enablePushMember('${g.id}')">فعّل الإشعارات على الموبايل ده</button>` : '<p class="mini">اختار اسمك الأول فوق، وبعد كده تقدر تفعّل الإشعارات.</p>'}
+      <p class="mini">الإشعارات لسه تحت التجربة ومش مضمونة على كل موبايل، ومش بنوعد بيها. التطبيق شغال من غيرها.</p>
     </div>
     <p class="note">دي صفحة مشاهدة بس. أي تعديل بيتم من المنظم.${live ? '<br>بتتحدّث لوحدها كل شوية.' : ''}</p>`;
 }
