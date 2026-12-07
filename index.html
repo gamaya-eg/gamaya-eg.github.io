@@ -1053,7 +1053,7 @@ function renderDash(id) {
       </div>
       <button class="ghost" style="margin-top:10px" onclick="location.hash='#members'">سجل التزام الأعضاء</button>
       <p class="mini">بيجمع كل الجمعيات ويوريك مين بيلتزم في الدفع ومين بيتأخر.</p>
-      <p class="mini" style="margin-top:10px">نسخة التطبيق ٢٤</p>
+      <p class="mini" style="margin-top:10px">نسخة التطبيق ٢٥</p>
     </details>
 
     <div class="tabs">
@@ -1198,12 +1198,16 @@ function swapOrgCard(g) {
 function togglePaid(id, i, mo) {
   const g = store.get(id); if (!g) return;
   const k = i + '_' + mo;
+  const nm = g.members[i], lbl = periodLabel(g, mo);
   if (g.paid[k]) {
+    if (!confirm('تشيل تسجيل دفع «' + nm + '» لشهر ' + lbl + '؟')) return;
     delete g.paid[k]; if (g.paidAt) delete g.paidAt[k];
     if (g.payreq && g.payreq[k] && g.payreq[k].st === 'ok') g.payreq[k].st = 'pm';
+    logAdd(g, 'pay', 'المنظم شال تسجيل دفع «' + nm + '» لشهر ' + lbl);
   } else {
     g.paid[k] = true; if (!g.paidAt) g.paidAt = {}; g.paidAt[k] = Date.now();
     if (g.payreq && g.payreq[k] && g.payreq[k].st === 'pm') { g.payreq[k].st = 'ok'; g.payreq[k].ats = Date.now(); }
+    logAdd(g, 'pay', 'المنظم سجّل دفع «' + nm + '» لشهر ' + lbl);
   }
   store.put(g); renderDash(id); fsPush(g);
 }
@@ -1223,10 +1227,19 @@ function ackPayReq(id, k, ok) {
 }
 function markCollected(id, i) {
   const g = store.get(id); if (!g) return;
-  if (g.collected[i]) { toast('متسجل إنه قبض بالفعل'); return; }
+  const nm = g.members[i], lbl = periodLabel(g, i);
+  if (g.collected[i]) {
+    if (!confirm('تشيل تسجيل إن «' + nm + '» قبض ' + lbl + '؟')) return;
+    delete g.collected[i]; if (g.collectedAt) delete g.collectedAt[i];
+    logAdd(g, 'rcv', 'المنظم شال تسجيل قبض «' + nm + '» لشهر ' + lbl);
+    store.put(g); renderDash(id); fsPush(g);
+    toast('اتشال تسجيل القبض، ورجع زي الأول');
+    return;
+  }
   g.collected[i] = true;
   g.collectedAt = g.collectedAt || {};
   g.collectedAt[i] = Date.now();
+  logAdd(g, 'rcv', 'المنظم سجّل إن «' + nm + '» قبض ' + lbl);
   store.put(g); renderDash(id); fsPush(g);
   toast('اتسجل إنه قبض ✅');
 }
