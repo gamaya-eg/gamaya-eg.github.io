@@ -990,6 +990,9 @@ function renderDash(id) {
   const curLbl = periodLabel(g, cur);
   const paidThis = g.members.filter((_, i) => g.paid[i + '_' + cur]).length;
   const unpaidNow = g.members.filter((_, i) => !g.paid[i + '_' + cur]);
+  const pendSw = (g.swaps || []).filter(x => x.st === 'pm' || x.st === 'po');
+  const pendPay = Object.entries(g.payreq || {}).filter(([k, v]) => v && v.st === 'pm');
+  const pendCount = pendSw.length + pendPay.length;
   const collectedCount = Object.keys(g.collected).length;
   const remaining = n - cur - 1;
   const rows = g.members.map((m, i) => {
@@ -1010,6 +1013,11 @@ function renderDash(id) {
     <header><h1>${esc(g.name)}${g.archived ? ' 📦' : ''}</h1>
     <p>القسط ${fmt(g.amount)} جنيه · ${fmt(n)} أعضاء · ${curLbl}</p></header>
 
+    ${pendCount ? `<div class="card" style="border-color:#e63946">
+      <div class="sec-t">طلبات مستنية منك (${fmt(pendCount)})</div>
+      ${pendSw.map(x => `<div class="swrow"><b>«${esc(x.an)}» عايز يبدّل دوره مع «${esc(x.bn)}»</b><span class="st">${x.st === 'po' ? '«' + esc(x.bn) + '» وافق — مستني موافقتك' : 'مستني موافقة «' + esc(x.bn) + '»'}</span>${x.st === 'po' ? `<div class="btnrow"><button onclick="orgSwap(&#39;${g.id}&#39;,&#39;${x.id}&#39;,&#39;ok&#39;)">وافق ونفّذ</button><button class="ghost" onclick="orgSwap(&#39;${g.id}&#39;,&#39;${x.id}&#39;,&#39;no&#39;)">ارفض</button></div>` : ''}</div>`).join('')}
+      ${pendPay.map(([k, v]) => { const p = k.split('_'), i = +p[0], mo = +p[1]; return `<div class="swrow"><b>«${esc(g.members[i] || '')}» بيقول إنه دفع ${periodLabel(g, mo)}</b><span class="st">${v.n ? 'المرجع: ' + esc(v.n) : 'من غير رقم مرجعي'}</span><div class="btnrow"><button onclick="ackPayReq(&#39;${g.id}&#39;,&#39;${k}&#39;,true)">أكد الدفع</button><button class="ghost" onclick="ackPayReq(&#39;${g.id}&#39;,&#39;${k}&#39;,false)">مش دفع</button></div></div>`; }).join('')}
+    </div>` : ''}
     <div class="card turn-card" style="padding:10px 14px">
       <div class="lbl" style="color:#7a4a45;font-size:16px;margin:0">الدور على</div>
       <div class="who" style="font-size:27px;line-height:1.25">${esc(g.members[cur])}</div>
@@ -1082,6 +1090,12 @@ function renderDash(id) {
         <button class="ghost" onclick="archiveGamaya('${g.id}',true)">انقلها للأرشيف 📦</button>
       </div>` : '')}
       <div class="card">
+        <div class="sec-t">رقم واتساب المنظّم</div>
+        <p class="mini" style="text-align:right">الأعضاء بيبعتوا عليه طلب تبديل الدور أو مهلة بضغطة. اكتب الرقم بالكود الدولي من غير + ومن غير أصفار في الأول، مثال: 201012345678</p>
+        <input id="waIn" type="tel" inputmode="numeric" value="${esc(g.wa || '')}" placeholder="201012345678">
+        <button class="ghost" style="margin-top:8px" onclick="saveWa('${g.id}')">احفظ الرقم</button>
+      </div>
+      <div class="card">
         <div class="sec-t">ميعاد الدفع كل شهر</div>
         <div class="row"><span>يوم الاستحقاق</span><input id="dueDayIn" type="number" min="1" max="28" value="${dueDayOf(g)}" style="max-width:96px;margin:0;text-align:center"></div>
         <button class="ghost" style="margin-top:8px" onclick="saveDueDay('${g.id}')">احفظ الميعاد</button>
@@ -1111,7 +1125,7 @@ function renderDash(id) {
       </div>
       <button class="ghost" style="margin-top:10px" onclick="location.hash='#members'">سجل التزام الأعضاء</button>
       <p class="mini">بيجمع كل الجمعيات ويوريك مين بيلتزم في الدفع ومين بيتأخر.</p>
-      <p class="mini" style="margin-top:10px">نسخة التطبيق ٢٧</p>
+      <p class="mini" style="margin-top:10px">نسخة التطبيق ٢٨</p>
     </details>
 
     <div class="tabs">
@@ -1282,6 +1296,38 @@ function ackPayReq(id, k, ok) {
   }
   store.put(g); renderDash(id); fsPush(g);
   toast(ok ? 'الدفعة اتأكدت ✅' : 'اتسجل إنها موصلتش');
+}
+function normWa(v) {
+  let d = String(v || '').replace(/[^0-9]/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.startsWith('0')) d = '20' + d.slice(1);
+  if (d.length === 10 && d.startsWith('1')) d = '20' + d;
+  return d;
+}
+function saveWa(id) {
+  const g = store.get(id); if (!g) return;
+  const el = document.getElementById('waIn');
+  const d = normWa(el && el.value);
+  if (d && (d.length < 10 || d.length > 15)) { toast('الرقم مش مظبوط — اكتبه بالكود الدولي'); return; }
+  g.wa = d;
+  logAdd(g, 'wa', d ? 'المنظم سجّل رقم واتساب للطلبات' : 'المنظم شال رقم الواتساب');
+  store.put(g); renderDash(id); fsPush(g);
+  toast(d ? 'الرقم اتحفظ ✅' : 'الرقم اتشال');
+}
+function notifyOrg(gid) {
+  const g = store.get(gid); if (!g) return;
+  if (!g.wa) { toast('المنظّم لسه مسجلش رقمه'); return; }
+  const me = localStorage.getItem('me_' + gid) || '';
+  if (!me) { toast('اختار اسمك الأول'); return; }
+  const sel = document.getElementById('swWith');
+  let w = sel ? parseInt(sel.value, 10) : NaN;
+  const meIdx = g.members.indexOf(me);
+  let msg = 'السلام عليكم، أنا ' + me + ' من جمعية «' + g.name + '».';
+  if (meIdx >= 0) msg += ' دوري ' + periodLabel(g, meIdx) + '.';
+  if (!isNaN(w) && g.members[w]) msg += ' عايز أبدّل دوري مع ' + g.members[w] + ' (' + periodLabel(g, w) + ').';
+  else msg += ' عايز أبدّل دوري.';
+  msg += ' ممكن؟';
+  window.open('https://wa.me/' + g.wa + '?text=' + encodeURIComponent(msg), '_blank');
 }
 function toggleShare(id, close) {
   const g = store.get(id); if (!g) return;
@@ -1578,6 +1624,7 @@ function paintView(g, live) {
       ${pend.length ? pend.map(x => `<div class="swrow">«${esc(x.an)}» ⇄ «${esc(x.bn)}»<span class="st">${x.st === 'pm' ? 'مستني موافقة «' + esc(x.bn) + '»' : '«' + esc(x.bn) + '» وافق — مستني موافقة المنظم'}</span>
         ${meIdx >= 0 && x.st === 'pm' && meIdx === x.b ? `<div class="btnrow"><button onclick="ackSwap('${g.id}','${x.id}',1)">أوافق</button><button class="ghost" onclick="ackSwap('${g.id}','${x.id}',0)">أرفض</button></div>` : ''}
         ${meIdx >= 0 && meIdx === x.a ? `<div class="btnrow"><button class="ghost" onclick="cancelSwap('${g.id}','${x.id}')">الغي طلبي</button></div>` : ''}</div>`).join('') : '<p class="mini">مفيش طلبات تبديل دلوقتي.</p>'}
+      ${meIdx >= 0 ? `<button class="ghost" style="margin-top:8px" onclick="notifyOrg('${g.id}')">بلّغ المنظّم على واتساب</button>` : ''}
       <p class="mini">التبديل: العضو يطلب ← العضو التاني يوافق ← المنظم يوافق وينفّذ. بيتقفل قبل القبض بـ${lockWord(g)}، ومبينفعش لو حد قبض.</p>
     </div>
     <div class="card"><div class="sec-t">طلباتي ✋</div>
@@ -1589,6 +1636,7 @@ function paintView(g, live) {
       <label>عاوز أبدّل دوري مع</label>
       <select id="swWith"><option value="">اختار العضو…</option>${others.map(i => `<option value="${i}">${esc(c.members[i])} (دور ${fmt(i + 1)})</option>`).join('')}</select>
       <button class="ghost" onclick="reqSwap('${g.id}')">ابعت طلب التبديل 🔁</button>
+      <button class="ghost" style="margin-top:10px" onclick="notifyOrg('${g.id}')">بلّغ المنظّم على واتساب</button>
       <div style="height:14px"></div>
       <button class="ghost" onclick="needTime('${g.id}')">محتاج مهلة في الدفع ⏳</button>
       <p class="mini">«محتاج مهلة» بتوصل للمنظم لوحده كإشعار خاص، ومش بتظهر لحد تاني. مفيش حاجة بتتغير في ترتيبك.</p>` : '<p class="mini">اختار اسمك الأول عشان تسجّل دفعتك أو استلامك، أو تطلب تبديل أو مهلة.</p>'}
