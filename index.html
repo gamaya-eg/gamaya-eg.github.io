@@ -984,7 +984,7 @@ function renderDash(id) {
     if (isGot) bits.push('قبض ✓' + (g.collectedAt && g.collectedAt[i] ? ' ' + dayMonth(g.collectedAt[i]) : ''));
     else if (i === cur) bits.push('عليه الدور');
     return `<div class="nb-row ${i === cur ? 'now' : ''} ${isGot ? 'done' : ''}">
-      <div class="nb-info"><div class="nb-name">${esc(m)}</div><div class="nb-sub">${bits.join(' · ')}${stNow.st === 'openlate' ? ' · <span class="latechip">متأخر ' + dayWord(stNow.days) + '</span>' : ''}${msNow.late ? ' · <span class="latecnt">اتأخر ' + fmt(msNow.late) + ' ' + (msNow.late === 1 ? 'مرة' : 'مرات') + '</span>' : ''}</div></div>
+      <div class="nb-info"><div class="nb-name">${esc(m)}</div>${telGet(g.id, m) ? `<div class="mini" style="direction:ltr;text-align:right;margin-top:2px">${esc(telGet(g.id, m))}</div>` : ''}<div class="nb-sub">${bits.join(' · ')}${stNow.st === 'openlate' ? ' · <span class="latechip">متأخر ' + dayWord(stNow.days) + '</span>' : ''}${msNow.late ? ' · <span class="latecnt">اتأخر ' + fmt(msNow.late) + ' ' + (msNow.late === 1 ? 'مرة' : 'مرات') + '</span>' : ''}</div></div>
       <div class="nb-btns">
         <button class="nb-btn off" style="font-size:13px;padding:4px 6px" onclick="askTel('${g.id}', this.dataset.n)" data-n="${esc(m)}">رقم</button>
         <button class="nb-btn ${isPaid ? 'on' : 'off'}" onclick="tapPaid('${g.id}',${i},${cur})">${isPaid ? 'دفع ✓' : 'دفع'}</button>
@@ -1078,6 +1078,12 @@ function renderDash(id) {
         <button class="ghost" style="margin-top:8px" onclick="saveWa('${g.id}')">احفظ الرقم</button>
       </div>
       <div class="card">
+        <div class="sec-t">دفتر الأرقام</div>
+        <p class="mini" style="text-align:right">أرقام الأعضاء بتتحفظ في دفتر لوحده، مش مع بيانات الجمعية، فاللي معاه لينك الجمعية مش بيشوفها.</p>
+        <button class="ghost" style="margin-top:8px" onclick="tbSaveNow('${g.id}')">احفظ دفتر الأرقام</button>
+        <button class="ghost" style="margin-top:8px" onclick="tbLink('${g.id}')">لينك دفتر الأرقام</button>
+      </div>
+      <div class="card">
         <div class="sec-t">ميعاد الدفع كل شهر</div>
         <div class="row"><span>يوم الاستحقاق</span><input id="dueDayIn" type="number" min="1" max="28" value="${dueDayOf(g)}" style="max-width:96px;margin:0;text-align:center"></div>
         <button class="ghost" style="margin-top:8px" onclick="saveDueDay('${g.id}')">احفظ الميعاد</button>
@@ -1107,7 +1113,7 @@ function renderDash(id) {
       </div>
       <button class="ghost" style="margin-top:10px" onclick="location.hash='#members'">سجل التزام الأعضاء</button>
       <p class="mini">بيجمع كل الجمعيات ويوريك مين بيلتزم في الدفع ومين بيتأخر.</p>
-      <p class="mini" style="margin-top:10px">نسخة التطبيق ٣٤</p>
+      <p class="mini" style="margin-top:10px">نسخة التطبيق ٣٥</p>
     </details>
 
     <div class="tabs">
@@ -1341,13 +1347,44 @@ function telMap(gid) { try { return JSON.parse(localStorage.getItem('tel_' + gid
 function telSave(gid, m) { localStorage.setItem('tel_' + gid, JSON.stringify(m || telMap(gid))); }
 function telGet(gid, name) { return telMap(gid)[name] || ''; }
 function telSet(gid, name, val) { const m = telMap(gid); const d = normWa(val); if (d) m[name] = d; else delete m[name]; telSave(gid, m); }
+/* دفتر أرقام منفصل: مستند لوحده بكود عشوائي، الكود على جهاز المنظّم بس */
+function tbId(gid) { let v = localStorage.getItem('tb_' + gid); if (!v) { v = 't' + rnd(31); localStorage.setItem('tb_' + gid, v); } return v; }
+async function tbPush(gid) {
+  const g = store.get(gid) || VIEWG; if (!g) return false;
+  try {
+    const a = await fsEnsureAuth();
+    const id = tbId(gid);
+    const payload = { t: 'tel', g: gid, n: g.name || '', m: telMap(gid), at: Date.now() };
+    const r = await fetch('https://firestore.googleapis.com/v1/projects/hekayet-hobna/databases/(default)/documents/gamaya/' + id, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.idToken },
+      body: JSON.stringify({ fields: { owner: { stringValue: a.uid }, data: { stringValue: JSON.stringify(payload) } } })
+    });
+    return r.ok;
+  } catch(e) { return false; }
+}
+function tbLink(gid) {
+  const u = location.href.split('#')[0].split('?')[0] + '#t=' + tbId(gid);
+  copy(u, 'لينك دفتر الأرقام اتنسخ ✅');
+  toast('لينك الدفتر اتنسخ — احفظه عندك');
+}
+async function tbSaveNow(gid) {
+  const ok = await tbPush(gid);
+  toast(ok ? 'دفتر الأرقام اتحفظ ✅' : 'مقدرتش أحفظ الدفتر — جرب تاني');
+}
+function telRow(gid, name) {
+  const num = telGet(gid, name);
+  if (!num) return '';
+  return `<div class="mini" style="margin-top:4px;direction:ltr;text-align:right">${esc(num)}</div>
+    <button class="ghost" style="margin-top:6px" onclick="waTo('${gid}', this.dataset.n)">كلمه</button>`;
+}
 function askTel(gid, name) {
   const cur = telGet(gid, name);
-  const v = prompt('رقم موبايل «' + name + '» (اختياري، بيتحفظ على موبايلك بس ومش بيتبعت للسيرفر)', cur || '');
+  const v = prompt('رقم موبايل «' + name + '» (اختياري — بيتحفظ في دفتر أرقامك)', cur || '');
   if (v === null) return;
   telSet(gid, name, v);
-  if (VIEWG) renderDash(gid);
-  toast(v.trim() ? 'الرقم اتحفظ على موبايلك بس' : 'الرقم اتشال');
+  tbPush(gid);
+  renderDash(gid);
+  toast(v.trim() ? 'الرقم اتحفظ في دفتر أرقامك ✅' : 'الرقم اتشال');
 }
 function waTo(gid, name, kind) {
   const g = store.get(gid); if (!g) return;
@@ -1906,12 +1943,36 @@ function bindInstall() {
   });
 }
 
+/* ---------- دفتر الأرقام (يشتغل بكوده بس) ---------- */
+async function renderTelBook(id) {
+  $('#app').innerHTML = '<p class="note" style="margin-top:60px">بيفتح دفتر الأرقام...</p>';
+  let doc = null;
+  try {
+    const r = await fetch('https://firestore.googleapis.com/v1/projects/hekayet-hobna/databases/(default)/documents/gamaya/' + encodeURIComponent(id));
+    if (r.ok) doc = await r.json();
+  } catch(e) {}
+  let d = null;
+  try { d = JSON.parse(doc.fields.data.stringValue); } catch(e) {}
+  if (!d || !d.m) { $('#app').innerHTML = '<p class="note" style="margin-top:60px">دفتر الأرقام ده مش موجود.<br>اتأكد إن اللينك كامل.</p>'; return; }
+  const names = Object.keys(d.m);
+  $('#app').innerHTML = `
+    <header><h1>دفتر الأرقام</h1><p>${esc(d.n || '')}</p></header>
+    <div class="card">
+      ${names.length ? names.map(n => `<div class="row" style="display:block"><span>${esc(n)}</span>
+        <div class="mini" style="direction:ltr;text-align:right;margin-top:2px">${esc(d.m[n])}</div>
+        <button class="ghost" style="margin-top:6px" onclick="window.open('https://wa.me/${esc(d.m[n])}','_blank')">كلمه</button></div>`).join('')
+      : '<p class="mini">مفيش أرقام محفوظة لسه.</p>'}
+      <p class="mini">الدفتر ده خاص بالمنظّم. متبعتش اللينك ده للأعضاء.</p>
+    </div>`;
+}
+
 /* ---------- Router ---------- */
 function route() {
   if (dashPoll) { clearInterval(dashPoll); dashPoll = null; }
   if (viewPoll) { clearInterval(viewPoll); viewPoll = null; }
   const h = location.hash;
-  if (h.startsWith('#v=')) renderView(h.slice(3));
+  if (h.startsWith('#t=')) renderTelBook(h.slice(3));
+  else if (h.startsWith('#v=')) renderView(h.slice(3));
   else if (h.startsWith('#g=')) renderDash(h.slice(3));
   else if (h === '#new') renderNew();
   else if (h === '#calc') renderCalc();
