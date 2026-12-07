@@ -13,8 +13,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="الجمعية">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js" defer></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging-compat.js" defer></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
   body { background: linear-gradient(170deg,#fff1ea 0%,#ffe6d6 55%,#ffeccf 100%); background-attachment: fixed; background-color: #ffeedd; color: #3a1a1f; line-height: 1.6; min-height: 100vh; padding: 20px 14px 60px; }
@@ -563,49 +561,6 @@ function fsMigrate() {
   fsEnsureAuth().then(() => store.load().forEach(g => fsPush(g))).catch(() => {});
 }
 
-/* ---------- Web Push (FCM) ---------- */
-const FCM_CFG = { apiKey: 'AIzaSyDFzN6jqAhdkFaNN4onKE68k9mH8Q25XbU', projectId: 'hekayet-hobna', messagingSenderId: '1007878352752', appId: '1:1007878352752:web:2897c98e12fd25281369b5' };
-const VAPID = 'BP0fAfU5BkWnF4c8GeUVwfqQJuriWy85UzK41yVmFKmi2GlG7WmnkxvUqmx1E_H3B8-ZOIzR4-Uj4ATwQhBiWkk';
-async function getPushToken() {
-  if (!('Notification' in window) || !('serviceWorker' in navigator)) { toast('المتصفح ده مش بيدعم الإشعارات دي 🙁'); return null; }
-  const p = await Notification.requestPermission();
-  if (p !== 'granted') { toast('الإشعارات اترفضت — فعّلها من إعدادات المتصفح'); return null; }
-  try {
-    if (!window.firebase || !firebase.messaging) { toast('مكتبة الإشعارات لسه بتحمّل — جرب تاني'); return null; }
-    if (!firebase.apps.length) firebase.initializeApp(FCM_CFG);
-    const reg = await navigator.serviceWorker.ready;
-    const t = await firebase.messaging().getToken({ vapidKey: VAPID, serviceWorkerRegistration: reg });
-    if (!t) { toast('مقدرتش أجيب توكن الإشعارات — جرب تاني'); return null; }
-    return t;
-  } catch(e) {
-    console.warn('push', e);
-    toast(/iPad|iPhone|iPod/.test(navigator.userAgent) ? 'على آيفون: لازم تضيف التطبيق للشاشة الرئيسية الأول (مشاركة ← إضافة إلى الشاشة الرئيسية) وبعدين فعّل من جواه' : 'المتصفح ده مش بيدعم الإشعارات دي 🙁');
-    return null;
-  }
-}
-async function enablePushOrganizer(id) {
-  const g = store.get(id); if (!g) return;
-  const t = await getPushToken(); if (!t) return;
-  g.fcmTokens = g.fcmTokens || [];
-  if (!g.fcmTokens.includes(t)) g.fcmTokens.push(t);
-  store.put(g); fsPush(g);
-  toast('الإشعارات اتفعلت 🔔 هيوصلك إشعار أول كل دور ولما حد يتأخر — حتى والتطبيق مقفول');
-  renderDash(id);
-}
-async function enablePushMember(gid) {
-  const member = localStorage.getItem('me_' + gid) || '';
-  if (!member) { toast('اختار اسمك الأول فوق'); return; }
-  const t = await getPushToken(); if (!t) return;
-  try {
-    const r = await fetch('https://firestore.googleapis.com/v1/projects/hekayet-hobna/databases/(default)/documents/gamaya_subs', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ fields: { gamayaId: {stringValue: gid}, token: {stringValue: t}, member: {stringValue: member} } })
-    });
-    if (!r.ok) throw new Error('sub ' + r.status);
-    toast('اتفعّلت 🔔 هيوصلك إشعار لما يجي دورك تقبض ولو اتأخرت في الدفع');
-  } catch(e) { console.warn('sub', e); toast('حصلت مشكلة في التفعيل — جرب تاني'); }
-}
-
 const store = {
   load() { try { return JSON.parse(localStorage.getItem('gamayas') || '[]'); } catch(e) { return []; } },
   save(g) { localStorage.setItem('gamayas', JSON.stringify(g)); },
@@ -1073,12 +1028,6 @@ function renderDash(id) {
       ${swapOrgCard(g)}
       ${dispOrgCard(g)}
 
-      ${g.id !== 'demo' ? `
-      <div class="card" style="text-align:center">
-        ${(g.fcmTokens && g.fcmTokens.length) ? `<p style="font-size:18px;color:#0a7f82">الإشعارات مفعّلة على الموبايل ده 🔔</p>` : `<button class="ghost" onclick="enablePushOrganizer('${g.id}')">فعّل إشعارات الموبايل 🔔</button>`}
-        <p class="mini">إشعار على موبايلك أول ما يبدأ دور جديد، وتذكير بالمتأخرين — بيوصل حتى والتطبيق مقفول.</p>
-      </div>` : ''}
-
       <div class="card">
         <label>جدول الأدوار</label>
         <div class="scrollx"><table>
@@ -1158,7 +1107,7 @@ function renderDash(id) {
       </div>
       <button class="ghost" style="margin-top:10px" onclick="location.hash='#members'">سجل التزام الأعضاء</button>
       <p class="mini">بيجمع كل الجمعيات ويوريك مين بيلتزم في الدفع ومين بيتأخر.</p>
-      <p class="mini" style="margin-top:10px">نسخة التطبيق ٣٢</p>
+      <p class="mini" style="margin-top:10px">نسخة التطبيق ٣٤</p>
     </details>
 
     <div class="tabs">
@@ -1757,7 +1706,7 @@ function paintView(g, live) {
       <div class="sec-t">الميعاد الجاي</div>
       ${nextDueHTML(g, cur)}
       <button class="ghost" style="margin-top:10px" onclick="icsFile('${g.id}')">فكّرني — نزّل مواعيد الشهور</button>
-      <p class="mini">بينزل ملف تقويم على موبايلك، تفتحه فيدخل التقويم بضغطة، وفيه تنبيه قبل الميعاد بـ٣ أيام. مفيش إشعارات من التطبيق نفسه.</p>
+      <p class="mini">بينزل ملف تقويم على موبايلك، تفتحه فيدخل التقويم بضغطة، وفيه تنبيه قبل الميعاد بـ٣ أيام.</p>
     </div>
     <div class="card"><div class="sec-t">تبديل دوري</div>
       <p class="mini" style="text-align:right">لو عاوز تغيّر دورك، كلّم المنظّم وهو اللي يتفق مع الطرف التاني وينفّذ التبديل. مفيش أي تواصل بينك وبين أي عضو تاني من التطبيق.</p>
@@ -1772,15 +1721,10 @@ function paintView(g, live) {
       <button class="ghost" style="margin-top:10px" onclick="notifyOrg('${g.id}')">كلّم المنظّم على واتساب</button>
       <div style="height:14px"></div>
       <button class="ghost" onclick="needTime('${g.id}')">محتاج مهلة في الدفع ⏳</button>
-      <p class="mini">«محتاج مهلة» بتوصل للمنظم لوحده كإشعار خاص، ومش بتظهر لحد تاني. مفيش حاجة بتتغير في ترتيبك.</p>` : '<p class="mini">اختار اسمك الأول عشان تسجّل دفعتك أو استلامك، أو تطلب تبديل أو مهلة.</p>'}
+      <p class="mini">«محتاج مهلة» بتوصل للمنظم لوحده، ومش بتظهر لحد تاني. مفيش حاجة بتتغير في ترتيبك.</p>` : '<p class="mini">اختار اسمك الأول عشان تسجّل دفعتك أو استلامك، أو تطلب تبديل أو مهلة.</p>'}
     </div>` : ''}
     ${live ? dispViewCard(c, g, meIdx) + dispForm(c, meIdx, cur) : ''}
     ${logCard(live ? c : g)}
-    <div class="card">
-      <label>إشعارات الموبايل 🔔</label>
-      ${meName ? `<button class="ghost" onclick="enablePushMember('${g.id}')">فعّل الإشعارات على الموبايل ده</button>` : '<p class="mini">اختار اسمك الأول فوق، وبعد كده تقدر تفعّل الإشعارات.</p>'}
-      <p class="mini">الإشعارات لسه تحت التجربة ومش مضمونة على كل موبايل، ومش بنوعد بيها. التطبيق شغال من غيرها.</p>
-    </div>
     <p class="note">دي صفحة مشاهدة بس. أي تعديل بيتم من المنظم.${live ? '<br>بتتحدّث لوحدها كل شوية.' : ''}</p>`;
 }
 
@@ -1890,12 +1834,6 @@ async function cancelSwap(gid, sid) {
 async function needTime(gid) {
   const g = VIEWG; if (!g) return; const me = meIndex(gid); if (me < 0) { toast('اختار اسمك الأول'); return; }
   let cur = curPeriod(g); if (cur < 0) cur = 0; if (cur > g.members.length - 1) cur = g.members.length - 1;
-  if (!(g.fcmTokens && g.fcmTokens.length)) {
-    const msg = 'السلام عليكم، محتاج مهلة بسيطة في دفعة جمعية «' + g.name + '» 🙏';
-    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
-    toast('المنظم لسه مفعّلش الإشعارات — ابعتله الرسالة بنفسك على واتساب');
-    return;
-  }
   try { await evSend(gid, 'E|mt|' + me + '|' + cur); toast('اتبعت للمنظم لوحده 🙏'); }
   catch(e) { toast('حصلت مشكلة — جرب تاني'); }
 }
