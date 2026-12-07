@@ -1,0 +1,2163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حاسبة الجمعية</title>
+<meta name="description" content="نظّم جمعيتك: أسماء الأعضاء، مين عليه الدور، مين دفع ومين لسه، ومين قبض. مجاني وبيشتغل من غير نت.">
+<meta name="theme-color" content="#f6eeda">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAMwElEQVR4nOydS28kVxXHb3VV9aO67bY9bc+MM2SSiElCNogoARQWYRFENgF2sGIDKz4AH4INO5YgsUBskEBiE2mEgEXEQwoKKCFhwDOj8dgevx/9qjfn1qur7D7teXjsWz3/3/SUq8vl6nr86tx7z73dbbSXOwKAcVQEAAyQA7BADsACOQAL5AAskAOwQA7AAjkAC+QALJADsEAOwAI5AAvkACyQA7BADsACOQAL5AAskAOwQA7AAjkAC+QALJADsEAOwAI5AAvkACyQA7BADsACOQAL5AAskAOwQA7AAjkAC+QALJADsEAOwAI5AAvkACyQA7BADsACOQAL5AAskAOwQA7AAjkAC+QALJADsEAOwAI5AAvkACyQA7BADsACOQAL5AAskAOwQA7AAjkAC+QALJADsEAOwAI5AAvkACyQA7BADsACOQCLIaaRdqu2tGDNz9TrNaNu6qap16p6TU6NqqnTo16V06ohl8dLqmalZsqzYbue4waO69PDdnx66nrB0PHTJZ4dLZfzrj+0vb2j4eZu/6Bri6mjxHI8t9i62mld6TSvXpLTzrx1ed5aXLCuLc2Ki2B183Bzp7+539/a7T/Y6a3vdDe2e+vb3ftbXVFOtPZyRyjPjGW+9lLn1Rcu0ePF5fbVzgzZMGF933d9z/O9ZOr5bkAzvifCmIDWoR/0P4im0VyQ/blWqWiC/mkVTU4JuVA+k0913dANQ9cpItG0KuejpxP2J7Lk6Pbawad3dujxycr2Ud8VyqOmHOELy3OvvrDw6nVpwysvXlrutNhVA98ZDhxn6NgD17GlCq4zYdPxFZeXnOpb9H90+SsVXZOaBKEQwUidSKh0EvCb1XTDpIdZq1drjWq1ZtasSoWt0q1tdz+7vRO78u87u3fX92kbQjFUlOM7X7/x7bdvvPXFaxPWCTy3193vHx0MB7388uS2NkzDiOoaulkx6LkZXzlxFkQByaU45LuuH7g09WR8cvw4OOWoNZrNmTlrZo72asIGP/ho9Xd/uvXbP94SiqGWHO98+fqPv/+V68tzE9ahC3Ow++Bof0dE92vdatWslmlWTbNumFWtcpHtLyqbPNd2Hcf1bLvfG/aPZMChYnGuM3fpcmWiInfX9n/yy7/e/NtdoQwKybG82Lr5s+/p+ilXd/3uf6gEac7MN2fnGs2LqXs+PIPeYe9or3e4X6tbV56/MXll3w++8aNfq1OBVSjP8cP3Xj7VjCAIqGJBEWJ+aVl9MwjayfnOMu0w1YqCwJ+8Mh3+D957WSiDQk3ZtfVte9CjcnrCOlTFm1+8urt5f/V/H1OsrjUsuiMNsybUw3NsinCDQbcblYALS89RjXfyn9iD7trallAGtfIcG/f+25qdby8sGdU6tw45Qbfj4d5m/3DvaH9byJanRo0EUsSo1gwjqXsaZ1cDnYxsH8kqqqyQep5DTlCdg1pMcdOmouu0w+2FRd2oTtiI5wwPdje7h3tCJZRLgtEJogfFA6vVbrRmzXGWUJReWLpGj2G/O+gdOcO+6wwce3hyzTQbYRpRE0ZGHlIpmtJli7MWUUtWl4uiCmPge4FsyfpUu6QH/R9NKRcSBlHbxA18mTqlhMqYFzWMesMy642GNVO3ZiYcrEut8O5Bv3dkF9tciqBohtQe9umxt71OHlBTsNlsVxuNk5kAaqrQI56ni0rn2nWdILmV5ZSuJJ1/qheKp4BMaphWFKgIajPLcEVJjsmtEsqWkAr93mG/ezA5JXPhqJ4+p9N3uLtJj/hpkmWqykKEgopZrWbhmi5JrdGqNcZshNIPZAk1MwNqD8iw4MexIYoIQZhEhSRJKuMKpcai/xRMkkhTiaOLjDeVilGhYKSfXmZRWSObtc5Qtm9tW854JUiMZpSsbyVOQA17R9kSuoRkSZTA1uW11PV4hua0SjJPl5SUEmcHSSZrFfTD9+U08OP5wE9mqP5BKkzIqJaC0vfK0gVw7L6w2V/LaVQcVRJp5N0fBrQoTIqpMFpDC3N/lfst/aDZSnTRKbzIComXLqdfKJfzPkOmoMteXv/oYtL1jf7RzzCMe8vyFy/wA+Gflmp4KNJtphuPX476XtIdEGGyUrnVKZUc4ehelwrIOS27RFHPqYgXa+d7Qyfdttm/ghRhmH8aihIFG8XlCNN7sBjDtRLdkkUXNJEeSO7QVEVVOeIKgJazYGpK9yzSjaJgqKbtCo4hlQMnouJCPBNocWU4TG8IhVAochh6cks9I1bkySJHehKUQCE5KBctnnm8QKHUiELFyq/+sL7fLVMC8cyhw6eTIJRBITn6tv/nj7aFkqXv00ceNR0+nQShDArJ8cbL7W997WqckUxaetNvSXonRFlaOnw6CUIZFJLj3TcXk7loeHiaA4gaL9MkSjSMPcqNxYmOQib33TcWhTIoVCHd2HXG9VZoaaJIS9LUkSuhVppGTZTXD5MMv5jYGgvDjV2F3jmnWJ4jSx2OjRNpf0kuPZ6FlTBNFSTvMDnHSBO/qyV99fipENlRxPn8eLcZM8LTvbkIFMyQ5nsnknM2eeVjvSmFM5zlquV80iv22BzvJRGjEnD06iJ/BNop2wvzf6AcivetjAKESIqTR+xUy/XKFS/ik+zNyScPw0iF0YGoXTSWpFc2f3HjUiStfIxGXahF2gaJRoNocddsvt+wDDWmEn4+h1aofMTPw3wFIxyV97m6SFITeIK6SFiYhulIInG8YyRMahrJ7iV1jrLUn3NMyYe3aIW6QJj0ZI3GeMmAk9Q9Yk/SOzsM85kGkZsJE69EqleY+5XIRo7F0SvM5+6mpnOotCPBoguURux4DE2xK7xQ2chPchVFrRDrizNZ3UYrFlyayJVyx14o3bWk2psr+0rpS1nkCMOkKhoPAgtz6Y/TWwXnjFbQKXYo3e1kCKNQr5I0BjXlyO62UQJAy93spTizRXKt2/hIspHPYRpg1DsoZSNHsYyYPvJDHlUUQ6KaHGnWa1qdGEvaiyQUQyE5rJpewvLiDJHHbtV1oQwKybGyoeKbic+ZlY2+UAaF8hy//8vmP1cOxDPMv24f0kkQyqBWncOoVEbvXHqGipgkC1dRLB2i12csoQbfffvKN99cyjLi0bJTe2VLTf59TTLXvjRXs53g47uqfCaYQpHj8vzJj09I80fqdrA9Kmk2LBzf4XJlXqGPsFJIjmhs7ZhQUejDjFLTcedsGCqYHT1GbieTrJfGD+CQKyg1wFi1PEdamnBvEByN5kjnEp2SLrIk/SjSfrEky3rGgwrTjp1sFFG639kox7h3RePGIB3bnFAzEaZmhjTtjxAiVyqz62Y/clnHQkdavlPs9A2OJ0wHZwgte1d9YSLyO/AQmw9HUVLT1Ix/Kne85U/8iY63xzybj5171Y558IiEo0/sSJpjJcgCl6VX9kTHW7HLXmTaXOgpH9Wdk+Jm1GU/2i18PsdTp9hlHy0peJEM85BRRktu3Kw2kJVZj/J6Wc0gGa6hjYYTFXYh7TEUx4Z9lJAp+aam+JYNi6PAoysZLU7GnmpJLTL5/SOSVXXTLcQDhbWcZ7E/Fx7AzoqSyZF+2FeYaxekF0M72QLO/3yyOkO60cJGxrxm8nr53EzWmh19UllJUF+OtHyIP5EtHQuojW+MqEJh/GGu8Z2LbiUYPqioHNHdlqvKlb30TtGOtbBH5gsFUUyOOASXp7H3pGi5KKIeislxotB4FsiVQWo5opAcnbYhpj9WTEbrtM/ja0AeEoUG+/zi/VU/UDK8nhd0+D9/f1Uog0LjOXpD//Z678ZzzVlLobvn3Li/Pfjpb1Y+vafQWEkVvzr0ndcvvfOlxddvKPQBSE+VD28d3PzH1s0Pd4RiqPuN1Fat8tUvzL312sIbr8xFA9Oniu7A+/tn+x98skfTvq3oN2+U4+vKm/XK55ebL12lR+P6kvX85Ua5dOnb/t0H/TsP+itrg5X1/spGrzcswVexlEOOk8y3zM8t1q8tNq51atc6jcW5aqddbTcvvrJy0HO3D5ytfWd1e7C6ba9uDe5tDffK+fmqZZWD4/JcdWHWvDQjp+TKrGVYdb1VN1oNnYJNyzJadb1Zf5wGfG/odYd+b+BRxbk78GlKSw77Htmwe+juHDk0fbCv9He2PSrTJgc4Q6bkw1vA0wByABbIAVggB2CBHIAFcgAWyAFYIAdggRyABXIAFsgBWCAHYIEcgAVyABbIAVggB2CBHIAFcgAWyAFYIAdggRyABXIAFsgBWCAHYIEcgAVyABbIAVggB2CBHIAFcgAWyAFYIAdggRyABXIAFsgBWCAHYIEcgAVyABbIAVggB2CBHIAFcgAWyAFYIAdggRyABXIAFsgBWCAHYIEcgAVyAJb/AwAA///KlBDIAAAABklEQVQDAJIXIRu+uCu7AAAAAElFTkSuQmCC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="الجمعية">
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Traditional Arabic', sans-serif; }
+  body { background: var(--paper); background-attachment: fixed; background-color: var(--paper); color: var(--ink2); line-height: 1.6; min-height: 100vh; padding: 20px 14px 60px; }
+  .wrap { max-width: 480px; margin: 0 auto; }
+  header { text-align: center; padding: 20px 0 14px; }
+  header .coin { font-size: 50.5px; display: inline-block; transform: rotate(-8deg); filter: drop-shadow(0 6px 10px rgba(120,0,30,.35)); }
+  h1 { font-size: 32.5px; font-weight: 800; color: var(--ink); margin-top: 4px; }
+  header p { color: var(--muted); font-size: 17.5px; margin-top: 6px; line-height: 1.7; font-weight: 600; }
+  .card { background: var(--paper2); border: 2.5px solid var(--line); border-radius: 22px; padding: 16px; margin-top: 16px; box-shadow: none; }
+  .card.turn-card { transform: rotate(-.7deg); }
+  label { display: block; font-size: 17.5px; font-weight: 700; margin-bottom: 6px; color: var(--ink); }
+  input, select { width: 100%; padding: 12px 14px; border-radius: 14px; border: 2.5px solid var(--line); background: var(--paper2); color: var(--ink2); font-size: 20px; margin-bottom: 12px; outline: none; }
+  input:focus, select:focus { border-color: var(--ink); }
+  button { width: 100%; padding: 13px; border: none; border-radius: 16px; background: var(--ink2); color: var(--paper2); font-size: 20.5px; font-weight: 800; cursor: pointer; box-shadow: none; }
+  button:active { transform: translateY(3px); box-shadow: none; }
+  button.ghost { background: var(--paper2); border: 2.5px solid var(--line); color: var(--ink); box-shadow: none; }
+  button.wa { background: var(--green); color: var(--paper2); box-shadow: none; }
+  button.danger { background: var(--paper2); border: 2.5px solid var(--pen); color: var(--pen); font-size: 17px; padding: 8px; box-shadow: none; }
+  .big { text-align: center; padding: 6px 0 2px; }
+  .big .num { font-size: 43px; font-weight: 800; color: var(--ink); }
+  .big .lbl { color: var(--muted); font-size: 16px; font-weight: 700; }
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 4px; border-bottom: 2px dotted var(--rule2); font-size: 18px; }
+  .row:last-child { border-bottom: none; }
+  .row b { color: var(--ink); }
+  .turn-card { text-align: center; padding: 14px; }
+  .turn-card .who { font-size: 32.5px; font-weight: 800; color: var(--pen); }
+  .turn-card .when { color: var(--muted); font-size: 17px; margin-top: 2px; font-weight: 600; }
+  .member { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "dot nm badge" "dot mo badge"; align-items: center; column-gap: 10px; row-gap: 1px; padding: 10px 6px; border-bottom: 2px dotted var(--rule2); font-size: 18.5px; }
+  .member:last-child { border-bottom: none; }
+  .member .paydot { grid-area: dot; }
+  .member .nm { grid-area: nm; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+  .member .mo { grid-area: mo; color: var(--muted); font-size: 15.5px; }
+  .member .badge { grid-area: badge; align-self: center; white-space: nowrap; }
+  .member.done .nm { color: var(--pen); }
+  .member.now { background: var(--hi); border-radius: 12px; }
+  .member.now .nm { color: var(--pen); font-weight: 800; }
+  .badge { font-size: 14.5px; padding: 3px 10px; border-radius: 20px; font-weight: 700; }
+  .badge.now { background: var(--green); color: var(--paper2); }
+  .badge.done { background: rgba(230,57,70,.12); color: var(--pen); }
+  .badge.wait { background: var(--hi); color: var(--muted); border: 1.5px solid var(--line); }
+  .paydot { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--line); background: var(--paper2); color: transparent; font-size: 19px; padding: 0; flex-shrink: 0; box-shadow: none; }
+  .paydot.on { background: var(--green); border: 2.5px solid var(--green); color: var(--paper2); }
+  .paydot.ro { pointer-events: none; }
+  .paycnt { color: var(--muted); font-size: 16px; text-align: center; margin-top: 8px; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 16px; }
+  th { color: var(--ink); font-size: 15px; padding: 7px 3px; border-bottom: 2px solid var(--line); }
+  td { text-align: center; padding: 7px 3px; border-bottom: 2px dotted var(--hi); color: var(--ink2); }
+  tr.me td { color: var(--ink); font-weight: 700; }
+  tr.done td { color: var(--pen); text-decoration: line-through; }
+  .tabs { display: flex; gap: 8px; margin-top: 14px; }
+  .tabs button { flex: 1; }
+  .note { text-align: center; color: var(--muted); font-size: 16px; margin-top: 16px; line-height: 1.8;  }
+  .linkitem { display: flex; justify-content: space-between; align-items: center; padding: 12px 6px; border-bottom: 2px dotted var(--rule2); font-size: 18.5px; }
+  .linkitem:last-child { border-bottom: none; }
+  .linkitem small { color: var(--muted); display: block; font-size: 15px; }
+  .ok { color: var(--ink); } .no { color: var(--pen); }
+  #toast { display: none; position: fixed; bottom: 24px; right: 50%; transform: translateX(50%); background: var(--green); color: var(--paper2); font-weight: 800; padding: 10px 22px; border-radius: 30px; font-size: 17.5px; z-index: 9; box-shadow: none; }
+  .scrollx { overflow-x: auto; }
+  .mini { font-size: 16px; color: var(--muted); margin-top: 6px; text-align: center; }
+  details summary { color: var(--ink); font-size: 17.5px; font-weight: 700; cursor: pointer; padding: 6px 0; }
+  .sec-t { font-size: 19px; font-weight: 800; color: var(--ink); margin-bottom: 6px; }
+  .rulebox { background: var(--paper2); border: 2px solid var(--honey); border-radius: 14px; padding: 10px 12px; font-size: 17px; line-height: 1.8; color: var(--ink2); }
+  .logrow { padding: 9px 4px; border-bottom: 2px dotted var(--rule2); font-size: 16.5px; line-height: 1.7; }
+  .logrow:last-child { border-bottom: none; }
+  .logrow small { display: block; color: var(--muted); font-size: 14px; }
+  .swrow { padding: 10px 6px; border-bottom: 2px dotted var(--rule2); font-size: 17.5px; line-height: 1.7; }
+  .swrow:last-child { border-bottom: none; }
+  .tag { display:inline-block; background:var(--paper2); color:var(--honey); border-radius:12px; padding:1px 10px; font-size:14px; margin-inline-start:6px; font-weight:600; }
+  .dnote { background:var(--paper2); border-radius:10px; padding:6px 10px; margin:4px 0; font-size:15px; color:var(--muted); }
+  .swrow .st { display: block; color: var(--muted); font-size: 15px; }
+  .btnrow { display: flex; gap: 8px; margin-top: 8px; }
+  .btnrow button { padding: 9px; font-size: 17px; box-shadow: none; }
+  button.sm { padding: 7px 12px; font-size: 15.5px; width: auto; box-shadow: none; }
+  .big-wallet { font-size: 30px; font-weight: 900; color: var(--ink); text-align: center; letter-spacing: 1px; direction: ltr; }
+  .big-left { font-size: 30px; font-weight: 900; color: var(--ink); text-align: center; margin: 6px 0 2px; }
+  .big-amt { font-size: 22px; font-weight: 800; color: var(--ink2); text-align: center; }
+  .hero { margin-top: 14px; }
+  .hero button { min-height: 54px; font-size: 20px; }
+  .hero button + button { margin-top: 10px; }
+  .emptyline { font-size: 16.5px; color: var(--muted); text-align: center; line-height: 1.9; margin: 6px 0; }
+  .pst { font-size: 14.5px; padding: 2px 9px; border-radius: 20px; font-weight: 700; white-space: nowrap; }
+  .pst.ok { background: var(--paper2); color: var(--green); } .pst.late { background: var(--paper2); color: var(--honey); } .pst.wait { background: var(--hi); color: var(--muted); border: 1.5px solid var(--line); } .pst.over { background: var(--paper2); color: var(--honey); }
+  .warn { background: var(--paper2); border: 2px solid var(--honey); border-radius: 12px; padding: 8px 10px; font-size: 15.5px; margin-top: 8px; }
+  .nb-row { display:flex; align-items:center; gap:8px; padding:12px 4px; border-bottom:2px dotted var(--rule2); }
+  .nb-row:last-of-type { border-bottom:none; }
+  .nb-info { flex:1; min-width:0; }
+  .nb-name { font-size:23px; font-weight:800; color:var(--ink2); line-height:1.35; }
+  .nb-sub { font-size:16px; font-weight:700; color:var(--muted); }
+  .nb-row.now { background:var(--hi); border-radius:16px; padding-right:8px; }
+  .nb-row.done .nb-name { color:var(--ink); }
+  .nb-btns { display:flex; gap:8px; flex-shrink:0; }
+  .nb-btn { width:auto; min-width:74px; padding:13px 8px; font-size:18px; border-radius:15px; font-weight:800; }
+  .latechip { display:inline-block; background:var(--hi); color:var(--ink); font-size:13px; font-weight:800; padding:1px 7px; border-radius:11px; white-space:nowrap; }
+  .latecnt { display:inline-block; color:var(--honey); font-size:13px; font-weight:800; white-space:nowrap; }
+  .lgrid { display:grid; grid-template-columns: 1fr auto auto; gap:6px 8px; align-items:center; font-size:16.5px; padding:8px 2px; border-bottom:2px dotted var(--rule2); }
+  .lgrid .lh { font-size:14px; color:var(--ink); font-weight:800; border-bottom:2px solid var(--line); padding-bottom:4px; }
+  .lgrid .st-ontime { color:var(--ink); font-weight:800; }
+  .lgrid .st-late { color:var(--honey); font-weight:800; }
+  .lgrid .st-openlate { color:var(--ink); font-weight:800; }
+  .lgrid .st-wait { color:var(--muted); font-weight:700; }
+  .lgrid .st-na { color:var(--muted); font-weight:600; }
+  .nb-btn.off { background:var(--paper2); border:2.5px solid var(--line); color:var(--ink); box-shadow: none; }
+  .nb-btn.on { background:var(--green); color:var(--paper2); border:none; box-shadow: none; }
+  .saved { text-align:center; font-size:16px; font-weight:700; color:var(--ink); min-height:22px; margin:10px 0 0; }
+  .saved.warn { color:var(--honey); }
+  .morebox { background:var(--paper2); border:2.5px dashed var(--line); border-radius:20px; margin-top:18px; padding:6px 14px; }
+  .morebox > summary { font-size:20px; font-weight:800; color:var(--ink); padding:12px 0; cursor:pointer; }
+  .undo-bar { position:fixed; bottom:0; right:0; left:0; background:var(--ink2); color:var(--paper2); display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px; font-size:18px; font-weight:700; z-index:40; }
+  .undo-bar button { width:auto; background:var(--green); color:var(--paper2); padding:10px 22px; font-size:19px; box-shadow: none; }
+  .sheet { position:fixed; inset:0; background:rgba(58,26,31,.55); z-index:50; display:flex; align-items:flex-end; }
+  .sheet .in { background:var(--paper2); border-radius:22px 22px 0 0; padding:16px 16px 24px; width:100%; max-height:92vh; overflow:auto; }
+  .sheet img { width:100%; border-radius:14px; border:2px solid var(--rule2); display:block; }
+
+
+  /* ===== الوضع الداكن ===== */
+  .thbtn { position: fixed; left: 14px; bottom: 16px; width: 52px; height: 52px; border-radius: 50%; border: 2.5px solid var(--line); background: var(--paper2); color: var(--ink); font-size: 24px; line-height: 1; padding: 0; box-shadow: none; z-index: 60; }
+  .thbtn:active { transform: translateY(2px); }
+
+  /* ===== ثيم «دفتر الجمعية» ===== */
+  :root {
+    --paper:#f6eeda; --paper2:#fdf8ec; --hi:#f3e6c8;
+    --ink:#20365a; --ink2:#23324a; --muted:#6f6552;
+    --line:#d9cbae; --rule2:#e6dcc4;
+    --green:#2f6b4f; --sky:#2a5b8f; --honey:#8a5c00; --purple:#6b3f7a; --pen:#b3352f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper:#161d29; --paper2:#1d2637; --hi:#24304a;
+      --ink:#ecdfc4; --ink2:#dfe6ef; --muted:#a3abba;
+      --line:#3a4a66; --rule2:#2b3550;
+      --green:#7fd1a4; --sky:#8ab6e8; --honey:#f0c46b; --purple:#c9a3e0; --pen:#ff8a7a;
+    }
+  }
+  html[data-theme="dark"] {
+    --paper:#161d29; --paper2:#1d2637; --hi:#24304a;
+    --ink:#ecdfc4; --ink2:#dfe6ef; --muted:#a3abba;
+    --line:#3a4a66; --rule2:#2b3550;
+    --green:#7fd1a4; --sky:#8ab6e8; --honey:#f0c46b; --purple:#c9a3e0; --pen:#ff8a7a;
+  }
+  /* نص كارت التثبيت لونه ثابت غامق — في الوضع الداكن بيبقى مش باين، فبنستخدم لون الثيم */
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #installText { color: var(--ink2) !important; } }
+  html[data-theme="dark"] #installText { color: var(--ink2) !important; }
+
+  html, body { background: var(--paper) !important; background-image: none !important; color: var(--ink2) !important; }
+  header .coin { filter: none !important; transform: rotate(-6deg) !important; font-size: 42px !important; }
+  h1 { color: var(--ink) !important; font-size: 33px !important; letter-spacing: 0 !important; }
+  header p { color: var(--muted) !important; }
+
+  .card { background: var(--paper2) !important; border: 1.5px solid var(--line) !important;
+          border-right: 6px solid var(--line) !important; border-radius: 5px !important;
+          box-shadow: none !important; transform: none !important; }
+  .card.c-neutral { border-right-color: var(--line) !important; }
+  .card.c-strong  { border-right-color: var(--pen) !important; border-color: var(--line) !important; background: var(--paper2) !important; }
+  .card.c-green   { border-right-color: var(--green) !important; }
+  .card.c-sky     { border-right-color: var(--sky) !important; }
+  .card.c-honey   { border-right-color: var(--honey) !important; }
+  .card.c-purple  { border-right-color: var(--purple) !important; }
+  .sec-t { color: var(--ink) !important; font-weight: 800 !important; }
+  .card.c-strong .sec-t, .card.c-strong .lbl, .turn-card .lbl { color: var(--pen) !important; }
+  .card.c-green .sec-t { color: var(--green) !important; }
+  .card.c-sky .sec-t { color: var(--sky) !important; }
+  .card.c-honey .sec-t, .card.c-honey b, .card.c-honey button.ghost { color: var(--honey) !important; }
+  .card.c-purple .sec-t, .card.c-purple button.ghost { color: var(--purple) !important; }
+  .card.c-green .big, .card.c-green .big-amt { color: var(--green) !important; }
+  .card.c-sky .big-wallet { color: var(--sky) !important; }
+  label { color: var(--ink) !important; }
+  .row { border-bottom: 1px solid var(--rule2) !important; }
+  .row span { color: var(--muted) !important; }
+  .row b { color: var(--ink) !important; font-weight: 800 !important; }
+  .member { border-bottom: 1px solid var(--rule2) !important; }
+  .member .nm { color: var(--ink) !important; font-weight: 700 !important; }
+  .member .mo { color: var(--muted) !important; }
+  .member.now { background: var(--hi) !important; border-radius: 4px !important; }
+  .member.now .nm { color: var(--pen) !important; font-weight: 800 !important; }
+  .member.done .nm { color: var(--muted) !important; }
+  .badge.now { background: var(--pen) !important; color: var(--paper2) !important; border-radius: 3px !important; }
+  .badge.wait { background: transparent !important; color: var(--muted) !important; border: 1px solid var(--line) !important; border-radius: 3px !important; }
+  .badge.done { background: transparent !important; color: var(--green) !important; border: 1px solid var(--green) !important; border-radius: 3px !important; }
+  .tag { background: var(--hi) !important; color: var(--honey) !important; border-radius: 3px !important; }
+
+  .turn-card .who { color: var(--pen) !important; font-size: 42px !important; font-weight: 900 !important;
+                    text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+  .turn-card .when { color: var(--muted) !important; }
+  .big .num { color: var(--ink) !important; font-size: 52px !important; font-weight: 900 !important; }
+  .big .lbl { color: var(--muted) !important; }
+  .big-amt, .big-wallet { font-size: 46px !important; font-weight: 900 !important; letter-spacing: 0 !important; }
+  .big-amt { color: var(--ink) !important; }
+
+  button { background: var(--ink2) !important; color: var(--paper2) !important; border: 1.5px solid var(--ink2) !important;
+           border-radius: 5px !important; box-shadow: none !important; }
+  button:active { transform: none !important; opacity: .85 !important; box-shadow: none !important; }
+  button.ghost { background: transparent !important; color: var(--ink) !important; border: 1.5px solid var(--line) !important; box-shadow: none !important; }
+  button.wa { background: var(--green) !important; color: var(--paper2) !important; border-color: var(--green) !important; box-shadow: none !important; }
+  button.danger { background: transparent !important; color: var(--pen) !important; border: 1.5px solid var(--pen) !important; box-shadow: none !important; }
+  button.nb-btn { background: transparent !important; color: var(--ink) !important; border: 1.5px solid var(--line) !important; box-shadow: none !important; }
+  button.nb-btn.off { background: transparent !important; color: var(--muted) !important; border: 1.5px solid var(--line) !important; }
+  button.nb-btn.on { background: var(--green) !important; color: var(--paper2) !important; border: 1.5px solid var(--green) !important; }
+  button.paydot { background: transparent !important; border: 2.5px solid var(--line) !important; color: transparent !important; box-shadow: none !important; }
+  button.paydot.on { background: var(--green) !important; border-color: var(--green) !important; color: var(--paper2) !important; }
+  .undo-bar { background: var(--ink2) !important; color: var(--paper2) !important; }
+  .undo-bar button { background: var(--paper2) !important; color: var(--ink2) !important; border: 1.5px solid var(--paper2) !important; }
+
+  input, select, textarea { background: var(--paper2) !important; color: var(--ink2) !important;
+           border: 1.5px solid var(--line) !important; border-radius: 5px !important; }
+  input:focus, select:focus, textarea:focus { border-color: var(--ink) !important; }
+  .mini, .note, small { color: var(--muted) !important; }
+  .logrow { color: var(--ink2) !important; border-bottom: 1px solid var(--rule2) !important; }
+  .latechip, .latecnt, .paycnt { color: var(--honey) !important; }
+  .nb-row, .morebox summary { border-color: var(--line) !important; color: var(--ink2) !important; }
+  .nb-name, .swrow b { color: var(--ink) !important; }
+  .nb-btn.off { color: var(--muted) !important; border-color: var(--line) !important; }
+  .swrow .st { color: var(--muted) !important; }
+  .tabs button { background: transparent !important; color: var(--ink) !important; border: 1.5px solid var(--line) !important; }
+  table th, table td { border-color: var(--rule2) !important; color: var(--ink2) !important; }
+  table th { color: var(--ink) !important; }
+  #toast { background: var(--ink2) !important; color: var(--paper2) !important; border-radius: 5px !important; }
+  .thbtn { background: var(--paper2) !important; color: var(--ink) !important; border: 1.5px solid var(--line) !important; box-shadow: none !important; }
+  .big-left { color: var(--ink) !important; }
+
+  /* ===== أيقونات مرسومة بالكود ===== */
+  .coin { width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--ink) !important;
+          display: inline-block !important; position: relative; font-size: 0 !important; line-height: 0 !important;
+          filter: none !important; }
+  .coin::after { content: ''; position: absolute; left: 9px; right: 9px; top: 9px; bottom: 9px;
+          border-radius: 50%; border: 2px solid var(--ink); opacity: .6; }
+  .thbtn { font-size: 0 !important; line-height: 0 !important; display: flex !important;
+           align-items: center; justify-content: center; }
+  .thbtn::before { content: ''; display: block; width: 15px; height: 15px; border-radius: 50%;
+           border: 2px solid var(--ink); background: transparent; }
+  .thbtn.dark::before { background: var(--ink); }
+  .thbtn.auto::before { background: linear-gradient(to left, var(--ink) 50%, transparent 50%); }
+</style>
+</head>
+<body>
+<div style="text-align:center;font-size:13px;font-weight:800;color:#b3352f;padding:6px 0">نسخة تجريبية — تشفير البيانات</div>
+<div class="wrap" id="app"></div>
+<div id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const fmt = n => Number(n).toLocaleString('ar-EG');
+const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const addMonths = (ym, i) => { const [y,m] = ym.split('-').map(Number); const d = new Date(y, m-1+i, 1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); };
+const monthLabel = ym => { const [y,m] = ym.split('-').map(Number); return MONTHS[m-1]+' '+Number(y).toLocaleString('ar-EG',{useGrouping:false}); };
+const nowYM = () => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); };
+const monthsBetween = (a,b) => { const [ay,am]=a.split('-').map(Number), [by,bm]=b.split('-').map(Number); return (by-ay)*12+(bm-am); };
+const FREQ = { month: { word: 'شهر', name: 'شهرية' }, week: { word: 'أسبوع', name: 'أسبوعية' }, day: { word: 'يوم', name: 'يومية' } };
+const freqOf = g => FREQ[g.freq] ? (g.freq) : 'month';
+const parseD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d || 1); };
+const fmtD = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const dateLabel = s => { const d = parseD(s); return fmt(d.getDate()) + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear().toLocaleString('ar-EG',{useGrouping:false}); };
+function periodLabel(g, i) {
+  const f = freqOf(g);
+  if (f === 'month') return monthLabel(addMonths(g.start, i));
+  const d = parseD(g.start);
+  d.setDate(d.getDate() + i * (f === 'week' ? 7 : 1));
+  return (f === 'week' ? 'أسبوع ' : '') + dateLabel(fmtD(d));
+}
+function shortPeriod(g, i) {
+  const f = freqOf(g);
+  if (f === 'month') return monthLabel(addMonths(g.start, i)).split(' ')[0];
+  const d = parseD(g.start);
+  d.setDate(d.getDate() + i * (f === 'week' ? 7 : 1));
+  return fmt(d.getDate()) + '/' + fmt(d.getMonth() + 1);
+}
+function curPeriod(g) {
+  const f = freqOf(g);
+  if (f === 'month') return monthsBetween(g.start, nowYM());
+  const t = new Date(); const today = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  const diff = Math.floor((today - parseD(g.start)) / 86400000);
+  return Math.floor(diff / (f === 'week' ? 7 : 1));
+}
+const turnWord = g => freqOf(g) === 'month' ? 'الشهر' : 'الدفعة';
+const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => (b % 36).toString(36)).join('');
+function periodStart(g, i) {
+  const f = freqOf(g);
+  if (f === 'month') { const [y, m] = addMonths(g.start, i).split('-').map(Number); return new Date(y, m - 1, 1).getTime(); }
+  const d = parseD(g.start); d.setDate(d.getDate() + i * (f === 'week' ? 7 : 1)); return d.getTime();
+}
+const lockMs = g => (freqOf(g) === 'day' ? 24 : 48) * 3600000;
+const lockWord = g => freqOf(g) === 'day' ? '٢٤ ساعة' : '٤٨ ساعة';
+const graceOf = g => Math.max(0, Math.min(14, parseInt(g.grace) || 0));
+function activeSwap(g, i) { return (g.swaps || []).find(s => (s.st === 'pm' || s.st === 'po') && (s.a === i || s.b === i)); }
+function swapBlock(g, i, j, ignoreId) {
+  const n = g.members.length;
+  if (!(i >= 0 && j >= 0 && i < n && j < n) || i === j) return 'اختيار مش صحيح';
+  if (g.archived) return 'الجمعية في الأرشيف';
+  if (g.collected[i] || g.collected[j]) return 'واحد منهم قبض دوره بالفعل';
+  const lim = Date.now() + lockMs(g);
+  if (periodStart(g, i) <= lim || periodStart(g, j) <= lim) return 'التبديل بيتقفل قبل القبض بـ' + lockWord(g) + ' (أو الدور بدأ)';
+  const a = activeSwap(g, i), b = activeSwap(g, j);
+  if ((a && a.id !== ignoreId) || (b && b.id !== ignoreId)) return 'في طلب تبديل تاني شغال على واحد منهم';
+  return null;
+}
+function logAdd(g, k, x, ts) {
+  g.log = g.log || [];
+  g.log.push({ ts: ts || Date.now(), k, x: String(x).slice(0, 240) });
+  if (g.log.length > 250) g.log = g.log.slice(-250);
+}
+function applyEvent(g, e) {
+  g.proc = g.proc || {}; g.swaps = g.swaps || [];
+  if (!e || typeof e.id !== 'string' || g.proc[e.id]) return;
+  g.proc[e.id] = 1;
+  const ts = +e.ts || Date.now(), m = g.members;
+  if (e.t === 'pr') {
+    const i = e.i, p = e.p;
+    if (!Number.isInteger(i) || !Number.isInteger(p) || i < 0 || p < 0 || i >= m.length || p >= m.length) return;
+    const k = i + '_' + p;
+    if (g.paid && g.paid[k]) return;
+    g.payreq = g.payreq || {};
+    const had = g.payreq[k];
+    g.payreq[k] = { n: String(e.n || '').slice(0, 80), ts, st: 'pm' };
+    if (!had || had.st !== 'pm') logAdd(g, 'pay', 'تسجيل دفع من «' + m[i] + '» لدفعة ' + periodLabel(g, p) + ' — مستني تأكيد المنظّم', ts);
+    const ck = Object.keys(g.payreq).filter(x => g.payreq[x].st !== 'pm').sort((a, b) => ((g.payreq[a].ats || g.payreq[a].ts) - (g.payreq[b].ats || g.payreq[b].ts)));
+    while (Object.keys(g.payreq).length > 120 && ck.length) delete g.payreq[ck.shift()];
+  } else if (e.t === 'rc') {
+    const i = e.i;
+    if (!Number.isInteger(i) || i < 0 || i >= m.length) return;
+    g.rcvd = g.rcvd || {};
+    if (g.rcvd[i]) return;
+    g.rcvd[i] = ts;
+    logAdd(g, 'rcv', 'اتسجل إن «' + m[i] + '» استلم القبض ', ts);
+  } else if (e.t === 'do' || e.t === 'dr' || e.t === 'dv') { applyDispute(g, e, ts); }
+}
+
+const b64e = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+function refOk(g, r) {
+  const m = /^p:(\d{1,3}):(\d{1,3})$|^c:(\d{1,3})$|^s:([A-Za-z0-9_-]{10,60})$/.exec(r || ''); if (!m) return false;
+  const n = g.members.length;
+  if (m[1] !== undefined) return +m[1] < n && +m[2] < n;
+  if (m[3] !== undefined) return +m[3] < n && !!g.collected[+m[3]];
+  const sw = (g.swaps || []).find(x => x.id === m[4]); return !!sw && sw.st === 'dn';
+}
+function refParties(g, r) {
+  const p = String(r).split(':');
+  if (p[0] === 'p' || p[0] === 'c') return [+p[1]];
+  const sw = (g.swaps || []).find(x => x.id === p[1]); return sw ? [sw.a, sw.b] : [];
+}
+function refLabel(g, r) {
+  const p = String(r).split(':'), m = g.members;
+  if (p[0] === 'p') return 'دفعة «' + m[+p[1]] + '» — ' + periodLabel(g, +p[2]);
+  if (p[0] === 'c') return 'قبض «' + m[+p[1]] + '»';
+  const sw = (g.swaps || []).find(x => x.id === p[1]); return sw ? 'تبديل «' + sw.an + '»  «' + sw.bn + '»' : 'تبديل';
+}
+function normRef(g, r) {
+  r = String(r || ''); if (r.indexOf('s:') !== 0 || r.length < 12) return r;
+  const sw = (g.swaps || []).find(x => x.id.indexOf(r.slice(2)) === 0); return sw ? 's:' + sw.id : r;
+}
+const dispByShort = (g, d) => { d = String(d || ''); return d.length < 10 ? null : (g.disputes || []).find(x => x.st === 'op' && x.id.indexOf(d) === 0); };
+function noteFit(s, used) { s = String(s || ''); let b = b64e(s); while (b.length > 96 - used && s.length) { s = s.slice(0, -1); b = b64e(s); } return [s, b]; }
+const dispFor = (g, r) => (g.disputes || []).find(d => d.r === r && d.st === 'op');
+function applyDispute(g, e, ts) {
+  const m = g.members; g.disputes = g.disputes || [];
+  const vi = i => Number.isInteger(i) && i >= 0 && i < m.length;
+  if (e.t === 'do') {
+    const r = normRef(g, e.r); if (!vi(e.i) || !refOk(g, r) || dispFor(g, r)) return;
+    const op = g.disputes.filter(d => d.st === 'op');
+    if (op.length >= 15 || op.filter(d => d.by === e.i).length >= 2) return;
+    g.disputes.push({ id: e.id, r, by: e.i, n: String(e.n || '').slice(0, 80), st: 'op', ts });
+    while (g.disputes.length > 40) { const k = g.disputes.findIndex(d => d.st !== 'op'); if (k < 0) break; g.disputes.splice(k, 1); }
+    logAdd(g, 'dsp', 'طلب مراجعة من «' + m[e.i] + '» على ' + refLabel(g, r) + ' — بقت «قيد المراجعة» والباقي ماشي عادي', ts);
+  }
+}
+function orgDecide(id, did, act) {
+  const g = store.get(id); if (!g) return;
+  const d = (g.disputes || []).find(x => x.id === did && x.st === 'op'); if (!d) return;
+  d.st = 'cl'; d.dec = act; d.dts = Date.now();
+  logAdd(g, 'dsp', 'اتقفلت مراجعة ' + refLabel(g, d.r) + ': ' + (act === 'keep' ? 'التسجيل فضل زي ما هو' : 'الاعتراض اتقبل، والتصحيح بيتسجل كإدخال جديد'));
+  store.put(g); renderDash(id); fsPush(g);
+  toast('اتسجل القرار في السجل');
+}
+function dispOrgCard(g) {
+  const ds = g.disputes || [], op = ds.filter(d => d.st === 'op'), cl = ds.filter(d => d.st === 'cl').slice(-3).reverse();
+  const row = d => {
+    const by = g.members[d.by] || '';
+    return `<div class="swrow"><b>${esc(refLabel(g, d.r))}</b> <span class="tag">قيد المراجعة</span>
+      <span class="st">طلبها «${esc(by)}»${d.n ? ' — ملحوظته: ' + esc(d.n) : ''}</span>
+      <span class="st">القرار بيدك إنت، وبيتسجل في السجل.</span>
+      <div class="btnrow"><button onclick="orgDecide('${g.id}','${d.id}','keep')">التسجيل صح</button><button class="ghost" onclick="orgDecide('${g.id}','${d.id}','accept')">اقبل الاعتراض</button></div></div>`;
+  };
+  return `<div class="card"><div class="sec-t">طلبات المراجعة </div>
+    ${op.length ? op.map(row).join('') : '<p class="mini">مفيش طلبات مراجعة دلوقتي.</p>'}
+    ${cl.length ? '<p class="mini">اتقفلت قريب:</p>' + cl.map(d => `<div class="swrow">${esc(refLabel(g, d.r))}<span class="st">${d.dec === 'keep' ? 'التسجيل فضل زي ما هو' : 'الاعتراض اتقبل'}</span></div>`).join('') : ''}
+    <p class="mini">أي عضو يقدر يطلب مراجعة لدفعة أو تبديل أو قبض. الحاجة بتبقى «قيد المراجعة» من غير ما الجمعية تتجمّد. الطلب بيوصلك إنت لوحدك، والقرار بيدك، وبيتسجل في السجل. لو قبلت الاعتراض، صحّح بنفسك والتصحيح بيتسجل كإدخال جديد.</p></div>`;
+}
+function dispViewCard(c, g, me) {
+  if (me < 0) return '';
+  const mine = (c.disputes || []).filter(d => d.by === me);
+  const op = mine.filter(d => d.st === 'op'), cl = mine.filter(d => d.st === 'cl').slice(-3).reverse();
+  if (!op.length && !cl.length) return '';
+  const row = d => `<div class="swrow"><b>${esc(refLabel(c, d.r))}</b> <span class="tag">قيد المراجعة</span>
+      <span class="st">طلبك وصل للمنظّم، والقرار بيده. الحاجة لسه ماشية عادي لحد ما يقرر.</span>
+      ${d.n ? `<div class="dnote">ملحوظتك: ${esc(d.n)}</div>` : ''}</div>`;
+  return `<div class="card c-neutral"><div class="sec-t">طلباتي قيد المراجعة</div>
+    ${op.map(row).join('')}
+    ${cl.map(d => `<div class="swrow">${esc(refLabel(c, d.r))}<span class="st">اتقفلت: ${d.dec === 'keep' ? 'التسجيل فضل زي ما هو' : 'الاعتراض اتقبل'}</span></div>`).join('')}
+    <p class="mini">طلبك بيشوفه المنظّم بس، والقرار بيتسجل في السجل.</p></div>`;
+}
+function dispForm(c, me, cur) {
+  if (me < 0) return '';
+  const opts = [];
+  c.members.forEach((m, i) => { const r = 'p:' + i + ':' + cur; if (!dispFor(c, r)) opts.push([r, 'دفعة «' + m + '» — ' + periodLabel(c, cur) + (c.paid[i + '_' + cur] ? ' (متسجلة)' : ' (لسه مش متسجلة)')]); });
+  (c.swaps || []).filter(x => x.st === 'dn').slice(-5).forEach(x => { const r = 's:' + x.id; if (!dispFor(c, r)) opts.push([r, 'تبديل «' + x.an + '» و«' + x.bn + '»']); });
+  c.members.forEach((m, i) => { const r = 'c:' + i; if (c.collected[i] && !dispFor(c, r)) opts.push([r, 'قبض «' + m + '»']); });
+  return `<div class="card c-honey"><div class="sec-t">اعتراض / طلب مراجعة</div>
+    <label>عاوز تراجع إيه؟</label>
+    <select id="dItem"><option value="">اختار…</option>${opts.map(o => `<option value="${o[0]}">${esc(o[1])}</option>`).join('')}</select>
+    <label>ملحوظة قصيرة (اختياري — بتظهر للمنظّم بس)</label>
+    <input type="text" id="dNote" maxlength="30" placeholder="مثلاً: أنا دفعت يوم ٣">
+    <button class="ghost" onclick="reqDispute('${c.id}')">ابعت طلب المراجعة</button>
+    <p class="mini">مفيش حاجة بتتجمّد ومفيش حد بيتلام. طلبك بيوصل للمنظّم بس، وهو اللي بيقرر ويسجّل القرار.</p></div>`;
+}
+async function reqDispute(gid) {
+  const g = VIEWG; if (!g) return; const c = deriveView(g), me = meIndex(gid);
+  const r = $('#dItem').value, note = ($('#dNote').value || '').trim().slice(0, 30);
+  if (me < 0) { toast('اختار اسمك الأول'); return; }
+  if (!r) { toast('اختار الحاجة اللي عاوز تراجعها'); return; }
+  if (dispFor(c, r)) { toast('في طلب مراجعة شغال عليها بالفعل'); return; }
+  if ((c.disputes || []).filter(d => d.st === 'op' && d.by === me).length >= 2) { toast('عندك طلبين مراجعة شغالين، استنى قرارهم'); return; }
+  const rs = r.indexOf('s:') === 0 ? r.slice(0, 14) : r, pre = 'E|do|' + rs + '|' + me + '|', nf = noteFit(note, pre.length);
+  try { await evSend(gid, pre + nf[1], { t: 'do', r: rs, i: me, n: nf[0] }); toast('طلب المراجعة اتبعت '); paintView(g, true); }
+  catch (e) { toast('حصلت مشكلة — جرب تاني'); }
+}
+async function ingest(id) {
+  const g = store.get(id); if (!g || g.id === 'demo') return false;
+  let r; try { r = await fsGet(id, g.k); } catch(e) { return false; }
+  if (!r || r === 'notfound' || r === 'locked') return false;
+  const proc = g.proc || {};
+  const evs = (r.inbox || []).filter(e => e && typeof e.id === 'string' && !proc[e.id]);
+  if (!evs.length) return false;
+  evs.sort((a, b) => (+a.ts || 0) - (+b.ts || 0)).forEach(e => applyEvent(g, e));
+  store.put(g); await fsPush(g);
+  return true;
+}
+function swapTurns(g, a, b) {
+  const n = g.members.length;
+  [g.members[a], g.members[b]] = [g.members[b], g.members[a]];
+  const swapKey = (o) => { if (!o) return; for (let mo = 0; mo < n; mo++) { const ka = a + '_' + mo, kb = b + '_' + mo; const va = o[ka], vb = o[kb]; if (vb === undefined) delete o[ka]; else o[ka] = vb; if (va === undefined) delete o[kb]; else o[kb] = va; } };
+  swapKey(g.paid); swapKey(g.paidAt); swapKey(g.ext);
+}
+function waSelected(gid, which) {
+  const g = store.get(gid); if (!g) return;
+  const el = document.getElementById(which === 'A' ? 'swA' : 'swB');
+  const i = parseInt(el && el.value, 10);
+  if (isNaN(i)) { toast('اختار العضو الأول'); return; }
+  waTo(gid, g.members[i], 'swap');
+}
+function swapDirect(id) {
+  const g = store.get(id); if (!g) return;
+  const aEl = document.getElementById('swA'), bEl = document.getElementById('swB');
+  const a = parseInt(aEl && aEl.value, 10), b = parseInt(bEl && bEl.value, 10);
+  if (isNaN(a) || isNaN(b)) { toast('اختار العضوين'); return; }
+  const why = swapBlock(g, a, b);
+  if (why) { toast('مينفعش: ' + why); return; }
+  const an = g.members[a], bn = g.members[b];
+  if (!confirm('تبدّل دور «' + an + '» مع «' + bn + '»؟')) return;
+  const before = '«' + an + '» دور ' + fmt(a + 1) + ' (' + periodLabel(g, a) + ') و«' + bn + '» دور ' + fmt(b + 1) + ' (' + periodLabel(g, b) + ')';
+  swapTurns(g, a, b);
+  g.ver = (g.ver || 0) + 1;
+  logAdd(g, 'swap', 'المنظّم بدّل الدور. قبل: ' + before + '. بعد: «' + an + '» دور ' + fmt(b + 1) + ' (' + periodLabel(g, b) + ') و«' + bn + '» دور ' + fmt(a + 1) + ' (' + periodLabel(g, a) + ').');
+  store.put(g); renderDash(id); fsPush(g);
+  toast('اتنفّذ التبديل واتسجل ');
+}
+function orgSwap(id, sid, act) {
+  const g = store.get(id); if (!g) return;
+  const sw = (g.swaps || []).find(x => x.id === sid); if (!sw) return;
+  if (act === 'ok') {
+    if (sw.st !== 'po') return;
+    const why = swapBlock(g, sw.a, sw.b, sw.id);
+    if (why) { toast('مينفعش: ' + why); return; }
+    const A = sw.a, B = sw.b, an = g.members[A], bn = g.members[B];
+    const before = '«' + an + '» دور ' + fmt(A + 1) + ' (' + periodLabel(g, A) + ') و«' + bn + '» دور ' + fmt(B + 1) + ' (' + periodLabel(g, B) + ')';
+    swapTurns(g, A, B);
+    const after = '«' + an + '» دور ' + fmt(B + 1) + ' (' + periodLabel(g, B) + ') و«' + bn + '» دور ' + fmt(A + 1) + ' (' + periodLabel(g, A) + ')';
+    sw.st = 'dn'; g.ver = (g.ver || 0) + 1;
+    logAdd(g, 'swap', 'اتنفّذ التبديل. قبل: ' + before + '. بعد: ' + after + '.');
+    toast('اتنفّذ التبديل واتسجل في السجل ');
+  } else if (act === 'no') {
+    if (sw.st !== 'pm' && sw.st !== 'po') return;
+    sw.st = 'rj'; logAdd(g, 'rej', 'المنظّم رفض طلب التبديل بين «' + sw.an + '» و«' + sw.bn + '»');
+  }
+  store.put(g); renderDash(id); fsPush(g);
+}
+function addNote(id) {
+  const g = store.get(id); const el = $('#lognote'); if (!g || !el) return;
+  const t = el.value.trim().slice(0, 200); if (!t) { toast('اكتب الملاحظة الأول'); return; }
+  logAdd(g, 'note', ' المنظّم: ' + t);
+  store.put(g); fsPush(g); renderDash(id); toast('اتضافت للسجل ');
+}
+function grantExt(id, i, mo) {
+  const g = store.get(id); if (!g) return;
+  g.ext = g.ext || {}; const k = i + '_' + mo;
+  g.ext[k] = (g.ext[k] || 0) + 3 * 86400000;
+  store.put(g); renderDash(id);
+  toast('اتمنحت مهلة ٣ أيام (خاصة بيك، مش بتظهر للأعضاء)');
+}
+// payment state: ontime / late / due / grace / over
+function payState(g, i, mo) {
+  const k = i + '_' + mo;
+  const gr = graceOf(g) * 86400000 + ((g.ext && g.ext[k]) || 0);
+  const due = periodEnd(g, mo);
+  if (g.paid[k]) {
+    const at = g.paidAt && g.paidAt[k];
+    if (at && at > due + gr) return 'late';
+    return 'ontime';
+  }
+  const now = Date.now();
+  if (now <= due) return 'due';
+  if (now <= due + gr) return 'grace';
+  return 'over';
+}
+const PST = { ontime: ['pst ok', 'دفع في المعاد'], late: ['pst late', 'دفع بعد الميعاد'], due: ['pst wait', 'لسه'], grace: ['pst wait', 'في فترة السماح'], over: ['pst over', 'لسه ماتسجلش'] };
+const RULES = {
+  random: ['سحب عشوائي موثّق', 'الترتيب اتحدد بسحب عشوائي من التطبيق وقت إنشاء الجمعية، والنتيجة متسجلة في السجل تحت.'],
+  join: ['بترتيب الانضمام', 'الترتيب هو ترتيب دخول الأعضاء الجمعية: اللي دخل الأول بيقبض الأول.'],
+  org: ['المنظّم حدد الترتيب', 'المنظّم حدد الترتيب قبل البداية وأعلنه لكل الأعضاء.']
+};
+const RULE_LOCK = 'القاعدة اتقفلت وقت الإنشاء: مفيش عوامل مخفية ومفيش تغيير بأثر رجعي. أي تبديل لازم يعدّي على الموافقات ويتسجل.';
+function ruleCard(g) {
+  if (!g.rule || !RULES[g.rule.t]) return '';
+  return `<div class="card"><div class="sec-t">قاعدة الترتيب </div>
+    <div class="rulebox"><b>${RULES[g.rule.t][0]}</b><br>${RULES[g.rule.t][1]}<br><small style="color:#6b3a38">${RULE_LOCK}</small></div></div>`;
+}
+function logCard(g, extra, pub) {
+  let L = (g.log || []).slice().reverse();
+  if (pub) L = L.filter(e => ['create', 'order', 'draw', 'due'].indexOf(e.k) >= 0);
+  return `<div class="card c-neutral"><div class="sec-t">سجل التغييرات </div>
+    ${extra || ''}
+    ${L.length ? L.slice(0, 40).map(e => `<div class="logrow">${esc(e.x)}<small>${tsDate(e.ts)} · ${new Date(e.ts).toLocaleTimeString('ar-EG', {hour: '2-digit', minute: '2-digit'})}</small></div>`).join('') : '<p class="mini">لسه مفيش تغييرات.</p>'}
+    ${L.length > 40 ? `<p class="mini">بيظهر آخر ${fmt(40)} سطر.</p>` : ''}
+    <p class="mini">السجل بيتضاف عليه بس: مفيش حاجة بتتعدّل أو بتتمسح. أي تصحيح بيتسجل كسطر جديد.</p></div>`;
+}
+const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const dec = s => JSON.parse(decodeURIComponent(escape(atob(s))));
+
+/* ---------- تشفير البيانات: المفتاح جوه اللينك بعد # ومش بيتبعت للسيرفر ---------- */
+const b64u = b => btoa(String.fromCharCode.apply(null, new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+function newKey() { return b64u(crypto.getRandomValues(new Uint8Array(32))); }
+async function encData(keyB64, obj) {
+  const k = await crypto.subtle.importKey('raw', unb64u(keyB64), 'AES-GCM', false, ['encrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, new TextEncoder().encode(JSON.stringify(obj)));
+  return 'e1.' + b64u(iv) + '.' + b64u(ct);
+}
+async function decData(keyB64, str) {
+  const p = String(str).split('.');
+  if (p[0] !== 'e1' || p.length !== 3) throw new Error('fmt');
+  const k = await crypto.subtle.importKey('raw', unb64u(keyB64), 'AES-GCM', false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64u(p[1]) }, k, unb64u(p[2]));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+/* ---------- Live sync (Firestore + anonymous auth, organizer owns docs) ---------- */
+const FS = {
+  key: 'AIzaSyDFzN6jqAhdkFaNN4onKE68k9mH8Q25XbU',
+  base: 'https://firestore.googleapis.com/v1/projects/hekayet-hobna/databases/(default)/documents/gamaya'
+};
+let fsAuth = null;
+async function fsEnsureAuth() {
+  const saved = JSON.parse(localStorage.getItem('fsAuth') || 'null');
+  if (saved && saved.expiresAt > Date.now() + 60000) { fsAuth = saved; return saved; }
+  if (saved && saved.refreshToken) {
+    try {
+      const r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + FS.key, {
+        method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(saved.refreshToken)
+      });
+      const d = await r.json();
+      if (d.id_token) {
+        fsAuth = { uid: d.user_id, idToken: d.id_token, refreshToken: d.refresh_token, expiresAt: Date.now() + (parseInt(d.expires_in) || 3600) * 1000 };
+        localStorage.setItem('fsAuth', JSON.stringify(fsAuth));
+        return fsAuth;
+      }
+    } catch(e) {}
+  }
+  const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + FS.key, {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{"returnSecureToken":true}'
+  });
+  const d = await r.json();
+  if (!d.idToken) throw new Error('auth');
+  fsAuth = { uid: d.localId, idToken: d.idToken, refreshToken: d.refreshToken, expiresAt: Date.now() + (parseInt(d.expiresIn) || 3600) * 1000 };
+  localStorage.setItem('fsAuth', JSON.stringify(fsAuth));
+  return fsAuth;
+}
+async function fsPush(g) {
+  if (!g || !g.id || g.id === 'demo') return;
+  if (!g.k) g.k = newKey();
+  try {
+    const a = await fsEnsureAuth();
+    for (let attempt = 0; attempt < 3; attempt++) {
+      let ut = null, rin = [];
+      const rr = await fetch(FS.base + '/' + g.id);
+      if (rr.ok) {
+        const d = await rr.json(); ut = d.updateTime;
+        const raw = (d.fields && d.fields.data && d.fields.data.stringValue) || '';
+        try { const prev = raw.charAt(0) === '{' ? JSON.parse(raw) : await decData(g.k, raw); rin = prev.inbox || []; } catch(e) {}
+      }
+      const proc = g.proc || {};
+      const out = Object.assign({}, g); delete out.ext; delete out.k;
+      out.inbox = rin.filter(e => e && e.id && !proc[e.id]).slice(-300);
+      const keys = Object.keys(proc); if (keys.length > 300) { const np = {}; keys.slice(-300).forEach(k => np[k] = 1); out.proc = np; }
+      const q = '?updateMask.fieldPaths=owner&updateMask.fieldPaths=data' + (ut ? '&currentDocument.updateTime=' + encodeURIComponent(ut) : '');
+      const r = await fetch(FS.base + '/' + g.id + q, {
+        method: 'PATCH',
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + a.idToken},
+        body: JSON.stringify({ fields: { owner: {stringValue: a.uid}, data: {stringValue: await encData(g.k, out)} } })
+      });
+      if (r.ok) return true;
+      if (r.status !== 400 && r.status !== 409) return false;
+    }
+  } catch(e) {}
+  return false;
+}
+async function fsDelete(id) {
+  if (!id || id === 'demo') return;
+  try {
+    const a = await fsEnsureAuth();
+    await fetch(FS.base + '/' + id, { method: 'DELETE', headers: {'Authorization': 'Bearer ' + a.idToken} });
+  } catch(e) {}
+}
+async function fsGet(id, key) {
+  const r = await fetch(FS.base + '/' + id);
+  if (r.status === 404) return 'notfound';
+  if (!r.ok) return null;
+  const d = await r.json();
+  if (!d.fields || !d.fields.data) return 'notfound';
+  const raw = d.fields.data.stringValue;
+  if (raw.charAt(0) === '{') { try { return JSON.parse(raw); } catch(e) { return null; } }
+  if (!key) return 'locked';
+  try { return await decData(key, raw); } catch(e) { return 'locked'; }
+}
+function fsMigrate() {
+  fsEnsureAuth().then(() => store.load().forEach(g => fsPush(g))).catch(() => {});
+}
+
+const store = {
+  load() { try { return JSON.parse(localStorage.getItem('gamayas') || '[]'); } catch(e) { return []; } },
+  save(g) { localStorage.setItem('gamayas', JSON.stringify(g)); },
+  get(id) { return this.load().find(x => x.id === id); },
+  put(g) { const all = this.load(); const i = all.findIndex(x => x.id === g.id); if (i >= 0) all[i] = g; else all.push(g); this.save(all); },
+  del(id) { this.save(this.load().filter(x => x.id !== id)); }
+};
+
+function backupFile() {
+  const all = store.load();
+  if (!all.length) { toast('مفيش جمعيات تتحفظ'); return; }
+  const data = { app: 'gamaya', at: Date.now(), gamayas: all };
+  const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  const d = new Date();
+  a.download = 'gamaya-backup-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  toast('نزل الملف على موبايلك ');
+}
+function restoreFile(inp) {
+  const f = inp && inp.files && inp.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    let obj = null;
+    try { obj = JSON.parse(String(r.result)); } catch(e) { toast('الملف مش مقروء'); return; }
+    const list = Array.isArray(obj) ? obj : (obj && Array.isArray(obj.gamayas) ? obj.gamayas : null);
+    if (!list) { toast('الملف ده مش نسخة احتياطية من التطبيق'); return; }
+    const good = list.filter(g => g && typeof g.id === 'string' && Array.isArray(g.members) && g.members.length);
+    if (!good.length) { toast('مفيش جمعيات في الملف'); return; }
+    if (!confirm('هترجّع ' + good.length + ' جمعية من الملف. الجمعيات اللي في الموبايل هتتضاف جنبها، والنسخة الأحدث من نفس الجمعية هي اللي هتفضل. تمام؟')) { inp.value = ''; return; }
+    const all = store.load();
+    let added = 0, upd = 0;
+    good.forEach(g => {
+      const i = all.findIndex(x => x.id === g.id);
+      if (i < 0) { all.push(g); added++; }
+      else if ((+g.ver || 0) >= (+all[i].ver || 0)) { all[i] = g; upd++; }
+    });
+    store.save(all);
+    inp.value = '';
+    renderHome();
+    toast('رجعت ' + (added + upd) + ' جمعية ');
+  };
+  r.readAsText(f);
+}
+async function setupNotify() {
+  if (!('Notification' in window)) { toast('المتصفح ده مش بيدعم تنبيهات '); return; }
+  const p = await Notification.requestPermission();
+  toast(p === 'granted' ? 'التنبيهات اتفعلت هفكّرك أول كل دور' : 'التنبيهات اترفضت — فعّلها من إعدادات المتصفح');
+  if (p === 'granted') checkTurn();
+}
+function checkTurn() {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  store.load().filter(g => !g.archived && g.id !== 'demo').forEach(g => {
+    const n = g.members.length;
+    let cur = curPeriod(g);
+    if (cur < 0 || cur > n - 1) return;
+    const key = 'turn_' + g.id;
+    const sig = g.id + ':' + cur;
+    const last = localStorage.getItem(key);
+    if (last === sig) return;
+    localStorage.setItem(key, sig);
+    if (last !== null) {
+      try { new Notification(g.name, { body: 'بدأ دور جديد: الدور على ' + g.members[cur] + ' — فكّر الناس تدفع' }); } catch(e) {}
+    }
+  });
+}
+setInterval(checkTurn, 30 * 60 * 1000);
+function shareApp() {
+  const u = location.href.split('#')[0].split('?')[0];
+  const msg = 'جرّب تطبيق حاسبة الجمعية \nبينظم الجمعيات من الأول للآخر: الأسماء، ترتيب الأدوار، مين دفع ومين لسه، ولينك متابعة للأعضاء بيتحدث لوحده. مجاني وبيشتغل على الموبايل:\n' + u;
+  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+}
+const shortTs = ts => { const d = new Date(ts); return fmt(d.getDate()) + '/' + fmt(d.getMonth() + 1); };
+const dayMonth = ts => { const d = new Date(ts); return fmt(d.getDate()) + ' ' + MONTHS[d.getMonth()]; };
+
+/* ---------- monthly due date + lateness (admin only, Cairo day-based) ---------- */
+const CAIRO = 'Africa/Cairo';
+const cairoYMD = ts => {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: CAIRO, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(ts));
+  const o = {}; parts.forEach(p => { o[p.type] = p.value; });
+  return o.year + '-' + o.month + '-' + o.day;
+};
+const todayYMD = () => cairoYMD(Date.now());
+const ymdNum = y => Number(String(y).replace(/-/g, ''));
+const dayDiff = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);
+const dueDayOf = g => { if (g.dueDay) return g.dueDay; const c = g.createdAt ? new Date(g.createdAt) : new Date(); return Math.min(28, Math.max(1, c.getDate())); };
+const dueFromOf = g => g.dueFrom || (g.dueDay ? g.start : nowYM());
+const periodYM = (g, p) => addMonths(g.start, p);
+const dueYMD = (g, p) => {
+  const ym = periodYM(g, p), [y, m] = ym.split('-').map(Number);
+  const dim = new Date(y, m, 0).getDate();
+  const d = Math.min(Math.max(1, dueDayOf(g)), dim);
+  return ym + '-' + String(d).padStart(2, '0');
+};
+const paidYMD = (g, i, p) => { const t = (g.paidAt || {})[i + '_' + p]; return t ? cairoYMD(t) : null; };
+function monthStatus(g, i, p) {
+  const due = dueYMD(g, p);
+  const paidOn = paidYMD(g, i, p);
+  const isPaid = !!(g.paid || {})[i + '_' + p];
+  if (isPaid) {
+    if (!paidOn) return { st: 'ontime', days: 0, due, paid: null, nodate: true };
+    const late = dayDiff(due, paidOn);
+    return { st: late > 0 ? 'late' : 'ontime', days: Math.max(0, late), due, paid: paidOn };
+  }
+  const from = ymdNum(dueFromOf(g) + '-01');
+  if (ymdNum(due) < from) return { st: 'na', days: 0, due, paid: null };
+  const late = dayDiff(due, todayYMD());
+  if (late > 0) return { st: 'openlate', days: late, due, paid: null };
+  return { st: 'wait', days: 0, due, paid: null };
+}
+function memberSummary(g, i) {
+  let ontime = 0, late = 0, lateDays = 0, open = 0;
+  for (let p = 0; p < g.members.length; p++) {
+    const s = monthStatus(g, i, p);
+    if (s.st === 'ontime') ontime++;
+    else if (s.st === 'late') { late++; lateDays += s.days; }
+    else if (s.st === 'openlate') { open++; lateDays += s.days; }
+  }
+  return { ontime, late, lateDays, open };
+}
+const dayWord = n => fmt(n) + ' ' + (n === 1 ? 'يوم' : 'أيام');
+const stLabel = s => s.st === 'ontime' ? 'في الميعاد' : s.st === 'late' ? ('متأخر ' + dayWord(s.days)) : s.st === 'openlate' ? ('متأخر ' + dayWord(s.days) + ' لحد دلوقتي') : s.st === 'wait' ? 'لسه ميعاده' : 'مش متسجل';
+const stClass = s => 'st-' + s.st;
+const ymdLabel = y => { if (!y) return '—'; const [yy, mm, dd] = y.split('-').map(Number); return fmt(dd) + ' ' + MONTHS[mm - 1] + ' ' + Number(yy).toLocaleString('ar-EG', { useGrouping: false }); };
+
+function saveDueDay(id) {
+  const g = store.get(id); if (!g) return;
+  const el = document.getElementById('dueDayIn');
+  let v = parseInt(el && el.value, 10);
+  if (!v || v < 1 || v > 28) { toast('اكتب يوم من ١ إلى ٢٨'); return; }
+  if (!g.dueFrom) g.dueFrom = nowYM();
+  g.dueDay = v; g.ver = (g.ver || 0) + 1;
+  logAdd(g, 'due', 'ميعاد الدفع اتحدد: يوم ' + fmt(v) + ' من كل شهر');
+  store.put(g); saveNow(g); renderDash(id);
+  toast('الميعاد اتحدد: يوم ' + fmt(v));
+}
+function setPayDate(id, i, p) {
+  const g = store.get(id); if (!g) return;
+  const inp = document.getElementById('pd_' + i + '_' + p);
+  const v = inp && inp.value;
+  if (!v) { toast('اختار التاريخ الأول'); return; }
+  const k = i + '_' + p;
+  const was = !!g.paid[k];
+  const snap = snapNow(g);
+  g.paid = g.paid || {}; g.paidAt = g.paidAt || {};
+  g.paid[k] = true;
+  g.paidAt[k] = new Date(v + 'T12:00:00').getTime();
+  g.ver = (g.ver || 0) + 1;
+  const s = monthStatus(g, i, p);
+  logAdd(g, was ? 'payedit' : 'pay', (was ? 'تاريخ دفعة «' : 'اتسجل دفع «') + g.members[i] + '» لشهر ' + periodLabel(g, p) + ' بتاريخ ' + ymdLabel(cairoYMD(g.paidAt[k])) + (s.st === 'late' ? ' — متأخر ' + dayWord(s.days) : ''));
+  store.put(g); saveNow(g); renderDash(id);
+  showUndo(was ? 'اتغيّر تاريخ دفع «' + g.members[i] + '»' : 'اتسجل إن «' + g.members[i] + '» دفعت', snap, id);
+  toast(was ? 'التاريخ اتعدّل' : 'اتسجل الدفع');
+}
+function clearPay(id, i, p) {
+  const g = store.get(id); if (!g) return;
+  const k = i + '_' + p;
+  if (!(g.paid || {})[k]) return;
+  const snap = snapNow(g);
+  delete g.paid[k]; if (g.paidAt) delete g.paidAt[k];
+  g.ver = (g.ver || 0) + 1;
+  logAdd(g, 'paydel', 'اتلغى دفع «' + g.members[i] + '» لشهر ' + periodLabel(g, p));
+  store.put(g); saveNow(g); renderDash(id);
+  showUndo('اتلغى دفع «' + g.members[i] + '»', snap, id);
+}
+function paintMemberLog(id) {
+  const g = store.get(id); if (!g) return;
+  const box = document.getElementById('memberLogBox'); if (!box) return;
+  const sel = document.getElementById('logMember');
+  const i = Math.max(0, parseInt(sel && sel.value, 10) || 0);
+  const n = g.members.length;
+  const pot = g.amount * n;
+  const ms = memberSummary(g, i);
+  let curP = curPeriod(g); if (curP < 0) curP = 0; if (curP > n - 1) curP = n - 1;
+  const sCur = monthStatus(g, i, curP);
+  const sumBits = [];
+  if (ms.ontime) sumBits.push(fmt(ms.ontime) + ' في الميعاد');
+  if (ms.late) sumBits.push('اتأخر ' + fmt(ms.late) + (ms.late === 1 ? ' مرة' : ' مرات'));
+  if (sCur.st === 'openlate') sumBits.push('متأخر دلوقتي ' + dayWord(sCur.days));
+  const sumTxt = sumBits.length ? sumBits.join(' · ') : 'لسه ما دفعش ولا شهر';
+  let rows = '<div class="lgrid"><div class="lh">الشهر</div><div class="lh">الاستحقاق</div><div class="lh">الحالة</div></div>';
+  for (let p = 0; p < n; p++) {
+    const st = monthStatus(g, i, p);
+    const gotIt = p === i && !!g.collected[i];
+    const gotOn = gotIt && g.collectedAt && g.collectedAt[i] ? cairoYMD(g.collectedAt[i]) : null;
+    let line = '';
+    if (st.paid) line = '<div class="mini" style="text-align:right;margin:2px 0 0">دفع يوم ' + ymdLabel(st.paid) + '</div>';
+    else if (st.st === 'wait') line = '<div class="mini" style="text-align:right;margin:2px 0 0">لسه ما دفعش</div>';
+    else if (st.st === 'na') line = '<div class="mini" style="text-align:right;margin:2px 0 0">مش متسجل</div>';
+    else line = '<div class="mini" style="text-align:right;margin:2px 0 0">لسه ما دفعش</div>';
+    if (gotIt) line += '<div class="mini" style="text-align:right;margin:0;color:var(--green);font-weight:800">' + (gotOn ? 'قبض يوم ' + ymdLabel(gotOn) + ' — ' : 'قبض — ') + fmt(pot) + ' جنيه</div>';
+    rows += '<div class="lgrid">' +
+      '<div>' + periodLabel(g, p) + line + '</div>' +
+      '<div>' + ymdLabel(st.due) + '</div>' +
+      '<div class="' + stClass(st) + '">' + stLabel(st) + '</div>' +
+      '</div>';
+  }
+  box.innerHTML = '<p class="mini" style="text-align:right">' + sumTxt + '</p>' + rows;
+}
+
+const tsDate = ts => { const d = new Date(ts); return fmt(d.getDate()) + ' ' + MONTHS[d.getMonth()]; };
+function periodEnd(g, mo) {
+  const f = freqOf(g);
+  if (f === 'month') { const [y, mm] = addMonths(g.start, mo).split('-').map(Number); return new Date(y, mm, 1).getTime() - 1; }
+  const d = parseD(g.start);
+  d.setDate(d.getDate() + (mo + 1) * (f === 'week' ? 7 : 1) - 1);
+  return d.getTime() + 86399999;
+}
+function memberStats() {
+  const stats = {};
+  store.load().filter(g => g.id !== 'demo').forEach(g => {
+    g.members.forEach((m, i) => {
+      const nm = m.trim(); if (!nm) return;
+      if (!stats[nm]) stats[nm] = { total: 0, ontime: 0, late: 0, gamayas: {}, last: 0 };
+      const s = stats[nm];
+      s.gamayas[g.name] = true;
+      Object.keys(g.paid || {}).forEach(k => {
+        const [mi, mo] = k.split('_').map(Number);
+        if (mi !== i) return;
+        s.total++;
+        const at = g.paidAt && g.paidAt[k];
+        if (!at) return;
+        if (at > s.last) s.last = at;
+        if (at <= periodEnd(g, mo) + graceOf(g) * 86400000 + ((g.ext && g.ext[k]) || 0)) s.ontime++; else s.late++;
+      });
+    });
+  });
+  return stats;
+}
+function renderMembers() {
+  const st = memberStats();
+  const arr = Object.keys(st).map(nm => {
+    const s = st[nm];
+    const timed = s.ontime + s.late;
+    return { nm, s, timed, pct: timed ? s.ontime / timed : -1 };
+  }).sort((a, b) => a.nm.localeCompare(b.nm, 'ar'));
+  $('#app').innerHTML = `
+    <header><h1>سجل الدفعات </h1>
+    <p>معلومة ليك إنت بس عن مواعيد الدفع عبر جمعياتك. مش بتأثر على ترتيب القبض ومش بتظهر لحد.</p></header>
+    <div class="card">
+      ${arr.length ? arr.map(x => {
+        const s = x.s;
+        const badge = s.late > 0 ? '<span class="pst late">دفع بعد الميعاد ' + fmt(s.late) + (s.late > 2 ? ' مرات' : ' مرة') + '</span>'
+          : (x.timed > 0 ? '<span class="pst ok">كله في المعاد</span>' : '<span class="pst wait">التوقيت لسه مش متسجل</span>');
+        return `<div class="linkitem">
+          <div><b>${esc(x.nm)}</b><small>${fmt(Object.keys(s.gamayas).length)} ${Object.keys(s.gamayas).length > 2 ? 'جمعيات' : 'جمعية'} · ${fmt(s.total)} دفعة${s.last ? ' · آخرها ' + tsDate(s.last) : ''}</small></div>
+          <div style="text-align:left">${badge}${x.timed ? `<small style="display:block;color:#7a4a45;margin-top:4px">في المعاد ${fmt(s.ontime)} من ${fmt(x.timed)}</small>` : ''}</div>
+        </div>`; }).join('') : '<p class="mini">لسه مفيش دفعات متسجلة في جمعياتك.</p>'}
+    </div>
+    <p class="note">الأسماء بالترتيب الأبجدي. تاريخ الدفع بيتسجل أول ما تعلّم صح على أي دفعة.</p>
+    <div class="tabs"><button class="ghost" onclick="location.hash=''">جمعياتي</button></div>`;
+}
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2200);
+}
+function copy(text, msg) {
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast(msg || 'اتنسخ '));
+  else { prompt('انسخ اللينك:', text); }
+}
+
+/* ---------- Home: my gamayas ---------- */
+function renderHome() {
+  const all = store.load();
+  const act = all.filter(g => !g.archived);
+  const arc = all.filter(g => g.archived);
+  $('#app').innerHTML = `
+    <header><div class="coin"></div><h1>حاسبة الجمعية</h1>
+    <p>اعرف مين عليه الدور، ومين دفع ومين لسه.</p></header>
+    <div class="hero">
+      <button onclick="location.hash='#new'">اعمل جمعية جديدة</button>
+      <button class="ghost" onclick="location.href='?demo=1'">جرّب مثال</button>
+    </div>
+    <div class="card">
+      <label>جمعياتي</label>
+      ${act.length ? act.map(g => `
+        <div class="linkitem">
+          <div><b>${esc(g.name)}</b><small>${fmt(g.members.length)} أعضاء · ${fmt(g.amount)} ج كل ${FREQ[freqOf(g)].word} · بدأت ${periodLabel(g, 0)}</small></div>
+          <button class="ghost" style="width:auto;padding:10px 16px;font-size:18px" onclick="location.hash='#g=${g.id}'">افتح</button>
+        </div>`).join('') : '<p class="emptyline">لسه معندكش جمعيات. اعمل جمعية جديدة أو جرّب مثال.</p>'}
+    </div>
+    ${arc.length ? `
+    <div class="card">
+      <label>الأرشيف </label>
+      ${arc.map(g => {
+        const doneC = Object.keys(g.collected).length;
+        return `<div class="linkitem">
+          <div><b>${esc(g.name)}</b><small>خلصت ${periodLabel(g, g.members.length - 1)} · قبض ${fmt(doneC)} من ${fmt(g.members.length)}</small></div>
+          <button class="ghost" style="width:auto;padding:10px 16px;font-size:18px" onclick="location.hash='#g=${g.id}'">افتح</button>
+        </div>`; }).join('')}
+      <p class="mini">افتح أي واحدة تشوف مين قبض ومين دفع بالتفصيل.</p>
+    </div>` : ''}
+    <div class="card" id="installTip" style="display:none; text-align:center;">
+      <p id="installText" style="font-size:18px; line-height:1.9; color:#3a1a1f;"></p>
+      <button id="installBtn" style="display:none; margin-top:10px;">ثبّت التطبيق </button>
+    </div>
+    <div class="card">
+      <label>نسخة احتياطية</label>
+      <button class="ghost" onclick="backupFile()">حمّل نسخة احتياطية على موبايلك</button>
+      <input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="restoreFile(this)">
+      <button class="ghost" style="margin-top:10px" onclick="document.getElementById('restoreFile').click()">رجّع من ملف احتياطي</button>
+      <p class="mini">الملف فيه كل جمعياتك بكل تفاصيلها. احتفظ بيه في مكان آمن، وبيه ترجّع كل حاجة لو الموبايل اتغير.</p>
+    </div>
+    <div class="card" style="text-align:center">
+      <button class="ghost" onclick="setupNotify()">فكّرني بمين عليه الدور</button>
+      <button class="ghost" style="margin-top:10px" onclick="shareApp()">ابعته لحد تعرفه</button>
+      <p class="mini">التنبيه بيفكّرك بمين عليه الدور أول ما تفتح التطبيق بعد بداية كل دور.</p>
+    </div>
+    <p class="note">بياناتك محفوظة على موبايلك، وبتترفع على سيرفر جوجل عشان لينك الجمعية يشتغل. اللي معاه لينك الجمعية يقدر يشوف بياناتها. مجاني وبيشتغل من غير نت بعد أول فتحة.</p>`;
+  bindInstall();
+  checkTurn();
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Create ---------- */
+function renderNew() {
+  $('#app').innerHTML = `
+    <header><h1>جمعية جديدة</h1></header>
+    <div class="card">
+      <label>اسم الجمعية</label>
+      <input id="gname" placeholder="مثال: جمعية الشغل">
+      <label>اللي كل واحد يدفعه في الشهر (جنيه)</label>
+      <input id="gamount" type="number" min="1" inputmode="numeric" placeholder="مثال: 500">
+      <label>نوع الجمعية</label>
+      <select id="gfreq" onchange="freqChanged()">
+        <option value="month">شهرية</option>
+        <option value="week">أسبوعية</option>
+        <option value="day">يومية</option>
+      </select>
+      <label id="gstartLbl">شهر البداية (أول قبضة)</label>
+      <input id="gstart" type="month" value="${nowYM()}">
+      <label>عدد الأعضاء</label>
+      <input id="gcount" type="number" min="2" max="60" inputmode="numeric" placeholder="مثال: 10" oninput="memberInputs()">
+      <div id="mnames"></div>
+      <label>طريقة ترتيب القبض (بتتقفل ومبتتغيرش)</label>
+      <select id="grule" onchange="ruleChanged()">
+        <option value="join">بترتيب الانضمام (اللي كتبته فوق)</option>
+        <option value="random">سحب عشوائي موثّق</option>
+        <option value="org">أنا (المنظّم) حددت الترتيب</option>
+      </select>
+      <p class="mini" id="ruleHint" style="text-align:right;margin:-4px 0 12px"></p>
+      <label>أيام السماح بعد ميعاد الدفع</label>
+      <input id="ggrace" type="number" min="0" max="14" inputmode="numeric" value="2">
+      <p class="mini" style="text-align:right;margin:-4px 0 12px">التأخير مبيغيّرش الترتيب ومبيتعلنش على حد. بيتسجل عندك بس كمعلومة.</p>
+      <button onclick="createGamaya()">احفظ الجمعية</button>
+      <button class="ghost" style="margin-top:8px" onclick="location.hash=''">رجوع</button>
+    </div>
+    <p class="note">لو اخترت «بترتيب الانضمام» أو «أنا حددت»: ترتيب الأسماء هو ترتيب القبض، والأول يقبض أول دور. لو اخترت السحب العشوائي هيتعمل بعد الحفظ ويتسجل.</p>`;
+  ruleChanged();
+}
+function memberInputs() {
+  const n = Math.min(60, Math.max(0, parseInt($('#gcount').value) || 0));
+  $('#mnames').innerHTML = Array.from({length: n}, (_, i) =>
+    `<label>الدور ${fmt(i+1)}</label><input class="mname" placeholder="اسم العضو رقم ${fmt(i+1)}">`).join('');
+}
+function ruleChanged() {
+  const t = $('#grule').value;
+  $('#ruleHint').textContent = RULES[t][1] + ' بعد الحفظ مفيش تغيير في القاعدة.';
+}
+function freqChanged() {
+  $('#ggrace').value = $('#gfreq').value === 'day' ? 0 : 2;
+  const f = $('#gfreq').value;
+  const inp = $('#gstart');
+  if (f === 'month') { inp.type = 'month'; inp.value = nowYM(); $('#gstartLbl').textContent = 'شهر البداية (أول قبضة)'; }
+  else { inp.type = 'date'; inp.value = fmtD(new Date()); $('#gstartLbl').textContent = 'تاريخ أول قبضة'; }
+}
+function createGamaya() {
+  const name = $('#gname').value.trim().slice(0, 80);
+  const amount = parseFloat($('#gamount').value);
+  const start = $('#gstart').value;
+  const freq = $('#gfreq').value;
+  const members = [...document.querySelectorAll('.mname')].map((x, i) => x.value.trim().slice(0, 60) || 'عضو ' + fmt(i+1));
+  if (!name || !amount || amount <= 0 || !start || members.length < 2) { toast('كمّل البيانات الأول '); return; }
+  const rule = $('#grule').value; const grace = Math.max(0, Math.min(14, parseInt($('#ggrace').value) || 0));
+  let order = members.slice();
+  const g = { id: 'g' + Date.now().toString(36) + rnd(16), k: newKey(), name, amount, start, freq, members: order, collected: {}, paid: {}, grace, ver: 0, swaps: [], log: [], proc: {}, rule: { t: rule, at: Date.now() } };
+  logAdd(g, 'create', 'اتعملت الجمعية («' + name + '»، ' + fmt(members.length) + ' أعضاء). قاعدة الترتيب: ' + RULES[rule][0] + '. القاعدة اتقفلت.');
+  if (rule === 'random') {
+    const typed = members.slice();
+    for (let i = order.length - 1; i > 0; i--) {
+      const lim = 256 - (256 % (i + 1)); let b;
+      do { b = crypto.getRandomValues(new Uint8Array(1))[0]; } while (b >= lim);
+      const j = b % (i + 1); [order[i], order[j]] = [order[j], order[i]];
+    }
+    g.members = order;
+    logAdd(g, 'draw', 'اتعمل السحب العشوائي (خوارزمية Fisher-Yates بأرقام عشوائية آمنة من الجهاز، من غير أي عامل تاني). الأسماء قبل السحب: ' + typed.join('، ') + '. الترتيب النهائي: ' + order.map((m, i) => fmt(i + 1) + ') ' + m).join('، '));
+  } else {
+    logAdd(g, 'order', 'الترتيب النهائي: ' + order.map((m, i) => fmt(i + 1) + ') ' + m).join('، '));
+  }
+  store.put(g);
+  fsPush(g);
+  location.hash = '#g=' + g.id;
+}
+
+/* ---------- Organizer dashboard ---------- */
+let dashPoll = null;
+function renderDash(id) {
+  const g = store.get(id);
+  if (!g) { location.hash = ''; return; }
+  if (!dashPoll && g.id !== 'demo') {
+    ingest(id).then(ch => { if (ch && location.hash === '#g=' + id) renderDash(id); });
+    dashPoll = setInterval(() => { if (location.hash !== '#g=' + id) { clearInterval(dashPoll); dashPoll = null; return; } if (document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName)) return; ingest(id).then(ch => { if (ch && location.hash === '#g=' + id) renderDash(id); }); }, 20000);
+  }
+  const n = g.members.length;
+  let cur = curPeriod(g);
+  if (cur < 0) cur = 0; if (cur > n - 1) cur = n - 1;
+  const curLbl = periodLabel(g, cur);
+  const paidThis = g.members.filter((_, i) => g.paid[i + '_' + cur]).length;
+  const unpaidNow = g.members.filter((_, i) => !g.paid[i + '_' + cur]);
+  const pendSw = [];
+  const pendPay = Object.entries(g.payreq || {}).filter(([k, v]) => v && v.st === 'pm');
+  const pendCount = pendSw.length + pendPay.length;
+  const collectedCount = Object.keys(g.collected).length;
+  const remaining = n - cur - 1;
+  const rows = g.members.map((m, i) => {
+    const k = i + '_' + cur, isPaid = !!g.paid[k], isGot = !!g.collected[i];
+    const stNow = monthStatus(g, i, cur), msNow = memberSummary(g, i);
+    const bits = [];
+    bits.push(isPaid ? 'دفع تم' + (g.paidAt && g.paidAt[k] ? ' ' + dayMonth(g.paidAt[k]) : '') : 'لسه ما دفعش');
+    if (isGot) bits.push('قبض تم' + (g.collectedAt && g.collectedAt[i] ? ' ' + dayMonth(g.collectedAt[i]) : ''));
+    else if (i === cur) bits.push('عليه الدور');
+    return `<div class="nb-row ${i === cur ? 'now' : ''} ${isGot ? 'done' : ''}">
+      <div class="nb-info"><div class="nb-name">${esc(m)}</div>${telGet(g.id, m) ? `<div class="mini" style="text-align:right;margin-top:2px"><a href="https://wa.me/${esc(telGet(g.id, m))}" target="_blank" style="color:#0a7f82;font-weight:800;text-decoration:none">كلمه</a> · <span style="direction:ltr">${esc(telGet(g.id, m))}</span></div>` : ''}<div class="nb-sub">${bits.join(' · ')}${stNow.st === 'openlate' ? ' · <span class="latechip">متأخر ' + dayWord(stNow.days) + '</span>' : ''}${msNow.late ? ' · <span class="latecnt">اتأخر ' + fmt(msNow.late) + ' ' + (msNow.late === 1 ? 'مرة' : 'مرات') + '</span>' : ''}</div></div>
+      <div class="nb-btns">
+        <button class="nb-btn off" style="font-size:13px;padding:4px 6px" onclick="askTel('${g.id}', this.dataset.n)" data-n="${esc(m)}">رقم</button>
+        <button class="nb-btn ${isPaid ? 'on' : 'off'}" onclick="tapPaid('${g.id}',${i},${cur})">${isPaid ? 'دفع ' : 'دفع'}</button>
+        <button class="nb-btn ${isGot ? 'on' : 'off'}" onclick="tapRcvd('${g.id}',${i})">${isGot ? 'قبض ' : 'قبض'}</button>
+      </div></div>`;
+  }).join('');
+  $('#app').innerHTML = `
+    <header><h1>${esc(g.name)}${g.archived ? ' ' : ''}</h1>
+    <p>القسط ${fmt(g.amount)} جنيه · ${fmt(n)} أعضاء · ${curLbl}</p></header>
+
+    ${pendCount ? `<div class="card" style="border-color:#e63946">
+      <div class="sec-t">طلبات مستنية منك (${fmt(pendCount)})</div>
+      ${pendPay.map(([k, v]) => { const p = k.split('_'), i = +p[0], mo = +p[1]; return `<div class="swrow"><b>«${esc(g.members[i] || '')}» بيقول إنه دفع ${periodLabel(g, mo)}</b><span class="st">${v.n ? 'المرجع: ' + esc(v.n) : 'من غير رقم مرجعي'}</span><div class="btnrow"><button onclick="ackPayReq(&#39;${g.id}&#39;,&#39;${k}&#39;,true)">أكد الدفع</button><button class="ghost" onclick="ackPayReq(&#39;${g.id}&#39;,&#39;${k}&#39;,false)">مش دفع</button></div></div>`; }).join('')}
+    </div>` : ''}
+    <div class="card turn-card" style="padding:10px 14px">
+      <div class="lbl" style="color:#7a4a45;font-size:16px;margin:0">الدور على</div>
+      <div class="who" style="font-size:27px;line-height:1.25">${esc(g.members[cur])}</div>
+      <div class="when" style="font-size:16px;margin-top:0">${curLbl} · ${remaining === 0 ? 'آخر دور' : (remaining === 1 ? 'فاضل دور واحد' : (remaining === 2 ? 'فاضل دوران' : (remaining <= 10 ? 'فاضل ' + fmt(remaining) + ' أدوار' : 'فاضل ' + fmt(remaining) + ' دور')))}${g.collected[cur] ? ' · قبض ' : ''}</div>
+      ${g.rcvd && g.rcvd[cur] ? `<div class="mini">أكّد الاستلام ${tsDate(g.rcvd[cur])} </div>` : ''}
+    </div>
+    <div class="saved" id="savedLine"></div>
+
+    <div class="card" style="padding:12px 14px">
+      <div class="sec-t" style="margin:0 0 6px">تذكير ${curLbl}</div>
+      ${unpaidNow.length ? `<p style="font-size:17px;margin:0 0 10px;line-height:1.7">لسه ما دفعوش: <b>${unpaidNow.map(esc).join('، ')}</b></p>` : '<p style="font-size:17px;margin:0 0 10px">كله دفع الشهر ده </p>'}
+      <button class="wa" onclick="remindUnpaid('${g.id}')">ابعت تذكير في واتساب</button>
+    </div>
+
+    <div class="card">
+      <div class="sec-t">دفتر جمعية ${curLbl}</div>
+      ${rows}
+      <div class="paycnt">دفع ${fmt(paidThis)} من أصل ${fmt(n)} · قبض ${fmt(collectedCount)} من أصل ${fmt(n)}</div>
+      <button class="wa" style="margin-top:12px" onclick="shareSheet('${g.id}')">ابعت كشف الجمعية </button>
+      <button class="ghost" style="margin-top:8px" onclick="remindUnpaid('${g.id}')">فكّر اللي لسه ما دفعوش </button>
+      <p class="mini">اضغط «دفع» جنب اسم اللي دفع، و«قبض» جنب اللي استلم. لو سجلت حاجة بالغلط، تقدر ترجع عنها خلال ٥ ثواني.</p>
+    </div>
+
+    <details class="morebox"><summary>اعرف تفاصيل أكتر</summary>
+      ${ruleCard(g)}
+      ${swapOrgCard(g)}
+      ${dispOrgCard(g)}
+
+      <div class="card">
+        <label>جدول الأدوار</label>
+        <div class="scrollx"><table>
+          <thead><tr><th>الشهر</th><th>التاريخ</th><th>الحالة</th></tr></thead>
+          <tbody>${g.members.map((m, i) => `
+            <tr class="${g.collected[i] ? 'done' : ''} ${i === cur ? 'me' : ''}">
+              <td>${esc(m)}</td><td>${periodLabel(g, i)}</td>
+              <td style="text-decoration:none">${g.collected[i] ? 'قبض ' + (g.rcvd && g.rcvd[i] ? ' · استلام مؤكد ' : '') : (i === cur ? 'الدور عليه' : 'لسه')}</td>
+            </tr>`).join('')}</tbody>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <details><summary>كل دفعات الشهور</summary>
+        <div class="scrollx"><table>
+          <thead><tr><th>العضو</th>${g.members.map((_, mo) => `<th>${shortPeriod(g, mo)}</th>`).join('')}</tr></thead>
+          <tbody>${g.members.map((m, i) => `<tr><td style="text-align:right">${esc(m)}</td>${g.members.map((_, mo) => `<td><button class="paydot ${g.paid[i + '_' + mo] ? 'on' : ''}" style="width:26px;height:26px;font-size:14.5px" onclick="togglePaid('${g.id}',${i},${mo})"></button></td>`).join('')}</tr>`).join('')}</tbody>
+        </table></div></details>
+      </div>
+
+      <div class="card">
+        <label>شارك مع الأعضاء</label>
+        <button class="wa" onclick="shareWhatsApp('${g.id}')">ابعت اللينك على واتساب </button>
+        <button class="ghost" style="margin-top:8px" onclick="shareView('${g.id}')">انسخ لينك المشاهدة </button>
+        <button class="ghost" style="margin-top:8px" onclick="exportImage('${g.id}')">حمّل الجدول كصورة </button>
+        <p class="mini">اللينك بيتحدّث عندهم لوحده لما تعدّل أي حاجة. الصورة للي مش بيفتح لينكات.</p>
+      </div>
+      ${logCard(g, g.id !== 'demo' ? `<input id="lognote" placeholder="ضيف ملاحظة أو تصحيح للسجل" maxlength="200"><button class="ghost" style="margin-bottom:10px" onclick="addNote('${g.id}')">ضيف للسجل</button>` : '')}
+      ${g.archived ? `
+      <div class="card" style="text-align:center">
+        <p style="font-size:17px;color:#7a4a45;margin-bottom:8px">الجمعية دي في الأرشيف </p>
+        <button class="ghost" onclick="archiveGamaya('${g.id}',false)">ارجعها لجمعياتي</button>
+      </div>` : (g.id !== 'demo' ? `
+      <div class="card" style="text-align:center">
+        <p style="font-size:17px;color:#7a4a45;margin-bottom:8px">الجمعية خلصت؟ انقلها للأرشيف وهتفضل متسجلة عندك بكل الدفعات.</p>
+        <button class="ghost" onclick="archiveGamaya('${g.id}',true)">انقلها للأرشيف </button>
+      </div>` : '')}
+      <div class="card">
+        <div class="sec-t">رقم المحفظة (فودافون كاش)</div>
+        <p class="mini" style="text-align:right">الرقم ده بيظهر للأعضاء عشان يحوّلوا عليه. التطبيق مش بيمسك فلوس.</p>
+        <input id="walletIn" type="tel" inputmode="numeric" value="${esc(g.wallet || '')}" placeholder="01012345678">
+        <label style="margin-top:10px">نوع المحفظة</label>
+        <select id="walletTypeIn">
+          <option value="فودافون كاش"${(g.walletType || 'فودافون كاش') === 'فودافون كاش' ? ' selected' : ''}>فودافون كاش</option>
+          <option value="إنستاباي"${g.walletType === 'إنستاباي' ? ' selected' : ''}>إنستاباي</option>
+          <option value="محفظة تانية"${g.walletType === 'محفظة تانية' ? ' selected' : ''}>محفظة تانية</option>
+        </select>
+        <label style="margin-top:10px">اسم صاحب المحفظة</label>
+        <input id="walletNameIn" value="${esc(g.walletName || '')}" placeholder="الاسم اللي على المحفظة" maxlength="60">
+        <button class="ghost" style="margin-top:8px" onclick="saveWallet('${g.id}')">احفظ بيانات المحفظة</button>
+      </div>
+      <div class="card">
+        <div class="sec-t">رقم واتساب المنظّم</div>
+        <p class="mini" style="text-align:right">الأعضاء بيبعتوا عليه طلب تبديل الدور أو مهلة بضغطة. اكتب الرقم بالكود الدولي من غير + ومن غير أصفار في الأول، مثال: 201012345678</p>
+        <input id="waIn" type="tel" inputmode="numeric" value="${esc(g.wa || '')}" placeholder="201012345678">
+        <button class="ghost" style="margin-top:8px" onclick="saveWa('${g.id}')">احفظ الرقم</button>
+      </div>
+      <div class="card">
+        <div class="sec-t">دفتر الأرقام</div>
+        <p class="mini" style="text-align:right">أرقام الأعضاء بتتحفظ في دفتر لوحده، مش مع بيانات الجمعية، فاللي معاه لينك الجمعية مش بيشوفها.</p>
+        <button class="ghost" style="margin-top:8px" onclick="tbSaveNow('${g.id}')">احفظ دفتر الأرقام</button>
+        <button class="ghost" style="margin-top:8px" onclick="tbLink('${g.id}')">لينك دفتر الأرقام</button>
+      </div>
+      <div class="card">
+        <div class="sec-t">ميعاد الدفع كل شهر</div>
+        <div class="row"><span>يوم الاستحقاق</span><input id="dueDayIn" type="number" min="1" max="28" value="${dueDayOf(g)}" style="max-width:96px;margin:0;text-align:center"></div>
+        <button class="ghost" style="margin-top:8px" onclick="saveDueDay('${g.id}')">احفظ الميعاد</button>
+        <p class="mini">التأخير بيتحسب على اليوم بتوقيت القاهرة. الشهور اللي قبل ما تحدد الميعاد بتتكتب «مش متسجل» مش «متأخر». تواريخ الدفع والقبض بتتسجل لوحدها وقت ما تدوس.</p>
+      </div>
+
+      <div class="card">
+        <div class="sec-t">سجل شهور كل عضو</div>
+        <select id="logMember" onchange="paintMemberLog('${g.id}')">
+          ${g.members.map((m, i) => `<option value="${i}">${esc(m)}</option>`).join('')}
+        </select>
+        <div id="memberLogBox"></div>
+      </div>
+      <div class="card">
+        <div class="sec-t">لينك العرض</div>
+        ${g.shareClosed
+          ? '<p class="mini" style="text-align:right">اللينك مقفول دلوقتي — اللي بيفتحه مش بيشوف حاجة. الجمعية على موبايلك زي ما هي.</p><button class="ghost" style="margin-top:8px" onclick="toggleShare(&#39;${g.id}&#39;, false)">افتح اللينك تاني</button>'
+          : '<p class="mini" style="text-align:right">لو اللينك اتبعت لناس مش عايزهم، اقفله. الجمعية بتفضل على موبايلك زي ما هي، اللي بيتقفل هو المشاركة.</p><button class="ghost" style="margin-top:8px" onclick="toggleShare(&#39;${g.id}&#39;, true)">اقفل لينك العرض</button>'}
+        <button class="ghost" style="margin-top:10px" onclick="rotateLink(&#39;${g.id}&#39;)">غيّر اللينك (القديم يتقفل)</button>
+        <button class="danger" style="margin-top:10px" onclick="wipeServerCopy(&#39;${g.id}&#39;)">اقفله وامسح نسخة السيرفر</button>
+        <p class="mini">«امسح نسخة السيرفر» معناه إن البيانات اللي على سيرفر جوجل تتشال خالص، وأي لينك قديم مش هيلاقي حاجة. اللي على موبايلك بيفضل.</p>
+      </div>
+      <div class="card">
+        <div class="sec-t">الجمعية بدأت قبل كده؟</div>
+        <p class="mini" style="text-align:right">لو الجمعية شغالة من قبل ومحدش سجلها هنا، اكتب كام دور اتقبض خلاص وهنسجلهم كلهم مرة واحدة.</p>
+        <div class="row"><span>أدوار اتقبضت</span><input id="preDoneIn" type="number" min="0" max="${n}" value="${collectedCount}" style="max-width:96px;margin:0;text-align:center"></div>
+        <button class="ghost" style="margin-top:8px" onclick="markPreDone('${g.id}')">سجّل الأدوار دي</button>
+      </div>
+      <button class="ghost" style="margin-top:10px" onclick="location.hash='#members'">سجل التزام الأعضاء</button>
+      <p class="mini">بيجمع كل الجمعيات ويوريك مين بيلتزم في الدفع ومين بيتأخر.</p>
+      <p class="mini" style="margin-top:10px">نسخة التطبيق ٥٥</p>
+    </details>
+
+    <div class="tabs">
+      <button class="ghost" onclick="location.hash=''">جمعياتي</button>
+      <button class="danger" onclick="delGamaya('${g.id}')">امسح الجمعية</button>
+    </div>`;
+  try { paintMemberLog(g.id); } catch (e) {}
+}
+
+/* ---------- دفتر: تسجيل بضغطة، تراجع، وحفظ واضح ---------- */
+let undoState = null, undoTimer = null, pendingG = null;
+function setSaved(txt, warn) {
+  const el = document.getElementById('savedLine');
+  if (!el) return;
+  el.textContent = txt || '';
+  el.className = 'saved' + (warn ? ' warn' : '');
+}
+async function saveNow(g) {
+  if (!g || g.id === 'demo') { setSaved(''); return; }
+  pendingG = g;
+  setSaved('بيتحفظ…');
+  let ok = false;
+  try { ok = await fsPush(g); } catch (e) { ok = false; }
+  if (ok) { pendingG = null; setSaved('اتحفظ '); }
+  else setSaved('مستني النت… هيتحفظ لوحده', true);
+}
+window.addEventListener('online', () => { if (pendingG) saveNow(pendingG); });
+
+function showUndo(msg, snap, id) {
+  undoState = { snap: snap, id: id };
+  let bar = document.getElementById('undoBar');
+  if (bar) bar.remove();
+  bar = document.createElement('div');
+  bar.className = 'undo-bar';
+  bar.id = 'undoBar';
+  bar.innerHTML = '<span>' + msg + '</span><button onclick="doUndo()">رجوع عن التسجيل</button>';
+  document.body.appendChild(bar);
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(() => { hideUndo(); }, 5000);
+}
+function hideUndo() {
+  const bar = document.getElementById('undoBar');
+  if (bar) bar.remove();
+  undoState = null;
+  clearTimeout(undoTimer);
+}
+function doUndo() {
+  if (!undoState) return;
+  const g = store.get(undoState.id);
+  if (!g) { hideUndo(); return; }
+  const s = JSON.parse(undoState.snap);
+  g.paid = s.paid || {};
+  g.paidAt = s.paidAt || {};
+  g.payreq = s.payreq || {};
+  g.collected = s.collected || {};
+  g.collectedAt = s.collectedAt || {};
+  store.put(g);
+  hideUndo();
+  renderDash(g.id);
+  saveNow(g);
+  toast('اترجع ');
+}
+function snapNow(g) {
+  return JSON.stringify({ paid: g.paid || {}, paidAt: g.paidAt || {}, payreq: g.payreq || {}, collected: g.collected || {}, collectedAt: g.collectedAt || {} });
+}
+function tapPaid(id, i, mo) {
+  const g = store.get(id); if (!g) return;
+  const k = i + '_' + mo;
+  if (g.paid[k]) { toast('متسجل إن «' + g.members[i] + '» دفعت'); return; }
+  const snap = snapNow(g);
+  togglePaid(id, i, mo);
+  const g2 = store.get(id);
+  if (g2) saveNow(g2);
+  showUndo('اتسجل إن «' + g.members[i] + '» دفعت', snap, id);
+}
+function tapRcvd(id, i) {
+  const g = store.get(id); if (!g) return;
+  if (g.collected[i]) { toast('متسجل إن «' + g.members[i] + '» استلمت'); return; }
+  let cur = curPeriod(g); if (cur < 0) cur = 0; if (cur > g.members.length - 1) cur = g.members.length - 1;
+  if (i !== cur && !confirm('مش دور «' + g.members[i] + '» دلوقتي. متأكد إنه قبض؟')) return;
+  const snap = snapNow(g);
+  markCollected(id, i);
+  const g2 = store.get(id);
+  if (g2) saveNow(g2);
+  showUndo('اتسجل إن «' + g.members[i] + '» استلمت', snap, id);
+}
+
+/* ---------- كشف الجمعية: صورة + نص واتساب ---------- */
+function shareText(g) {
+  const n = g.members.length;
+  let cur = curPeriod(g);
+  if (cur < 0) cur = 0; if (cur > n - 1) cur = n - 1;
+  const curLbl = periodLabel(g, cur);
+  const paid = g.members.filter((_, i) => g.paid[i + '_' + cur]);
+  const unpaid = g.members.filter((_, i) => !g.paid[i + '_' + cur]);
+  const next = cur + 1 < n ? g.members[cur + 1] : '';
+  let t = 'كشف ' + g.name + ' — ' + curLbl + '\n\n';
+  t += 'القسط: ' + fmt(g.amount) + ' جنيه\n';
+  t += (g.collected[cur] ? 'اللي قبض: ' : 'اللي هيقبض: ') + g.members[cur] + (g.collected[cur] ? ' (قبض )' : '') + '\n';
+  if (next) t += 'الدور الجاي: ' + next + '\n';
+  t += '\n';
+  t += 'دفعوا: ' + (paid.length ? paid.join('، ') + ' (' + fmt(paid.length) + ' من ' + fmt(n) + ')' : 'لسه محدش') + '\n';
+  t += 'لسه ما دفعوش: ' + (unpaid.length ? unpaid.join('، ') : 'محدش، الكل دفع ');
+  return t;
+}
+async function shareSheet(id) {
+  const g = store.get(id); if (!g) return;
+  toast('بيجهّز الكشف…');
+  try { await document.fonts.ready; } catch (e) {}
+  const img = buildGamayaImage(g);
+  const txt = shareText(g);
+  window.__kashfImg = img;
+  window.__kashfTxt = txt;
+  const old = document.getElementById('sheetBox'); if (old) old.remove();
+  const d = document.createElement('div');
+  d.className = 'sheet'; d.id = 'sheetBox';
+  d.innerHTML = '<div class="in"><div class="sec-t">كشف الجمعية</div>' +
+    '<img src="' + img + '" alt="كشف الجمعية">' +
+    '<button class="wa" style="margin-top:12px" onclick="waSheet()">ابعت النص على واتساب </button>' +
+    '<button class="ghost" style="margin-top:8px" onclick="dlSheet()">نزّل الصورة </button>' +
+    '<p class="mini">الواتساب بيبعت النص. لو عايز الصورة كمان، نزّلها وابعتها في الجروب.</p>' +
+    '<button class="ghost" style="margin-top:8px" onclick="closeSheet()">قفل</button></div>';
+  document.body.appendChild(d);
+}
+function waSheet() { window.open('https://wa.me/?text=' + encodeURIComponent(window.__kashfTxt || ''), '_blank'); }
+function dlSheet() {
+  const a = document.createElement('a');
+  a.download = 'كشف-الجمعية.png';
+  a.href = window.__kashfImg;
+  a.click();
+}
+function closeSheet() { const d = document.getElementById('sheetBox'); if (d) d.remove(); }
+
+const SWST = { pm: 'مستني موافقة العضو التاني', po: 'العضو التاني وافق — مستني موافقتك' };
+function swapOrgCard(g) {
+  const act = (g.swaps || []).filter(x => x.st === 'pm' || x.st === 'po');
+  return `<div class="card"><div class="sec-t">تبديل دور عضوين</div>
+    <p class="mini" style="text-align:right">التبديل بيتم من هنا. اختار العضوين، والتطبيق ينقل معاهم سجلات دفعهم زي ما هي. مفيش أي حاجة بتوصل للأعضاء.</p>
+    <select id="swA"><option value="">العضو الأول…</option>${g.members.map((m, i) => `<option value="${i}">${esc(m)} (دور ${fmt(i + 1)} · ${periodLabel(g, i)})</option>`).join('')}</select>
+    <select id="swB" style="margin-top:8px"><option value="">العضو التاني…</option>${g.members.map((m, i) => `<option value="${i}">${esc(m)} (دور ${fmt(i + 1)} · ${periodLabel(g, i)})</option>`).join('')}</select>
+    <button class="ghost" style="margin-top:8px" onclick="swapDirect('${g.id}')">نفّذ التبديل</button>
+    <div class="btnrow" style="margin-top:10px"><button class="ghost" onclick="waSelected('${g.id}','A')">كلّم الأول</button><button class="ghost" onclick="waSelected('${g.id}','B')">كلّم التاني</button></div>
+    <p class="mini">الأرقام اختيارية وبتتحفظ على موبايلك بس، مش بتتبعت للسيرفر ولا بتظهر لأي عضو.</p>
+  </div>`;
+}
+function togglePaid(id, i, mo) {
+  const g = store.get(id); if (!g) return;
+  const k = i + '_' + mo;
+  const nm = g.members[i], lbl = periodLabel(g, mo);
+  if (g.paid[k]) {
+    if (!confirm('تشيل تسجيل دفع «' + nm + '» لشهر ' + lbl + '؟')) return;
+    delete g.paid[k]; if (g.paidAt) delete g.paidAt[k];
+    if (g.payreq && g.payreq[k] && g.payreq[k].st === 'ok') g.payreq[k].st = 'pm';
+    logAdd(g, 'pay', 'المنظّم شال تسجيل دفع «' + nm + '» لشهر ' + lbl);
+  } else {
+    g.paid[k] = true; if (!g.paidAt) g.paidAt = {}; g.paidAt[k] = Date.now();
+    if (g.payreq && g.payreq[k] && g.payreq[k].st === 'pm') { g.payreq[k].st = 'ok'; g.payreq[k].ats = Date.now(); }
+    logAdd(g, 'pay', 'المنظّم سجّل دفع «' + nm + '» لشهر ' + lbl);
+  }
+  store.put(g); renderDash(id); fsPush(g);
+}
+function ackPayReq(id, k, ok) {
+  const g = store.get(id); if (!g || !g.payreq || !g.payreq[k]) return;
+  const parts = k.split('_'), i = +parts[0], mo = +parts[1], pr = g.payreq[k];
+  if (ok) {
+    g.paid[k] = true; if (!g.paidAt) g.paidAt = {}; g.paidAt[k] = Date.now();
+    pr.st = 'ok'; pr.ats = Date.now();
+    logAdd(g, 'pay', 'المنظّم أكّد دفعة «' + g.members[i] + '» — ' + periodLabel(g, mo) + (pr.n ? ' (مرجع: ' + pr.n + ')' : ''));
+  } else {
+    pr.st = 'ig';
+    logAdd(g, 'pay', 'المنظّم سجّل إن دفعة «' + g.members[i] + '» — ' + periodLabel(g, mo) + ' لسه موصلتش (لو في لبس يتكلموا مع بعض)');
+  }
+  store.put(g); renderDash(id); fsPush(g);
+  toast(ok ? 'الدفعة اتأكدت ' : 'اتسجل إنها موصلتش');
+}
+function cairoTodayYMD() { return cairoYMD(Date.now()); }
+function daysUntil(ymd) {
+  const a = cairoTodayYMD().split('-').map(Number), b = ymd.split('-').map(Number);
+  const t1 = Date.UTC(a[0], a[1] - 1, a[2]), t2 = Date.UTC(b[0], b[1] - 1, b[2]);
+  return Math.round((t2 - t1) / 86400000);
+}
+function nextDueHTML(g, cur) {
+  const n = g.members.length;
+  let p = -1;
+  for (let i = 0; i < n; i++) { if (!g.paid[i + '_' + cur]) { p = cur; break; } }
+  const due = dueYMD(g, p >= 0 ? p : cur);
+  const left = daysUntil(due);
+  const when = left > 0 ? 'باقي ' + fmt(left) + (left === 1 ? ' يوم' : (left === 2 ? ' يومين' : (left <= 10 ? ' أيام' : ' يوم'))) : (left === 0 ? 'الميعاد النهارده' : 'فات الميعاد بـ' + fmt(-left) + ' يوم');
+  return `<div class="big-left">${when}</div><div class="big-amt">${fmt(g.amount)} جنيه</div><p class="mini">الميعاد: ${ymdLabel(due)}</p>`;
+}
+function openWallet() {
+  try { window.location.href = 'tel:' + encodeURIComponent('*9#'); } catch(e) {}
+  toast('لو مفتحش الاتصال، اطلب *9# بنفسك من لوحة الأرقام');
+}
+function icsFile(id) {
+  const g = store.get(id); if (!g) return;
+  const n = g.members.length;
+  const pad = x => String(x).padStart(2, '0');
+  const stamp = () => { const d = new Date(); return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + pad(d.getUTCSeconds()) + 'Z'; };
+  let out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//gamaya//ar//', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  for (let p = 0; p < n; p++) {
+    const ymd = dueYMD(g, p).split('-');
+    out.push('BEGIN:VEVENT');
+    out.push('UID:' + g.id + '-' + p + '@gamaya');
+    out.push('DTSTAMP:' + stamp());
+    out.push('DTSTART;VALUE=DATE:' + ymd.join(''));
+    out.push('DTEND;VALUE=DATE:' + ymd.join(''));
+    out.push('SUMMARY:' + ('قسط جمعية «' + g.name + '» — ' + periodLabel(g, p) + ' (' + fmt(g.amount) + ' جنيه)'));
+    out.push('DESCRIPTION:' + ('القسط ' + fmt(g.amount) + ' جنيه · القبضة ' + fmt(g.amount * n) + ' جنيه'));
+    out.push('BEGIN:VALARM', 'TRIGGER:-P3D', 'ACTION:DISPLAY', 'DESCRIPTION:' + ('فاضل ٣ أيام على قسط جمعية «' + g.name + '»'), 'END:VALARM');
+    out.push('END:VEVENT');
+  }
+  out.push('END:VCALENDAR');
+  const blob = new Blob([out.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'gamaya-' + String(g.name || 'gamaya').replace(/[^\w\u0600-\u06FF-]/g, '') + '.ics';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  toast('ملف التقويم نزل — افتحه يدخل التقويم');
+}
+function saveWallet(id) {
+  const g = store.get(id); if (!g) return;
+  const el = document.getElementById('walletIn');
+  const v = String((el && el.value) || '').replace(/[^0-9+]/g, '');
+  g.wallet = v;
+  const tEl = document.getElementById('walletTypeIn'); if (tEl) g.walletType = tEl.value;
+  const nEl = document.getElementById('walletNameIn'); if (nEl) g.walletName = String(nEl.value || '').trim().slice(0, 60);
+  logAdd(g, 'wal', v ? 'المنظّم سجّل رقم المحفظة' : 'المنظّم شال رقم المحفظة');
+  store.put(g); renderDash(id); fsPush(g);
+  toast(v ? 'رقم المحفظة اتحفظ ' : 'الرقم اتشال');
+}
+function telMap(gid) { try { return JSON.parse(localStorage.getItem('tel_' + gid) || '{}'); } catch(e) { return {}; } }
+function telSave(gid, m) { localStorage.setItem('tel_' + gid, JSON.stringify(m || telMap(gid))); }
+function telGet(gid, name) { return telMap(gid)[name] || ''; }
+function telSet(gid, name, val) { const m = telMap(gid); const d = normWa(val); if (d) m[name] = d; else delete m[name]; telSave(gid, m); }
+/* دفتر أرقام منفصل: مستند لوحده بكود عشوائي، الكود على جهاز المنظّم بس */
+function tbId(gid) { let v = localStorage.getItem('tb_' + gid); if (!v) { v = 't' + rnd(31); localStorage.setItem('tb_' + gid, v); } return v; }
+async function tbPush(gid) {
+  const g = store.get(gid) || VIEWG; if (!g) return false;
+  try {
+    const a = await fsEnsureAuth();
+    const id = tbId(gid);
+    const payload = { t: 'tel', g: gid, n: g.name || '', m: telMap(gid), at: Date.now() };
+    if (!g.k) g.k = newKey();
+    const blob = await encData(g.k, payload);
+    const r = await fetch('https://firestore.googleapis.com/v1/projects/hekayet-hobna/databases/(default)/documents/gamaya/' + id, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.idToken },
+      body: JSON.stringify({ fields: { owner: { stringValue: a.uid }, data: { stringValue: blob } } })
+    });
+    return r.ok;
+  } catch(e) { return false; }
+}
+function tbLink(gid) {
+  const g0 = store.get(gid) || {};
+  const u = location.href.split('#')[0].split('?')[0] + '#t=' + tbId(gid) + (g0.k ? '.' + g0.k : '');
+  copy(u, 'لينك دفتر الأرقام اتنسخ ');
+  toast('لينك الدفتر اتنسخ — احفظه عندك');
+}
+async function tbSaveNow(gid) {
+  const ok = await tbPush(gid);
+  toast(ok ? 'دفتر الأرقام اتحفظ ' : 'مقدرتش أحفظ الدفتر — جرب تاني');
+}
+function telRow(gid, name) {
+  const num = telGet(gid, name);
+  if (!num) return '';
+  return `<div class="mini" style="margin-top:4px;direction:ltr;text-align:right">${esc(num)}</div>
+    <button class="ghost" style="margin-top:6px" onclick="waTo('${gid}', this.dataset.n)">كلمه</button>`;
+}
+function askTel(gid, name) {
+  const cur = telGet(gid, name);
+  const v = prompt('رقم موبايل «' + name + '» (اختياري — بيتحفظ في دفتر أرقامك)', cur || '');
+  if (v === null) return;
+  telSet(gid, name, v);
+  tbPush(gid);
+  renderDash(gid);
+  toast(v.trim() ? 'الرقم اتحفظ في دفتر أرقامك ' : 'الرقم اتشال');
+}
+function waTo(gid, name, kind) {
+  const g = store.get(gid); if (!g) return;
+  const num = telGet(gid, name);
+  if (!num) { toast('مفيش رقم لـ«' + name + '» — سجله الأول'); return; }
+  let msg = '';
+  if (kind === 'swap') {
+    const a = document.getElementById('swA'), b = document.getElementById('swB');
+    const ia = parseInt(a && a.value, 10), ib = parseInt(b && b.value, 10);
+    const other = (!isNaN(ia) && g.members[ia] !== name) ? ia : ib;
+    msg = 'السلام عليكم ' + name + '، بخصوص جمعية «' + g.name + '»: ممكن نبدّل الأدوار' +
+      ((!isNaN(other) && g.members[other]) ? (' بينك وبين ' + g.members[other]) : '') + '؟';
+  } else {
+    msg = 'السلام عليكم ' + name + '، بخصوص جمعية «' + g.name + '».';
+  }
+  window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(msg), '_blank');
+}
+function normWa(v) {
+  let d = String(v || '').replace(/[^0-9]/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.startsWith('0')) d = '20' + d.slice(1);
+  if (d.length === 10 && d.startsWith('1')) d = '20' + d;
+  return d;
+}
+function saveWa(id) {
+  const g = store.get(id); if (!g) return;
+  const el = document.getElementById('waIn');
+  const d = normWa(el && el.value);
+  if (d && (d.length < 10 || d.length > 15)) { toast('الرقم مش مظبوط — اكتبه بالكود الدولي'); return; }
+  g.wa = d;
+  logAdd(g, 'wa', d ? 'المنظّم سجّل رقم واتساب للطلبات' : 'المنظّم شال رقم الواتساب');
+  store.put(g); renderDash(id); fsPush(g);
+  toast(d ? 'الرقم اتحفظ ' : 'الرقم اتشال');
+}
+function notifyOrg(gid) {
+  const g = store.get(gid); if (!g) return;
+  if (!g.wa) { toast('المنظّم لسه مسجلش رقمه'); return; }
+  const me = localStorage.getItem('me_' + gid) || '';
+  if (!me) { toast('اختار اسمك الأول'); return; }
+  const sel = document.getElementById('swWith');
+  let w = sel ? parseInt(sel.value, 10) : NaN;
+  const meIdx = g.members.indexOf(me);
+  let msg = 'السلام عليكم، أنا ' + me + ' من جمعية «' + g.name + '».';
+  if (meIdx >= 0) msg += ' دوري ' + periodLabel(g, meIdx) + '.';
+  if (!isNaN(w) && g.members[w]) msg += ' عايز أبدّل دوري مع ' + g.members[w] + ' (' + periodLabel(g, w) + ').';
+  else msg += ' عايز أبدّل دوري.';
+  msg += ' ممكن؟';
+  window.open('https://wa.me/' + g.wa + '?text=' + encodeURIComponent(msg), '_blank');
+}
+async function rotateLink(id) {
+  const g = store.get(id); if (!g) return;
+  if (!confirm('لو غيّرت اللينك، اللينك القديم يتقفل فورًا واللي معاه ميشوفش حاجة. تحب نكمل؟')) return;
+  g.k = newKey();
+  logAdd(g, 'shr', 'المنظّم غيّر لينك المشاركة — اللينك القديم اتقفل');
+  store.put(g);
+  const ok = await fsPush(g);
+  renderDash(id);
+  if (!ok) { toast('مقدرتش أرفع التحديث — جرب تاني'); return; }
+  try { copy(await viewUrl(g), 'اللينك الجديد اتنسخ '); } catch(e) {}
+  toast('اللينك القديم اتقفل — ابعت اللينك الجديد');
+}
+function toggleShare(id, close) {
+  const g = store.get(id); if (!g) return;
+  if (close && !confirm('تقفل لينك العرض؟ الأعضاء مش هيشوفوا الجمعية من اللينك. الجمعية على موبايلك زي ما هي.')) return;
+  g.shareClosed = !!close;
+  logAdd(g, 'shr', close ? 'المنظّم قفل لينك العرض' : 'المنظّم فتح لينك العرض تاني');
+  store.put(g); renderDash(id); fsPush(g);
+  toast(close ? 'لينك العرض اتقفل' : 'لينك العرض رجع شغال ');
+}
+async function wipeServerCopy(id) {
+  const g = store.get(id); if (!g) return;
+  if (!confirm('هتقفل اللينك وتشيل نسخة الجمعية من سيرفر جوجل خالص. البيانات على موبايلك بتفضل. تمام؟')) return;
+  g.shareClosed = true;
+  logAdd(g, 'shr', 'المنظّم قفل اللينك وشال نسخة السيرفر');
+  store.put(g); renderDash(id);
+  try { await fsDelete(id); } catch(e) {}
+  toast('اتشالت من السيرفر، واللينك اتقفل');
+}
+function markPreDone(id) {
+  const g = store.get(id); if (!g) return;
+  const n = g.members.length;
+  const el = document.getElementById('preDoneIn');
+  let k = parseInt((el && el.value) || '0', 10); if (!(k >= 0)) k = 0; if (k > n) k = n;
+  const curDone = Object.keys(g.collected || {}).length;
+  if (k === curDone) { toast('مفيش تغيير'); return; }
+  if (!confirm('هنسجل إن ' + fmt(k) + ' من ' + fmt(n) + ' أدوار اتقبضت. تمام؟')) return;
+  g.collected = g.collected || {}; g.collectedAt = g.collectedAt || {};
+  for (let i = 0; i < n; i++) {
+    if (i < k) { g.collected[i] = true; if (!g.collectedAt[i]) g.collectedAt[i] = Date.now(); }
+    else { delete g.collected[i]; delete g.collectedAt[i]; }
+  }
+  logAdd(g, 'rcv', 'المنظّم سجّل إن ' + fmt(k) + ' أدوار اتقبضت قبل كده');
+  store.put(g); renderDash(id); fsPush(g);
+  toast('اتسجل ');
+}
+function markCollected(id, i) {
+  const g = store.get(id); if (!g) return;
+  const nm = g.members[i], lbl = periodLabel(g, i);
+  if (g.collected[i]) {
+    if (!confirm('تشيل تسجيل إن «' + nm + '» قبض ' + lbl + '؟')) return;
+    delete g.collected[i]; if (g.collectedAt) delete g.collectedAt[i];
+    logAdd(g, 'rcv', 'المنظّم شال تسجيل قبض «' + nm + '» لشهر ' + lbl);
+    store.put(g); renderDash(id); fsPush(g);
+    toast('اتشال تسجيل القبض، ورجع زي الأول');
+    return;
+  }
+  g.collected[i] = true;
+  g.collectedAt = g.collectedAt || {};
+  g.collectedAt[i] = Date.now();
+  logAdd(g, 'rcv', 'المنظّم سجّل إن «' + nm + '» قبض ' + lbl);
+  store.put(g); renderDash(id); fsPush(g);
+  toast('اتسجل إنه قبض ');
+}
+function delGamaya(id) {
+  if (!confirm('متأكد إنك عاوز تمسح الجمعية دي؟')) return;
+  store.del(id); fsDelete(id); location.hash = '';
+}
+async function viewUrl(g) {
+  const u = new URL(location.href.split('#')[0].split('?')[0]);
+  if (g.id === 'demo') { u.hash = '#v=' + enc(g); return u.toString(); }
+  if (!g.k) g.k = newKey();
+  await fsPush(g);
+  u.hash = '#v=' + g.id + '.' + g.k;
+  return u.toString();
+}
+async function shareView(id) {
+  const g = store.get(id); if (!g) return;
+  toast('بيجهّز اللينك...');
+  copy(await viewUrl(g), 'لينك المشاهدة اتنسخ ابعته للأعضاء');
+}
+async function shareWhatsApp(id) {
+  const g = store.get(id); if (!g) return;
+  toast('بيجهّز رسالة الواتساب...');
+  const link = await viewUrl(g);
+  const msg = 'السلام عليكم \nدي صفحة جمعية «' + g.name + '» \nهتلاقي فيها ترتيب الأدوار ومين دفع ومين لسه، وبتتحدث لوحدها أول بأول:\n' + link;
+  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+}
+function remindUnpaid(id) {
+  const g = store.get(id); if (!g) return;
+  const n = g.members.length;
+  let cur = curPeriod(g);
+  if (cur < 0) cur = 0; if (cur > n - 1) cur = n - 1;
+  const curLbl = periodLabel(g, cur);
+  const unpaid = g.members.filter((_, i) => !g.paid[i + '_' + cur]);
+  if (!unpaid.length) { toast('كل الأعضاء دفعوا ' + curLbl + ' '); return; }
+  const pot = g.amount * n, dd = dueDayOf(g);
+  const todayD = parseInt(cairoYMD(Date.now()).slice(8, 10), 10) || 1;
+  const whenLine = todayD <= dd
+    ? 'الميعاد يوم ' + fmt(dd) + ' من الشهر، واللي لسه ما دفعش يا ريت يخلص.'
+    : 'الميعاد كان يوم ' + fmt(dd) + '، واللي لسه ما دفعش يا ريت يخلص.';
+  const msg = 'فاكرين جمعية «' + g.name + '»؟\n' + curLbl + ' الدور على ' + g.members[cur] + ' والقبضة ' + fmt(pot) + ' جنيه.\n' +
+    whenLine + '\nاللي دفع شكرًا واللي لسه ما دفعش: ' + unpaid.join('، ') + '.';
+  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+}
+function archiveGamaya(id, on) {
+  const g = store.get(id); if (!g) return;
+  g.archived = !!on; store.put(g); fsPush(g);
+  toast(on ? 'اتنقلت للأرشيف ' : 'رجعت لجمعياتك ');
+  if (on) location.hash = ''; else renderDash(id);
+}
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function buildGamayaImage(g) {
+  const n = g.members.length;
+  let cur = curPeriod(g);
+  if (cur < 0) cur = 0; if (cur > n - 1) cur = n - 1;
+  const W = 760, pad = 36, rowH = 60;
+  const headH = 238, footH = 60;
+  const monthX = W * 0.36;
+  const H = headH + n * rowH + footH;
+  const cv = document.createElement('canvas');
+  const sc = 2;
+  cv.width = W * sc; cv.height = H * sc;
+  const ctx = cv.getContext('2d');
+  ctx.scale(sc, sc);
+  ctx.direction = 'rtl';
+  const bgGrad = ctx.createLinearGradient(0, 0, W, H); bgGrad.addColorStop(0,'#f6eeda'); bgGrad.addColorStop(.55,'#f6eeda'); bgGrad.addColorStop(1,'#f6eeda'); ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+  const fitFont = (txt, maxW, weight, sizes) => {
+    for (const sz of sizes) { const f = weight + ' ' + sz + 'px sans-serif'; ctx.font = f; if (ctx.measureText(txt).width <= maxW) return f; }
+    return weight + ' ' + sizes[sizes.length - 1] + 'px sans-serif';
+  };
+  const clip = (txt, maxW, font) => {
+    ctx.font = font;
+    if (ctx.measureText(txt).width <= maxW) return txt;
+    let t = txt;
+    while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+    return t + '…';
+  };
+  ctx.fillStyle = '#20365a';
+  ctx.textAlign = 'center';
+  ctx.font = fitFont(' ' + g.name, W - 2 * pad, '800', [34, 30, 26, 23]);
+  ctx.fillText(' ' + g.name, W / 2, 56);
+  ctx.fillStyle = '#6f6552';
+  ctx.font = fitFont('جمعية ' + fmt(n) + ' أعضاء · القسط ' + fmt(g.amount) + ' جنيه · القبضة ' + fmt(g.amount * n) + ' جنيه', W - 2 * pad, '400', [20, 18]);
+  ctx.fillText('جمعية ' + fmt(n) + ' أعضاء · القسط ' + fmt(g.amount) + ' جنيه · القبضة ' + fmt(g.amount * n) + ' جنيه', W / 2, 96);
+  const paidN = g.members.filter((_, i) => g.paid[i + '_' + cur]).length;
+  const sum = periodLabel(g, cur) + ' · دفع ' + fmt(paidN) + ' من ' + fmt(n);
+  ctx.fillStyle = '#20365a';
+  ctx.font = fitFont(sum, W - 2 * pad, '800', [21, 19, 18]);
+  ctx.fillText(sum, W / 2, 136);
+  const who = 'اللي هيقبض: ' + g.members[cur];
+  const whoFont = fitFont(who, W - 2 * pad, '800', [26, 24, 22, 20]);
+  ctx.fillStyle = '#20365a';
+  ctx.font = whoFont;
+  ctx.fillText(clip(who, W - 2 * pad, whoFont), W / 2, 178);
+  ctx.fillStyle = '#6f6552';
+  ctx.font = '400 15px sans-serif';
+  ctx.fillText('كل ' + FREQ[freqOf(g)].word + ' · بدأت ' + periodLabel(g, 0), W / 2, 210);
+  const y0 = headH;
+  ctx.font = '600 17px sans-serif';
+  ctx.fillStyle = '#20365a';
+  ctx.textAlign = 'right'; ctx.fillText('العضو', W - pad, y0);
+  ctx.textAlign = 'center'; ctx.fillText('الشهر', monthX, y0);
+  ctx.textAlign = 'left'; ctx.fillText('الحالة', pad, y0);
+  ctx.strokeStyle = 'rgba(164,19,60,.4)';
+  ctx.beginPath(); ctx.moveTo(pad, y0 + 14); ctx.lineTo(W - pad, y0 + 14); ctx.stroke();
+  g.members.forEach((m, i) => {
+    const y = y0 + 14 + (i + 1) * rowH - 14;
+    const isCur = i === cur, done = !!g.collected[i];
+    if (isCur) {
+      ctx.fillStyle = 'rgba(6,214,160,.18)';
+      roundRect(ctx, pad - 12, y - 26, W - 2 * pad + 24, rowH - 10, 12); ctx.fill();
+    }
+    ctx.textAlign = 'right';
+    const nameFont = (isCur ? '800' : '400') + ' 21px sans-serif';
+    const nameMax = W - pad - (monthX + 82);
+    ctx.font = nameFont;
+    ctx.fillStyle = done ? '#b3352f' : (isCur ? '#20365a' : '#23324a');
+    ctx.fillText(clip(m, nameMax, nameFont), W - pad, y);
+    ctx.textAlign = 'center';
+    ctx.font = '700 23px sans-serif';
+    ctx.fillStyle = done ? '#20365a' : (isCur ? '#20365a' : '#6f6552');
+    ctx.fillText(periodLabel(g, i), monthX, y);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = done ? '#b3352f' : (isCur ? '#20365a' : '#6f6552');
+    ctx.font = '600 18px sans-serif';
+    ctx.fillText(done ? 'قبض ' : (isCur ? 'عليه الدور' : 'لسه'), pad, y);
+  });
+  ctx.textAlign = 'center';
+  ctx.font = '400 14px sans-serif';
+  ctx.fillStyle = '#6f6552';
+  ctx.fillText('من تطبيق حاسبة الجمعية ', W / 2, H - 24);
+  return cv.toDataURL('image/png');
+}
+async function exportImage(id) {
+  const g = store.get(id); if (!g) return;
+  toast('بيجهّز الصورة...');
+  try { await document.fonts.ready; } catch(e) {}
+  const a = document.createElement('a');
+  a.download = (g.name || 'gamaya') + '.png';
+  a.href = buildGamayaImage(g);
+  a.click();
+  toast('الصورة نزلت ');
+}
+
+/* ---------- Read-only member view ---------- */
+let viewPoll = null;
+function renderView(seg) {
+  if (viewPoll) { clearInterval(viewPoll); viewPoll = null; }
+  if (seg.startsWith('eyJ')) {
+    let g; try { g = dec(seg); } catch(e) { $('#app').innerHTML = '<p class="note">اللينك ده مش شغال.</p>'; return; }
+    paintView(g, false);
+    return;
+  }
+  // Live view from shared storage
+  $('#app').innerHTML = '<p class="note" style="margin-top:60px">بيفتح الجمعية...</p>';
+  let lastJson = '';
+  const dot = seg.indexOf('.');
+  const vid = dot > 0 ? seg.slice(0, dot) : seg;
+  const vkey = dot > 0 ? seg.slice(dot + 1) : '';
+  const load = async () => {
+    if (location.hash !== '#v=' + seg) return;
+    let g = null;
+    try { g = await fsGet(vid, vkey); } catch(e) {}
+    if (g === 'locked') {
+      if (viewPoll) { clearInterval(viewPoll); viewPoll = null; }
+      $('#app').innerHTML = '<p class="note" style="margin-top:60px">اللينك ده ناقص أو اتقفل.<br>اطلب من المنظّم لينك جديد.</p>';
+      return;
+    }
+    if (g === 'notfound') {
+      if (viewPoll) { clearInterval(viewPoll); viewPoll = null; }
+      $('#app').innerHTML = '<p class="note" style="margin-top:60px">الجمعية دي مش موجودة.<br>يمكن اللينك اتبعت ناقص، أو المنظّم مسحها.</p>';
+      return;
+    }
+    if (!g) {
+      if (!lastJson) $('#app').innerHTML = '<p class="note" style="margin-top:60px">مش قادر يوصل للجمعية دلوقتي.<br>اتأكد من النت وجرب تاني.</p>';
+      return;
+    }
+    if (g.shareClosed) {
+      if (viewPoll) { clearInterval(viewPoll); viewPoll = null; }
+      $('#app').innerHTML = '<p class="note" style="margin-top:60px">اللينك ده اتقفل.<br>صاحب الجمعية وقف المشاركة.</p>';
+      return;
+    }
+    const j = JSON.stringify(g);
+    if (j !== lastJson) { lastJson = j; paintView(g, true); }
+  };
+  load();
+  viewPoll = setInterval(load, 15000);
+}
+function paintView(g, live) {
+  if (g && g.shareClosed) { $('#app').innerHTML = '<p class="note" style="margin-top:60px">اللينك ده اتقفل.<br>صاحب الجمعية وقف المشاركة.</p>'; return; }
+  if (!g || !Array.isArray(g.members) || g.members.length < 1 || g.members.length > 200) { $('#app').innerHTML = '<p class="note" style="margin-top:60px">اللينك ده مش شغال.</p>'; return; }
+  g.id = String(g.id || '').replace(/[^A-Za-z0-9_-]/g, '');
+  g.members = g.members.map(x => String(x).slice(0, 60));
+  g.name = String(g.name || '').slice(0, 80);
+  g.paid = g.paid || {}; g.collected = g.collected || {};
+  g.log = Array.isArray(g.log) ? g.log.slice(-250).map(e => ({ ts: +e.ts || 0, k: String(e.k || ''), x: String(e.x || '').slice(0, 240) })) : [];
+  g.swaps = Array.isArray(g.swaps) ? g.swaps.filter(x => x && typeof x.id === 'string').map(x => ({ id: String(x.id).replace(/[^A-Za-z0-9_-]/g, ''), a: +x.a, b: +x.b, an: String(x.an || '').slice(0, 60), bn: String(x.bn || '').slice(0, 60), st: String(x.st || ''), ts: +x.ts || 0 })) : [];
+  g.inbox = Array.isArray(g.inbox) ? g.inbox.filter(e => e && typeof e.id === 'string').slice(-300).map(e => ({ id: String(e.id).replace(/[^A-Za-z0-9_-]/g, ''), ts: +e.ts || 0, t: String(e.t || ''), i: e.i, j: e.j, v: e.v, p: e.p, s: String(e.s || '').replace(/[^A-Za-z0-9_-]/g, ''), k: e.k, r: String(e.r || '').replace(/[^A-Za-z0-9_:-]/g, '').slice(0, 80), n: String(e.n || '').slice(0, 80), d: String(e.d || '').replace(/[^A-Za-z0-9_-]/g, ''), x: String(e.x || '').slice(0, 80) })) : [];
+  g.disputes = Array.isArray(g.disputes) ? g.disputes.filter(d => d && typeof d.id === 'string').slice(-40).map(d => ({ id: String(d.id).replace(/[^A-Za-z0-9_-]/g, ''), r: String(d.r || '').replace(/[^A-Za-z0-9_:-]/g, '').slice(0, 80), by: +d.by, n: String(d.n || '').slice(0, 80), st: d.st === 'cl' ? 'cl' : 'op', ts: +d.ts || 0, dec: d.dec === 'accept' ? 'accept' : (d.dec === 'keep' ? 'keep' : ''), })) : [];
+  g.payreq = g.payreq && typeof g.payreq === 'object' ? Object.fromEntries(Object.entries(g.payreq).slice(0, 150).map(([k, v]) => [String(k).replace(/[^0-9_]/g, '').slice(0, 9), { n: String((v || {}).n || '').slice(0, 80), ts: +(v || {}).ts || 0, ats: +(v || {}).ats || 0, st: String((v || {}).st || 'pm').slice(0, 4) }])) : {};
+  g.rcvd = g.rcvd && typeof g.rcvd === 'object' ? Object.fromEntries(Object.entries(g.rcvd).slice(0, 250).map(([k, v]) => [String(parseInt(k) || 0), +v || 0])) : {};
+  g.collectedAt = g.collectedAt && typeof g.collectedAt === 'object' ? Object.fromEntries(Object.entries(g.collectedAt).slice(0, 250).map(([k, v]) => [String(parseInt(k) || 0), +v || 0])) : {};
+  g.proc = g.proc && typeof g.proc === 'object' ? g.proc : {};
+  VIEWG = g;
+  const c = live ? deriveView(g) : g;
+  const n = g.members.length;
+  let cur = curPeriod(g);
+  if (cur < 0) cur = 0; if (cur > n - 1) cur = n - 1;
+  const curLbl = periodLabel(g, cur);
+  const remaining = n - cur - 1;
+  const meName = localStorage.getItem('me_' + g.id) || '';
+  const meIdx = c.members.indexOf(meName);
+  const pend = (c.swaps || []).filter(x => x.st === 'pm' || x.st === 'po');
+  const others = c.members.map((m, i) => i).filter(i => i !== meIdx && !c.collected[i]);
+  $('#app').innerHTML = `
+    <header><div class="coin"></div><h1>${esc(g.name)}</h1>
+    <p><span style="white-space:nowrap">جمعية ${fmt(n)} أعضاء</span> · <span style="white-space:nowrap">القسط ${fmt(g.amount)} جنيه</span> · <span style="white-space:nowrap">القبضة ${fmt(g.amount * n)} جنيه</span></p></header>
+    <div class="card turn-card c-strong">
+      <div class="lbl" style="color:#7a4a45;font-size:16px">الدور دلوقتي على</div>
+      <div class="who">${esc(g.members[cur])}</div>
+      <div class="when">${curLbl} · ${remaining === 0 ? 'آخر دور' : (remaining === 1 ? 'فاضل دور واحد' : (remaining === 2 ? 'فاضل دوران' : (remaining <= 10 ? 'فاضل ' + fmt(remaining) + ' أدوار' : 'فاضل ' + fmt(remaining) + ' دور')))}</div>
+      ${g.collected[cur] ? '<div class="mini">القبضة اتسلمت </div>' : ''}
+    </div>
+    <div class="card c-neutral">
+      <div class="sec-t">حسابك في الجمعية</div>
+      ${meIdx >= 0 ? `
+      <div class="row"><span>هتقبض إمتى؟</span><b>${periodLabel(g, meIdx)}</b></div>
+      <div class="row"><span>عليك تدفع كام؟</span><b>${fmt(g.amount)} جنيه</b></div>
+      <div class="row"><span>دفعت القسط؟</span><b>${g.paid[meIdx + '_' + cur] ? 'دفعت ' : 'لسه ما دفعتش'}</b></div>
+      <div class="row" style="display:block"><span>اتقبض كام دور لحد دلوقتي؟</span><b style="display:block;margin-top:2px">${fmt(cur + 1)} من ${fmt(n)} أدوار — الدور الحالي على ${esc(g.members[cur])}</b></div>` : `<p class="mini">اختار اسمك تحت مرة واحدة عشان تشوف دورك.</p>`}
+    </div>
+    ${live && meIdx >= 0 ? `<div class="card c-neutral">
+      <div class="sec-t">رقمك (اختياري)</div>
+      <p class="mini" style="text-align:right">لو حبيت، اكتب رقم موبايلك مرة واحدة. بيتحفظ على موبايلك. لو عايز المنظّم يبقى معاه، ابعتهوله على واتسابه من الزرار اللي تحت — مش بيتبعت لأي حد تاني ولا بيتحفظ مع بيانات الجمعية.</p>
+      <input id="myTelIn" inputmode="tel" placeholder="01xxxxxxxxx" value="${esc(myTel(g.id))}">
+      <button class="ghost" style="margin-top:10px" onclick="myTelSave('${g.id}')">احفظ رقمي</button>
+      <button class="ghost" style="margin-top:10px" onclick="myTelToOrg('${g.id}')">ابعته للمنظّم على واتساب</button>
+    </div>` : ''}
+    <div class="card c-neutral">
+      <label>ترتيب الأدوار</label>
+      ${g.members.map((m, i) => `
+        <div class="member ro ${i === cur ? 'now' : ''}">
+          <span class="nm">${esc(m)}${i === meIdx ? ' <span class="tag">إنت</span>' : ''}</span>
+          <span class="mo">${periodLabel(g, i)}</span>
+          ${i === cur ? '<span class="badge now">عليه الدور</span>' : ''}
+        </div>`).join('')}
+      <p class="mini">ده ترتيب الأدوار بس. اللي دفع واللي لسه بيسجله المنظّم في دفتره.</p>
+    </div>
+    ${ruleCard(g)}
+    ${live ? `
+    ${g.wallet ? `<div class="card c-sky">
+      <div class="sec-t">تدفع على المحفظة</div>
+      <div class="mini" style="text-align:center;font-weight:800;font-size:17px;color:#7a4a45">${esc(g.walletType || 'فودافون كاش')}${g.walletName ? ' · ' + esc(g.walletName) : ''}</div>
+      <div class="big-wallet">${esc(g.wallet)}</div>
+      <button class="ghost" style="margin-top:8px" onclick="copy('${esc(g.wallet)}','الرقم اتنسخ ')">انسخ الرقم</button>
+      <button style="margin-top:10px" onclick="openWallet()">افتح المحفظة</button>
+      <p class="mini">التطبيق مش بيمسك فلوس. إنت بتحوّل من موبايلك بنفسك، والمنظّم بيأكد إن الفلوس وصلت.</p>
+    </div>` : ''}
+    <div class="card c-green">
+      <div class="sec-t">الميعاد الجاي</div>
+      ${nextDueHTML(g, cur)}
+      <button class="ghost" style="margin-top:10px" onclick="icsFile('${g.id}')">فكّرني — نزّل مواعيد الشهور</button>
+      <p class="mini">بينزل ملف تقويم على موبايلك، تفتحه فيدخل التقويم بضغطة، وفيه تنبيه قبل الميعاد بـ٣ أيام.</p>
+    </div>
+    <div class="card c-purple"><div class="sec-t">تبديل دوري</div>
+      <p class="mini" style="text-align:right">لو عاوز تغيّر دورك، كلّم المنظّم وهو اللي يتفق مع الطرف التاني وينفّذ التبديل. مفيش أي تواصل بينك وبين أي عضو تاني من التطبيق.</p>
+      <button class="ghost" style="margin-top:8px" onclick="notifyOrg('${g.id}')">كلّم المنظّم على واتساب</button>
+    </div>
+    <div class="card c-honey"><div class="sec-t">طلباتي </div>
+      ${meName ? `<div class="row"><span>إنت</span><b>${esc(meName)}</b></div><button class="ghost" style="margin-top:8px" onclick="forgetMe('${g.id}')">مش إنت؟ غيّر الاسم</button>` : `<label>اختار اسمك — مرة واحدة بس</label>
+      <select id="meSel" onchange="setMe('${g.id}')"><option value="">اختار اسمك…</option>${g.members.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('')}</select>
+      <p class="mini">هيفضل محفوظ على موبايلك، ومش هيتسأل تاني.</p>`}
+      ${meIdx >= 0 ? `
+      ${paySelfCard(c, meIdx, cur)}
+      <button class="ghost" style="margin-top:10px" onclick="notifyOrg('${g.id}')">كلّم المنظّم على واتساب</button>
+      <div style="height:14px"></div>
+      <button class="ghost" onclick="needTime('${g.id}')">محتاج مهلة في الدفع </button>
+      <p class="mini">«محتاج مهلة» بتوصل للمنظّم لوحده، ومش بتظهر لحد تاني. مفيش حاجة بتتغير في ترتيبك.</p>` : '<p class="mini">اختار اسمك الأول عشان تسجّل دفعتك أو استلامك، أو تطلب تبديل أو مهلة.</p>'}
+    </div>` : ''}
+    ${live ? dispViewCard(c, g, meIdx) + dispForm(c, meIdx, cur) : ''}
+    ${logCard(live ? c : g, '', true)}
+    <p class="note">الصفحة دي بتوريك حسابك، والأزرار اللي فيها بتبلّغ طلبك للمنظّم. القرار والتسجيل في الآخر بإيد المنظّم.${live ? '<br>بتتحدّث لوحدها كل شوية.' : ''}</p>`;
+}
+
+let VIEWG = null;
+function deriveView(g) {
+  const c = JSON.parse(JSON.stringify(g));
+  let loc = []; try { loc = JSON.parse(localStorage.getItem('lev_' + g.id) || '[]'); } catch(e) {}
+  const have = {}; (g.inbox || []).forEach(e => have[e.id] = 1);
+  loc = loc.filter(e => e && !have[e.id] && !g.proc[e.id] && Date.now() - e.ts < 86400000);
+  localStorage.setItem('lev_' + g.id, JSON.stringify(loc));
+  (g.inbox || []).concat(loc).sort((a, b) => a.ts - b.ts).forEach(e => applyEvent(c, e));
+  return c;
+}
+function myTel(gid) { return localStorage.getItem('mytel_' + gid) || ''; }
+function myTelSave(gid) {
+  const el = document.getElementById('myTelIn');
+  const v = String((el && el.value) || '').replace(/[^0-9+]/g, '').slice(0, 20);
+  if (v) localStorage.setItem('mytel_' + gid, v); else localStorage.removeItem('mytel_' + gid);
+  if (VIEWG) paintView(VIEWG, true);
+  toast(v ? 'رقمك اتحفظ على موبايلك ' : 'الرقم اتشال');
+}
+function myTelToOrg(gid) {
+  const g = VIEWG || store.get(gid); if (!g) return;
+  if (!g.wa) { toast('المنظّم لسه مسجلش رقمه'); return; }
+  const me = localStorage.getItem('me_' + gid) || '';
+  if (!me) { toast('اختار اسمك الأول'); return; }
+  const raw = myTel(gid);
+  if (!raw) { toast('اكتب رقمك واحفظه الأول'); return; }
+  const num = normWa(raw);
+  if (!num || num.length < 10) { toast('الرقم مش مظبوط — اكتبه بالكود الدولي'); return; }
+  const msg = 'السلام عليكم، أنا ' + me + ' من جمعية «' + g.name + '». رقمي: ' + num;
+  window.open('https://wa.me/' + g.wa + '?text=' + encodeURIComponent(msg), '_blank');
+}
+function forgetMe(gid) { localStorage.removeItem('me_' + gid); if (VIEWG) paintView(VIEWG, true); }
+function setMe(gid) { const v = $('#meSel').value; if (v) localStorage.setItem('me_' + gid, v); else localStorage.removeItem('me_' + gid); if (VIEWG) paintView(VIEWG, true); }
+async function evSend(gid, member, local) {
+  const token = 'e' + rnd(30);
+  const r = await fetch('https://firestore.googleapis.com/v1/projects/hekayet-hobna/databases/(default)/documents/gamaya_subs', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ fields: { gamayaId: {stringValue: gid}, token: {stringValue: token}, member: {stringValue: member} } })
+  });
+  if (!r.ok) throw new Error('ev ' + r.status);
+  if (local) {
+    let loc = []; try { loc = JSON.parse(localStorage.getItem('lev_' + gid) || '[]'); } catch(e) {}
+    loc.push(Object.assign({ id: token, ts: Date.now() }, local));
+    localStorage.setItem('lev_' + gid, JSON.stringify(loc));
+  }
+  return token;
+}
+function meIndex(gid) { if (!VIEWG) return -1; return VIEWG.members.indexOf(localStorage.getItem('me_' + gid) || ''); }
+function paySelfCard(c, me, cur) {
+  if (me < 0) return '';
+  const k = me + '_' + cur, pr = c.payreq && c.payreq[k], curLbl = periodLabel(c, cur);
+  let h = '';
+  if (c.paid[k]) h += `<p class="mini" style="text-align:right;margin-bottom:10px">دفعتك لـ${curLbl} متسجلة ${pr && pr.n ? ' — مرجعك: ' + esc(pr.n) : ''}</p>`;
+  else if (pr && pr.st === 'pm') h += `<p class="mini" style="text-align:right;margin-bottom:10px">سجّلت إنك دفعت ${curLbl}${pr.n ? ' (مرجعك: ' + esc(pr.n) + ')' : ''} — مستني تأكيد المنظّم </p>`;
+  else h += `<label>دفعت قسط ${curLbl}؟ سجّله للمنظّم</label>
+    <input type="text" id="prRef" maxlength="25" placeholder="رقم مرجعي (إنستا باي / فودافون كاش) — اختياري">
+    <button class="ghost" onclick="sendPaid('${c.id}')">سجّل إني دفعت </button>
+    <p class="mini">المنظّم هيراجع ويأكد. لو دفعت كاش، سيب الخانة فاضية.</p>`;
+  if (me <= cur && !(c.rcvd && c.rcvd[me])) h += `<button style="margin-top:10px" onclick="sendRcvd('${c.id}')">استلمت قبضتي </button>`;
+  else if (c.rcvd && c.rcvd[me]) h += `<p class="mini" style="margin-top:8px">استلامك للقبضة متسجل (${tsDate(c.rcvd[me])})</p>`;
+  return h + '<div style="height:14px"></div>';
+}
+async function sendPaid(gid) {
+  const g = VIEWG; if (!g) return; const c = deriveView(g), me = meIndex(gid);
+  if (me < 0) { toast('اختار اسمك الأول'); return; }
+  let cur = curPeriod(g); if (cur < 0) cur = 0; if (cur > g.members.length - 1) cur = g.members.length - 1;
+  const k = me + '_' + cur;
+  if (c.paid[k]) { toast('دفعتك متسجلة بالفعل '); return; }
+  if (c.payreq && c.payreq[k] && c.payreq[k].st === 'pm') { toast('طلبك مستني تأكيد المنظّم بالفعل'); return; }
+  const refEl = $('#prRef'), ref = ((refEl && refEl.value) || '').trim().slice(0, 25);
+  const pre = 'E|pr|' + me + '|' + cur + '|', nf = noteFit(ref, pre.length);
+  try { await evSend(gid, pre + nf[1], { t: 'pr', i: me, p: cur, n: nf[0] }); toast('اتبعت للمنظّم مستني تأكيده'); paintView(g, true); }
+  catch (e) { toast('حصلت مشكلة — جرب تاني'); }
+}
+async function sendRcvd(gid) {
+  const g = VIEWG; if (!g) return; const me = meIndex(gid);
+  if (me < 0) { toast('اختار اسمك الأول'); return; }
+  try { await evSend(gid, 'E|rc|' + me, { t: 'rc', i: me }); toast('استلامك اتسجل '); paintView(g, true); }
+  catch (e) { toast('حصلت مشكلة — جرب تاني'); }
+}
+async function needTime(gid) {
+  const g = VIEWG; if (!g) return; const me = meIndex(gid); if (me < 0) { toast('اختار اسمك الأول'); return; }
+  let cur = curPeriod(g); if (cur < 0) cur = 0; if (cur > g.members.length - 1) cur = g.members.length - 1;
+  try { await evSend(gid, 'E|mt|' + me + '|' + cur); toast('اتبعت للمنظّم لوحده '); }
+  catch(e) { toast('حصلت مشكلة — جرب تاني'); }
+}
+
+/* ---------- Quick calculator (v1) ---------- */
+function renderCalc() {
+  $('#app').innerHTML = `
+    <header><div class="coin"></div><h1>حاسبة سريعة</h1>
+    <p>احسب الجدول من غير ما تحفظ حاجة.</p></header>
+    <div class="card">
+      <label>عدد الناس في الجمعية</label>
+      <input type="number" id="people" min="2" max="60" placeholder="مثال: 10" inputmode="numeric">
+      <label>اللي كل واحد يدفعه في الشهر (جنيه)</label>
+      <input type="number" id="amount" min="1" placeholder="مثال: 500" inputmode="numeric">
+      <label>ترتيبك في القبض</label>
+      <input type="number" id="pos" min="1" placeholder="مثال: 4" inputmode="numeric">
+      <button onclick="calc()">احسب الجدول</button>
+      <button class="ghost" style="margin-top:8px" onclick="location.hash=''">رجوع</button>
+    </div>
+    <div class="card" id="resCard" style="display:none">
+      <div class="big"><div class="num" id="pot">0</div><div class="lbl">إجمالي القبضة كل شهر (جنيه)</div></div>
+      <div class="row"><span>هتدفع كل شهر</span><b id="pay">-</b></div>
+      <div class="row"><span>هتقبض في الشهر رقم</span><b id="month">-</b></div>
+      <div class="row"><span>قبل ما تقبض هتكون دفعت</span><b id="before">-</b></div>
+      <div class="row"><span>بعد ما تقبض هتفضل تدفع</span><b id="after">-</b></div>
+    </div>
+    <div class="card" id="tblCard" style="display:none">
+      <label>جدول الأدوار</label>
+      <table><thead><tr><th>الشهر</th><th>الدور على</th><th>القبضة</th></tr></thead><tbody id="tbody"></tbody></table>
+    </div>`;
+}
+function calc() {
+  const people = parseInt($('#people').value), amount = parseFloat($('#amount').value);
+  let pos = parseInt($('#pos').value);
+  if (!people || people < 2 || !amount || amount <= 0) return;
+  if (!pos || pos < 1) pos = 1; if (pos > people) pos = people;
+  const pot = people * amount;
+  $('#pot').textContent = fmt(pot);
+  $('#pay').textContent = fmt(amount) + ' جنيه';
+  $('#month').textContent = fmt(pos);
+  $('#before').textContent = fmt((pos - 1) * amount) + ' جنيه';
+  $('#after').textContent = fmt((people - pos) * amount) + ' جنيه';
+  $('#tbody').innerHTML = Array.from({length: people}, (_, i) => i + 1).map(i =>
+    `<tr class="${i === pos ? 'me' : ''}"><td>${fmt(i)}</td><td>${i === pos ? 'أنت' : 'الدور ' + fmt(i)}</td><td>${fmt(pot)} ج</td></tr>`).join('');
+  $('#resCard').style.display = 'block'; $('#tblCard').style.display = 'block';
+}
+
+/* ---------- Install hint ---------- */
+function bindInstall() {
+  let deferredPrompt = null;
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); deferredPrompt = e;
+    if (!standalone && $('#installTip')) {
+      $('#installText').textContent = 'ثبّت الحاسبة على موبايلك وافتحها من الشاشة الرئيسية زي أي تطبيق:';
+      $('#installBtn').style.display = 'block';
+      $('#installTip').style.display = 'block';
+    }
+  });
+  if (isIos && !standalone && $('#installTip')) {
+    $('#installText').innerHTML = 'عشان تثبّتها على الآيفون: اضغط زرار المشاركة في سفاري وبعدين <b>«Add to Home Screen»</b>.';
+    $('#installTip').style.display = 'block';
+  }
+  const b = $('#installBtn');
+  if (b) b.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null;
+    $('#installTip').style.display = 'none';
+  });
+}
+
+/* ---------- دفتر الأرقام (يشتغل بكوده بس) ---------- */
+async function renderTelBook(seg) {
+  $('#app').innerHTML = '<p class="note" style="margin-top:60px">بيفتح دفتر الأرقام...</p>';
+  const tdot = String(seg).indexOf('.');
+  const id = tdot > 0 ? seg.slice(0, tdot) : seg;
+  const tkey = tdot > 0 ? seg.slice(tdot + 1) : '';
+  let doc = null;
+  try {
+    const r = await fetch('https://firestore.googleapis.com/v1/projects/hekayet-hobna/databases/(default)/documents/gamaya/' + encodeURIComponent(id));
+    if (r.ok) doc = await r.json();
+  } catch(e) {}
+  let d = null;
+  try {
+    const raw = doc.fields.data.stringValue;
+    d = raw.charAt(0) === '{' ? JSON.parse(raw) : await decData(tkey, raw);
+  } catch(e) {}
+  if (!d || !d.m) { $('#app').innerHTML = '<p class="note" style="margin-top:60px">دفتر الأرقام ده مش موجود.<br>اتأكد إن اللينك كامل.</p>'; return; }
+  const names = Object.keys(d.m);
+  $('#app').innerHTML = `
+    <header><h1>دفتر الأرقام</h1><p>${esc(d.n || '')}</p></header>
+    <div class="card">
+      ${names.length ? names.map(n => `<div class="row" style="display:block"><span>${esc(n)}</span>
+        <div class="mini" style="direction:ltr;text-align:right;margin-top:2px">${esc(d.m[n])}</div>
+        <button class="ghost" style="margin-top:6px" onclick="window.open('https://wa.me/${esc(d.m[n])}','_blank')">كلمه</button></div>`).join('')
+      : '<p class="mini">مفيش أرقام محفوظة لسه.</p>'}
+      <p class="mini">الدفتر ده خاص بالمنظّم. متبعتش اللينك ده للأعضاء.</p>
+    </div>`;
+}
+
+
+/* ---------- الوضع الفاتح/الداكن ---------- */
+const THEME_KEY = 'theme';
+function themePref() { return localStorage.getItem(THEME_KEY) || 'auto'; }
+function themeIsDark() {
+  const t = themePref();
+  if (t === 'dark') return true;
+  if (t === 'light') return false;
+  return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+}
+function applyTheme() {
+  const t = themePref();
+  const r = document.documentElement;
+  if (t === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', t);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', themeIsDark() ? '#0f1720' : '#ffeedd');
+  const b = document.getElementById('thBtn');
+  if (b) { b.className = 'thbtn ' + t; b.textContent = ''; }
+}
+function cycleTheme() {
+  const order = ['auto', 'light', 'dark'];
+  const cur = themePref();
+  const next = order[(order.indexOf(cur) + 1) % 3];
+  localStorage.setItem(THEME_KEY, next);
+  applyTheme();
+  toast(next === 'auto' ? 'الشكل زي الموبايل ' : (next === 'dark' ? 'الشكل داكن ' : 'الشكل فاتح '));
+}
+function mountThemeBtn() {
+  if (document.getElementById('thBtn')) { applyTheme(); return; }
+  const b = document.createElement('button');
+  b.id = 'thBtn'; b.className = 'thbtn'; b.type = 'button';
+  b.setAttribute('aria-label', 'تغيير شكل الشاشة');
+  b.onclick = cycleTheme;
+  document.body.appendChild(b);
+  applyTheme();
+}
+applyTheme();
+if (window.matchMedia) {
+  const mq = window.matchMedia('(prefers-color-scheme: dark)');
+  const onMQ = function () { if (themePref() === 'auto') applyTheme(); };
+  if (mq.addEventListener) mq.addEventListener('change', onMQ); else if (mq.addListener) mq.addListener(onMQ);
+}
+
+/* ---------- Router ---------- */
+function route() {
+  if (dashPoll) { clearInterval(dashPoll); dashPoll = null; }
+  if (viewPoll) { clearInterval(viewPoll); viewPoll = null; }
+  const h = location.hash;
+  if (h.startsWith('#t=')) renderTelBook(h.slice(3));
+  else if (h.startsWith('#v=')) renderView(h.slice(3));
+  else if (h.startsWith('#g=')) renderDash(h.slice(3));
+  else if (h === '#new') renderNew();
+  else if (h === '#calc') renderCalc();
+  else if (h === '#members') renderMembers();
+  else renderHome();
+}
+window.addEventListener('hashchange', route);
+mountThemeBtn();
+window.addEventListener('hashchange', mountThemeBtn);
+
+/* ---------- Demo seed ---------- */
+(function seed() {
+  if (!new URLSearchParams(location.search).get('demo')) return;
+  if (store.get('demo')) { location.hash = '#g=demo'; return; }
+  const start = addMonths(nowYM(), -2);
+  const g = { id: 'demo', name: 'جمعية الشغل', amount: 500, start,
+    members: ['أحمد', 'محمد', 'سعيد', 'محمود', 'سارة', 'مريم'],
+    collected: {0: true, 1: true},
+    paid: {'0_2': true, '1_2': true, '2_2': true, '4_2': true, '0_0': true, '1_0': true, '2_0': true, '3_0': true, '4_0': true, '5_0': true, '0_1': true, '1_1': true, '2_1': true, '3_1': true, '4_1': true, '5_1': true} };
+  store.put(g);
+  location.hash = '#g=demo';
+})();
+
+/* ---------- تنضيف أسماء النموذج القديم ---------- */
+(function cleanDemo() {
+  const g = store.get('demo');
+  if (!g || !Array.isArray(g.members)) return;
+  const map = { '\u0625\u0633\u0645\u0627\u0639\u064a\u0644': 'سعيد', '\u0634\u0647\u062f': 'هدى' };
+  let changed = false;
+  g.members = g.members.map(m => { const n = map[m]; if (n) { changed = true; return n; } return m; });
+  if (changed) store.put(g);
+})();
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+route();
+mountThemeBtn();
+if (!location.hash.startsWith('#v=')) fsMigrate();
+</script>
+</body>
+</html>
