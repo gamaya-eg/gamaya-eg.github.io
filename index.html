@@ -664,7 +664,7 @@ function memberSummary(g, i) {
 const dayWord = n => fmt(n) + ' ' + (n === 1 ? 'يوم' : 'أيام');
 const stLabel = s => s.st === 'ontime' ? 'في الميعاد' : s.st === 'late' ? ('متأخر ' + dayWord(s.days)) : s.st === 'openlate' ? ('متأخر ' + dayWord(s.days) + ' لحد دلوقتي') : s.st === 'wait' ? 'لسه ميعاده' : 'مش متسجل';
 const stClass = s => 'st-' + s.st;
-const ymdLabel = y => { if (!y) return '—'; const [yy, mm, dd] = y.split('-').map(Number); return fmt(dd) + ' ' + MONTHS[mm - 1] + ' ' + fmt(yy); };
+const ymdLabel = y => { if (!y) return '—'; const [yy, mm, dd] = y.split('-').map(Number); return fmt(dd) + ' ' + MONTHS[mm - 1] + ' ' + Number(yy).toLocaleString('ar-EG', { useGrouping: false }); };
 
 function saveDueDay(id) {
   const g = store.get(id); if (!g) return;
@@ -728,8 +728,8 @@ function paintMemberLog(id) {
       '<div class="' + stClass(s) + '">' + stLabel(s) + '</div>' +
       '</div>';
     rows += '<div style="display:flex;gap:6px;align-items:center;margin:2px 0 8px">' +
-      '<input type="date" id="pd_' + i + '_' + p + '" value="' + (paidOn || todayYMD()) + '" style="flex:1;margin:0;padding:8px 10px;font-size:15.5px">' +
-      '<button class="ghost" style="width:auto;padding:8px 12px;font-size:15.5px;box-shadow:none" onclick="setPayDate(\'' + id + '\',' + i + ',' + p + ')">' + ((g.paid || {})[i + '_' + p] ? 'عدّل التاريخ' : 'سجّل') + '</button>' +
+      '<input type="date" lang="ar-EG" id="pd_' + i + '_' + p + '" value="' + (paidOn || todayYMD()) + '" style="flex:1;margin:0;padding:8px 6px;font-size:15px">' +
+      '<button class="ghost" style="width:auto;white-space:nowrap;padding:8px 10px;font-size:15px;box-shadow:none" onclick="setPayDate(\'' + id + '\',' + i + ',' + p + ')">' + ((g.paid || {})[i + '_' + p] ? 'عدّل' : 'سجّل') + '</button>' +
       ((g.paid || {})[i + '_' + p] ? '<button class="danger" style="width:auto;padding:8px 10px" onclick="clearPay(\'' + id + '\',' + i + ',' + p + ')">الغي</button>' : '') +
       '</div>';
   }
@@ -1037,7 +1037,7 @@ function renderDash(id) {
         </select>
         <div id="memberLogBox"></div>
       </div>
-      <p class="mini" style="margin-top:10px">نسخة التطبيق ١٦</p>
+      <p class="mini" style="margin-top:10px">نسخة التطبيق ١٧</p>
     </details>
 
     <div class="tabs">
