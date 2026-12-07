@@ -652,6 +652,38 @@ function fsMigrate() {
   })).catch(() => {});
 }
 
+/* ===== التفعيل (أكواد بتتأكد أوفلاين) ===== */
+const LIMITS_LIVE = true;
+const ACT_ALPHA = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const ACT_KEY = new Uint8Array([183,133,77,139,158,127,181,10,57,41,96,142,209,239,45,206,80,233,90,40,234,90,229,211,47,160,227,244,0,49,191,81]);
+const ACT_EPOCH = Date.UTC(2026, 0, 1);
+const DAY_MS = 86400000;
+const OWNER_UNTIL = 4102444800000;
+function actNorm(s) {
+  return String(s || '').trim().toLowerCase()
+    .replace(/[\u0623\u0625\u0622]/g, '\u0627')
+    .replace(/\u0649/g, '\u064a')
+    .replace(/\u0629/g, '\u0647')
+    .replace(/[\u064b-\u0652\u0640]/g, '')
+    .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06f0-\u06f9]/g, d => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/\s+/g, ' ').trim();
+}
+async function actHmac(msg) {
+  const k = await crypto.subtle.importKey('raw', ACT_KEY, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(msg));
+  return new Uint8Array(sig);
+}
+function b32(bytes, n) {
+  let bits = 0, val = 0, out = '';
+  for (const b of bytes) { val = (val << 8) | b; bits += 8;
+    while (bits >= 5) { out += ACT_ALPHA[(val >>> (bits - 5)) & 31]; bits -= 5; } }
+  return out.slice(0, n);
+}
+function b32num(s) { let n = 0; for (const ch of s) { const i = ACT_ALPHA.indexOf(ch); if (i < 0) return -1; n = n * 32 + i; } return n; }
+function paidUntil() { try { const a = JSON.parse(localStorage.getItem('act') || 'null'); return a && a.until > Date.now() ? a : null; } catch(e) { return null; } }
+function paidDaysLeft() { const a = paidUntil(); return a ? Math.ceil((a.until - Date.now()) / DAY_MS) : 0; }
+
 const store = {
   load() { try { return JSON.parse(localStorage.getItem('gamayas') || '[]'); } catch(e) { return []; } },
   save(g) { localStorage.setItem('gamayas', JSON.stringify(g)); },
@@ -661,6 +693,7 @@ const store = {
 };
 
 function backupFile() {
+  if (LIMITS_LIVE && !isPaid()) { renderLimit('export'); return; }
   const all = store.load();
   if (!all.length) { toast('مفيش جمعيات تتحفظ'); return; }
   const data = { app: 'gamaya', at: Date.now(), gamayas: all };
@@ -673,6 +706,7 @@ function backupFile() {
   toast('نزل الملف على موبايلك ');
 }
 function restoreFile(inp) {
+  if (LIMITS_LIVE && !isPaid()) { renderLimit('export'); return; }
   const f = inp && inp.files && inp.files[0]; if (!f) return;
   const r = new FileReader();
   r.onload = () => {
@@ -914,6 +948,88 @@ function copy(text, msg) {
   else { prompt('انسخ اللينك:', text); }
 }
 
+/* ---------- حدود النسخة المجانية ---------- */
+const FREE_MAX_MEMBERS = 8;
+const FREE_MAX_GROUPS = 1;
+function isPaid() { return !!paidUntil(); }
+function myGroups() { return store.load().filter(x => x.id !== 'demo'); }
+function maxMembers() { return (LIMITS_LIVE && !isPaid()) ? FREE_MAX_MEMBERS : 60; }
+function startNewGroup() {
+  if (LIMITS_LIVE && !isPaid() && myGroups().length >= FREE_MAX_GROUPS) { renderLimit('groups'); return; }
+  location.hash = '#new';
+}
+function renderLimit(kind) {
+  const m = kind === 'groups'
+    ? ['النسخة المجانية بتشتغل بجمعية واحدة', 'جمعيتك الحالية شغالة زي ما هي، وكل حاجة فيها متاحة. لو محتاج أكتر من جمعية في نفس الوقت، فيه نسخة كاملة بتفتح كذا حاجة.']
+    : kind === 'members'
+      ? ['الحد الأقصى ٨ أعضاء في النسخة المجانية', 'جمعيتك شغالة عادي. لو محتاج أكتر من ٨ أعضاء، فيه نسخة كاملة بتشيل الحد ده.']
+      : ['ده في النسخة الكاملة', 'تقدر تشوف كشف الجمعية على الشاشة وتبعته زي ما إنت عايز. تنزيل الصورة والنسخة الاحتياطية في النسخة الكاملة.'];
+  $('#app').innerHTML = `<header><h1 style="font-size:26px">${m[0]}</h1></header>
+    <div class="card"><p>${m[1]}</p>
+      <p class="mini">مفيش أي حاجة اتغيرت في جمعيتك، وتقدر تكمل شغلك عادي.</p>
+      <p class="mini">النسخة الكاملة بتتفعّل بكود من صاحب التطبيق. لو معاك كود، اكتبه هنا.</p>
+      ${codeForm('l')}
+      <button class="ghost" style="margin-top:10px" onclick="location.hash=''">رجوع</button>
+    </div>`;
+}
+
+/* ---------- تفعيل النسخة الكاملة ---------- */
+function codeForm(p) {
+  return `<div id="${p}box">
+      <label style="margin-top:12px">اسمك أو رقمك (زي ما بعته لصاحب التطبيق)</label>
+      <input id="${p}nm" placeholder="اكتب نفس الاسم بالظبط">
+      <label>كود التفعيل</label>
+      <input id="${p}code" dir="ltr" style="text-align:center;font-family:ui-monospace,Menlo,monospace;letter-spacing:1px" placeholder="GMY-0000-000-000000">
+      <button onclick="doActivate('${p}')">فعّل</button>
+      <div id="${p}msg"></div>
+    </div>`;
+}
+function renderActivate() {
+  const a = paidUntil();
+  if (a) {
+    $('#app').innerHTML = `<header><h1 style="font-size:26px">النسخة الكاملة شغالة</h1></header>
+      <div class="card"><p>${a.owner ? 'حساب المالك — مفيش سقف.' : 'باقي ' + fmt(paidDaysLeft()) + ' يوم.'}</p>
+        <p class="mini">الكود اتفعّل على الموبايل ده. لو غيّرت الموبايل، هتحتاج تدخل الكود تاني.</p>
+        <button class="ghost" onclick="location.hash=''">رجوع</button></div>`;
+    return;
+  }
+  $('#app').innerHTML = `<header><h1 style="font-size:26px">فعّل النسخة الكاملة</h1></header>
+    <div class="card">
+      ${codeForm('a')}
+      <p class="mini">الكود بيتأكد على موبايلك من غير نت، ومربوط بالاسم اللي كتبته. لو مش مطابق هيقولك.</p>
+      <button class="ghost" style="margin-top:10px" onclick="location.hash=''">رجوع</button>
+    </div>`;
+}
+async function doActivate(p) {
+  p = p || 'a';
+  const nm = $('#' + p + 'nm').value.trim();
+  const code = $('#' + p + 'code').value.trim();
+  const box = $('#' + p + 'msg');
+  const clean = String(code || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+  const fail = t => { box.innerHTML = '<div class="note" style="color:#b3352f;font-size:17px">' + t + '</div>'; };
+  const own = b32(await actHmac('owner|1'), 8);
+  if (clean === 'OWN' + own) {
+    localStorage.setItem('act', JSON.stringify({ owner: true, until: OWNER_UNTIL, code: 'OWN-' + own }));
+    toast('اتفعّل حساب المالك — مفيش حد ولا سقف ');
+    setTimeout(() => { location.hash = ''; renderHome(); }, 700);
+    return;
+  }
+  if (nm.length < 2) return fail('اكتب اسمك أو رقمك الأول.');
+  if (!clean.startsWith('GMY') || clean.length !== 16) return fail('الكود شكله مش مظبوط. اتأكد إنك كتبته كله.');
+  const body = clean.slice(3);
+  const expB = body.slice(0, 4), idh = body.slice(4, 7), sig = body.slice(7);
+  const want = b32(await actHmac('1|' + expB + '|' + idh), 6);
+  if (want !== sig) return fail('الكود مش مظبوط. اتأكد من الحروف والأرقام وجرب تاني.');
+  const myIdh = b32(await actHmac('id|' + actNorm(nm)), 3);
+  if (myIdh !== idh) return fail('الكود ده مش للاسم ده. اكتب نفس الاسم أو الرقم اللي اتفق عليه مع صاحب التطبيق.');
+  const exp = b32num(expB);
+  const until = ACT_EPOCH + exp * DAY_MS;
+  if (!(until > Date.now())) return fail('الكود ده انتهى. اطلب كود جديد من صاحب التطبيق.');
+  localStorage.setItem('act', JSON.stringify({ name: nm, until, code: clean }));
+  toast('اتفعّلت النسخة الكاملة — باقي ' + fmt(paidDaysLeft()) + ' يوم ');
+  setTimeout(() => { location.hash = ''; renderHome(); }, 600);
+}
+
 /* ---------- Home: my gamayas ---------- */
 function renderHome() {
   const all = store.load();
@@ -923,7 +1039,7 @@ function renderHome() {
     <header><div class="coin"></div><h1>حاسبة الجمعية</h1>
     <p>اعرف مين عليه الدور، ومين دفع ومين لسه.</p></header>
     <div class="hero">
-      <button onclick="location.hash='#new'">اعمل جمعية جديدة</button>
+      <button onclick="startNewGroup()">اعمل جمعية جديدة</button>
       <button class="ghost" onclick="location.href='?demo=1'">جرّب مثال</button>
     </div>
     ${linkNotice()}
@@ -935,6 +1051,10 @@ function renderHome() {
           <button class="ghost" style="width:auto;padding:10px 16px;font-size:18px" onclick="location.hash='#g=${g.id}'">افتح</button>
         </div>`).join('') : '<p class="emptyline">لسه معندكش جمعيات. اعمل جمعية جديدة أو جرّب مثال.</p>'}
     </div>
+    ${paidUntil() ? '' : `<div class="card" style="text-align:center">
+      <button class="ghost" style="font-size:18px" onclick="document.getElementById('homeCode').classList.toggle('hide')">عندك كود تفعيل؟</button>
+      <div id="homeCode" class="hide" style="margin-top:12px">${codeForm('h')}</div>
+    </div>`}
     ${arc.length ? `
     <div class="card">
       <label>الأرشيف </label>
@@ -962,6 +1082,13 @@ function renderHome() {
       <button class="ghost" style="margin-top:10px" onclick="shareApp()">ابعته لحد تعرفه</button>
       <p class="mini">التنبيه بيفكّرك بمين عليه الدور أول ما تفتح التطبيق بعد بداية كل دور.</p>
     </div>
+    ${paidUntil() ? `<div class="card" style="text-align:center">
+      ${paidUntil().owner
+        ? `<p style="font-size:19px">حساب المالك — مفيش سقف.</p>
+           <p class="mini">مفيش حد للجمعيات ولا للأعضاء، ومش محتاج تدخل كود تاني على الموبايل ده.</p>`
+        : `<p style="font-size:19px">النسخة الكاملة شغالة — باقي ${fmt(paidDaysLeft())} يوم.</p>
+           <p class="mini">الكود اتفعّل على الموبايل ده. لو غيّرت الموبايل، هتحتاج تدخله تاني.</p>`}
+    </div>` : ''}
     <p class="note">بياناتك محفوظة على موبايلك، وبتترفع على سيرفر جوجل عشان لينك الجمعية يشتغل. اللي معاه لينك الجمعية يقدر يشوف بياناتها. مجاني وبيشتغل من غير نت بعد أول فتحة.</p>`;
   bindInstall();
   checkTurn();
@@ -997,7 +1124,8 @@ function renderNew() {
       <label id="gstartLbl">شهر البداية (أول قبضة)</label>
       <input id="gstart" type="month" value="${nowYM()}">
       <label>عدد الأعضاء</label>
-      <input id="gcount" type="number" min="2" max="60" inputmode="numeric" placeholder="مثال: 10" oninput="memberInputs()">
+      <input id="gcount" type="number" min="2" max="${maxMembers()}" inputmode="numeric" placeholder="مثال: 8" oninput="memberInputs()">
+      <p class="mini" id="mcapNote">${maxMembers() === FREE_MAX_MEMBERS ? 'النسخة المجانية لحد ' + fmt(FREE_MAX_MEMBERS) + ' أعضاء.' : ''}</p>
       <div id="mnames"></div>
       <label>طريقة ترتيب القبض (بتتقفل ومبتتغيرش)</label>
       <select id="grule" onchange="ruleChanged()">
@@ -1016,7 +1144,9 @@ function renderNew() {
   ruleChanged();
 }
 function memberInputs() {
-  const n = Math.min(60, Math.max(0, parseInt($('#gcount').value) || 0));
+  let n = Math.min(60, Math.max(0, parseInt($('#gcount').value) || 0));
+  const cap = maxMembers();
+  if (n > cap) { n = cap; $('#gcount').value = cap; const note = $('#mcapNote'); if (note) note.textContent = 'النسخة المجانية لحد ' + fmt(FREE_MAX_MEMBERS) + ' أعضاء.'; }
   $('#mnames').innerHTML = Array.from({length: n}, (_, i) =>
     `<label>الدور ${fmt(i+1)}</label><input class="mname" placeholder="اسم العضو رقم ${fmt(i+1)}">`).join('');
 }
@@ -1038,6 +1168,7 @@ function createGamaya() {
   const freq = $('#gfreq').value;
   const members = [...document.querySelectorAll('.mname')].map((x, i) => x.value.trim().slice(0, 60) || 'عضو ' + fmt(i+1));
   if (!name || !amount || amount <= 0 || !start || members.length < 2) { toast('كمّل البيانات الأول '); return; }
+  if (members.length > maxMembers()) { renderLimit('members'); return; }
   const rule = $('#grule').value; const grace = Math.max(0, Math.min(14, parseInt($('#ggrace').value) || 0));
   let order = members.slice();
   const g = { id: 'g' + Date.now().toString(36) + rnd(16), k: newKey(), name, amount, start, freq, members: order, collected: {}, paid: {}, grace, ver: 0, swaps: [], log: [], proc: {}, rule: { t: rule, at: Date.now() } };
@@ -1331,6 +1462,7 @@ function shareText(g) {
   return t;
 }
 async function shareSheet(id) {
+  if (LIMITS_LIVE && !isPaid()) { renderLimit('export'); return; }
   const g = store.get(id); if (!g) return;
   toast('بيجهّز الكشف…');
   try { await document.fonts.ready; } catch (e) {}
@@ -2158,6 +2290,7 @@ function route() {
   else if (h.startsWith('#v=')) renderView(h.slice(3));
   else if (h.startsWith('#g=')) renderDash(h.slice(3));
   else if (h === '#new') renderNew();
+  else if (h === '#code') renderActivate();
   else if (h === '#calc') renderCalc();
   else if (h === '#members') renderMembers();
   else renderHome();
