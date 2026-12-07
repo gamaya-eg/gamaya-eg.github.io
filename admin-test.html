@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>صفحة الإدارة — حاسبة الجمعية</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f6eeda">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --paper:#f6eeda; --paper2:#fdf8ec; --hi:#f3e6c8;
+    --ink:#20365a; --ink2:#23324a; --muted:#6f6552;
+    --line:#d9cbae; --rule2:#e6dcc4;
+    --green:#2f6b4f; --pen:#b3352f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper:#161d29; --paper2:#1d2637; --hi:#24304a;
+      --ink:#ecdfc4; --ink2:#dfe6ef; --muted:#a3abba;
+      --line:#3a4a66; --rule2:#2b3550; --green:#7fd1a4; --pen:#ff8a7a; }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--paper); color: var(--ink2);
+    font-family: 'Noto Naskh Arabic','Traditional Arabic',sans-serif;
+    font-size: 19px; line-height: 1.75; min-height: 100vh; padding: 16px 14px 40px; }
+  .wrap { max-width: 480px; margin: 0 auto; }
+  header { text-align: center; padding: 14px 0 6px; }
+  header h1 { font-size: 30px; font-weight: 800; color: var(--ink); }
+  header p { color: var(--muted); font-size: 17px; font-weight: 700; margin-top: 2px; }
+  .card { background: var(--paper2); border: 2.5px solid var(--line); border-radius: 20px; padding: 16px; margin-top: 14px; }
+  label { display: block; font-size: 17px; font-weight: 800; margin-bottom: 6px; color: var(--ink); }
+  input { width: 100%; padding: 12px 14px; border-radius: 14px; border: 2.5px solid var(--line);
+    background: var(--paper2); color: var(--ink2); font-size: 20px; margin-bottom: 12px; outline: none;
+    font-family: inherit; }
+  input:focus { border-color: var(--ink); }
+  button { width: 100%; padding: 13px; border: none; border-radius: 16px; background: var(--ink2);
+    color: var(--paper2); font-size: 20px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  button:active { transform: translateY(2px); }
+  button.ghost { background: var(--paper2); border: 2.5px solid var(--line); color: var(--ink); }
+  button.small { width: auto; padding: 8px 14px; font-size: 16px; border-radius: 12px; }
+  .mini { font-size: 15.5px; color: var(--muted); font-weight: 600; line-height: 1.8; margin-top: 8px; }
+  .sec-t { font-size: 21px; font-weight: 800; color: var(--ink); margin-bottom: 10px; }
+  .code { font-family: ui-monospace,Menlo,monospace; direction: ltr; text-align: center;
+    font-size: 25px; font-weight: 800; letter-spacing: 1px; color: var(--ink);
+    background: var(--hi); border: 2.5px dashed var(--line); border-radius: 14px; padding: 14px 8px; margin: 6px 0 10px;
+    word-break: break-all; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 11px 4px; border-bottom: 2px dotted var(--rule2); }
+  .row:last-child { border-bottom: none; }
+  .row b { color: var(--ink); font-size: 19px; }
+  .row small { display: block; color: var(--muted); font-size: 15px; font-weight: 600; }
+  .pill { font-size: 15px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+    border: 2px solid var(--line); color: var(--ink); white-space: nowrap; }
+  .pill.warn { color: var(--pen); border-color: var(--pen); }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 4px 2px; }
+  .topbar .who { font-size: 17px; font-weight: 800; color: var(--ink); }
+  .err { color: var(--pen); font-size: 16.5px; font-weight: 800; margin-top: 8px; }
+  .ok { color: var(--green); font-size: 16.5px; font-weight: 800; margin-top: 8px; }
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--ink2); color: var(--paper2); padding: 10px 18px; border-radius: 14px;
+    font-size: 17px; font-weight: 800; display: none; max-width: 90%; text-align: center; z-index: 99; }
+  .hide { display: none !important; }
+  .sub { padding: 12px 4px; border-bottom: 2px dotted var(--rule2); }
+  .sub:last-of-type { border-bottom: none; }
+  .subtop { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .subtop b { color: var(--ink); font-size: 19px; }
+  .sub small { display: block; color: var(--muted); font-size: 15px; font-weight: 600; }
+  .acts { display: flex; gap: 8px; margin-top: 8px; }
+  .tag { display: inline-block; margin-top: 6px; font-size: 15px; font-weight: 800; color: var(--pen);
+    border: 2px solid var(--pen); border-radius: 999px; padding: 2px 10px; }
+</style>
+</head>
+<body>
+<div style="text-align:center;font-size:13px;font-weight:800;color:#b3352f;padding:6px 0">نسخة تجريبية — إلغاء الاشتراك</div>
+<div class="wrap">
+  <header>
+    <h1>صفحة الإدارة</h1>
+    <p>أكواد الاشتراك في حاسبة الجمعية</p>
+  </header>
+  <div id="app"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ===== أدوات مشتركة (نفس الكود في التطبيق) ===== */
+const ACT_ALPHA = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const ACT_KEY = new Uint8Array([183,133,77,139,158,127,181,10,57,41,96,142,209,239,45,206,80,233,90,40,234,90,229,211,47,160,227,244,0,49,191,81]);
+const ACT_EPOCH = Date.UTC(2026, 0, 1);
+const DAY = 86400000;
+
+function actNorm(s) {
+  return String(s || '').trim().toLowerCase()
+    .replace(/[\u0623\u0625\u0622]/g, '\u0627')
+    .replace(/\u0649/g, '\u064a')
+    .replace(/\u0629/g, '\u0647')
+    .replace(/[\u064b-\u0652\u0640]/g, '')
+    .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06f0-\u06f9]/g, d => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+async function actHmac(msg) {
+  const k = await crypto.subtle.importKey('raw', ACT_KEY, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(msg));
+  return new Uint8Array(sig);
+}
+function b32(bytes, n) {
+  let bits = 0, val = 0, out = '';
+  for (const b of bytes) {
+    val = (val << 8) | b; bits += 8;
+    while (bits >= 5) { out += ACT_ALPHA[(val >>> (bits - 5)) & 31]; bits -= 5; }
+  }
+  return out.slice(0, n);
+}
+function b32num(s) { let n = 0; for (const ch of s) { const i = ACT_ALPHA.indexOf(ch); if (i < 0) return -1; n = n * 32 + i; } return n; }
+function numB32(n, len) { let s = ''; while (n > 0) { s = ACT_ALPHA[n % 32] + s; n = Math.floor(n / 32); } while (s.length < len) s = ACT_ALPHA[0] + s; return s; }
+function dayNum(d) { return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - ACT_EPOCH) / DAY); }
+
+async function makeCode(name, days) {
+  const nm = actNorm(name);
+  const idh = b32(await actHmac('id|' + nm), 3);
+  const expD = dayNum(new Date()) + days;
+  const expB = numB32(expD, 4);
+  const sig = b32(await actHmac('1|' + expB + '|' + idh), 6);
+  return 'GMY-' + expB + '-' + idh + '-' + sig;
+}
+
+/* ===== التخزين ===== */
+const LS_HASH = 'adm.hash', LS_LIST = 'adm.list', SS_OPEN = 'adm.open';
+const loadHash = () => { try { return JSON.parse(localStorage.getItem(LS_HASH) || 'null'); } catch (e) { return null; } };
+const loadList = () => { try { return JSON.parse(localStorage.getItem(LS_LIST) || '[]'); } catch (e) { return []; } };
+const saveList = l => localStorage.setItem(LS_LIST, JSON.stringify(l));
+
+async function pbkdf2(pass, saltB64, iter) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt: Uint8Array.from(atob(saltB64), c => c.charCodeAt(0)), iterations: iter, hash: 'SHA-256' },
+    key, 256);
+  return btoa(String.fromCharCode.apply(null, new Uint8Array(bits)));
+}
+function rndSalt() {
+  const a = new Uint8Array(16); crypto.getRandomValues(a);
+  return btoa(String.fromCharCode.apply(null, a));
+}
+
+/* ===== قايمة الإلغاء على فايرستور ===== */
+const FS = {
+  key: 'AIzaSyDFzN6jqAhdkFaNN4onKE68k9mH8Q25XbU',
+  base: 'https://firestore.googleapis.com/v1/projects/hekayet-hobna/databases/(default)/documents/gamaya'
+};
+const REV_ID = 'rv7k2m9q4x';
+async function fsAuth() {
+  const saved = JSON.parse(localStorage.getItem('fsAuth') || 'null');
+  if (saved && saved.expiresAt > Date.now() + 60000) return saved;
+  if (saved && saved.refreshToken) {
+    try {
+      const r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + FS.key, {
+        method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(saved.refreshToken)
+      });
+      const d = await r.json();
+      if (d.id_token) {
+        const a = { uid: d.user_id, idToken: d.id_token, refreshToken: d.refresh_token, expiresAt: Date.now() + (parseInt(d.expires_in) || 3600) * 1000 };
+        localStorage.setItem('fsAuth', JSON.stringify(a));
+        return a;
+      }
+    } catch(e) {}
+  }
+  const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + FS.key, {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{"returnSecureToken":true}'
+  });
+  const d = await r.json();
+  if (!d.idToken) throw new Error('auth');
+  const a = { uid: d.localId, idToken: d.idToken, refreshToken: d.refreshToken, expiresAt: Date.now() + (parseInt(d.expiresIn) || 3600) * 1000 };
+  localStorage.setItem('fsAuth', JSON.stringify(a));
+  return a;
+}
+async function fetchRev() {
+  try {
+    const r = await fetch(FS.base + '/' + REV_ID);
+    if (r.status === 404) return [];
+    if (!r.ok) return null;
+    const d = await r.json();
+    const raw = (d.fields && d.fields.data && d.fields.data.stringValue) || '';
+    const arr = JSON.parse(raw || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch(e) { return null; }
+}
+async function writeRev(arr) {
+  const a = await fsAuth();
+  const body = { fields: { owner: { stringValue: a.uid }, data: { stringValue: JSON.stringify(arr) } } };
+  const r = await fetch(FS.base + '/' + REV_ID + '?updateMask.fieldPaths=owner&updateMask.fieldPaths=data', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + a.idToken },
+    body: JSON.stringify(body)
+  });
+  return r.ok;
+}
+async function syncRev() {
+  const remote = await fetchRev();
+  if (!remote) return null;
+  const list = loadList();
+  let changed = false;
+  list.forEach(x => { const r = remote.indexOf(x.code) >= 0; if (!!x.rev !== r) { x.rev = r; changed = true; } });
+  if (changed) saveList(list);
+  return remote;
+}
+
+/* ===== واجهة ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function dateTxt(ts) { const d = new Date(ts); return fmt(d.getDate()) + ' ' + MONTHS[d.getMonth()] + ' ' + fmt(d.getFullYear()); }
+function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 2400); }
+function copy(text, msg) {
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast(msg || 'اتنسخ '));
+  else prompt('انسخ:', text);
+}
+
+function screenSetup() {
+  $('#app').innerHTML = `
+    <div class="card">
+      <div class="sec-t">أول مرة: اختار كلمة سر</div>
+      <p class="mini" style="margin-top:0">كلمة السر دي ليك إنت بس، وبتتخزن مشفّرة على الموبايل ده. مفيش استرجاع لو نسيتها.</p>
+      <label style="margin-top:12px">كلمة السر</label>
+      <input id="p1" type="password" autocomplete="new-password" placeholder="٦ حروف أو أرقام على الأقل">
+      <label>اكتبها تاني</label>
+      <input id="p2" type="password" autocomplete="new-password" placeholder="نفس كلمة السر">
+      <button onclick="doSetup()">احفظ كلمة السر</button>
+      <div id="msg"></div>
+    </div>`;
+  $('#p2').addEventListener('keydown', e => { if (e.key === 'Enter') doSetup(); });
+}
+async function doSetup() {
+  const p1 = $('#p1').value, p2 = $('#p2').value;
+  const msg = $('#msg');
+  if (p1.length < 6) { msg.innerHTML = '<div class="err">كلمة السر قصيرة — ٦ حروف أو أرقام على الأقل.</div>'; return; }
+  if (p1 !== p2) { msg.innerHTML = '<div class="err">الكلمتين مش زي بعض.</div>'; return; }
+  const salt = rndSalt(), iter = 120000;
+  const hash = await pbkdf2(p1, salt, iter);
+  localStorage.setItem(LS_HASH, JSON.stringify({ salt, iter, hash }));
+  sessionStorage.setItem(SS_OPEN, '1');
+  screenMain();
+}
+
+function screenLock() {
+  $('#app').innerHTML = `
+    <div class="card">
+      <div class="sec-t">ادخل كلمة السر</div>
+      <input id="p" type="password" autocomplete="current-password" placeholder="كلمة السر">
+      <button onclick="doUnlock()">افتح</button>
+      <div id="msg"></div>
+      <p class="mini">لو نسيت كلمة السر، مفيش طريقة ترجّعها. تقدر تمسحها وتعمل واحدة جديدة، بس القايمة هتتمسح معاها — اعمل نسخة احتياطية كل فترة.</p>
+      <button class="ghost" style="margin-top:10px;font-size:17px" onclick="doReset()">مسحت كلمة السر — ابدأ من الأول</button>
+    </div>`;
+  $('#p').addEventListener('keydown', e => { if (e.key === 'Enter') doUnlock(); });
+  setTimeout(() => { const p = $('#p'); if (p) p.focus(); }, 200);
+}
+async function doUnlock() {
+  const rec = loadHash();
+  if (!rec) { screenSetup(); return; }
+  const pass = $('#p').value;
+  const hash = await pbkdf2(pass, rec.salt, rec.iter);
+  if (hash !== rec.hash) { $('#msg').innerHTML = '<div class="err">كلمة السر غلط.</div>'; return; }
+  sessionStorage.setItem(SS_OPEN, '1');
+  screenMain();
+}
+function doReset() {
+  if (!confirm('هتتمسح كلمة السر والقايمة كلها. تحب نكمل؟')) return;
+  if (!confirm('أكيد؟ مفيش رجوع بعد كده.')) return;
+  localStorage.removeItem(LS_HASH); localStorage.removeItem(LS_LIST);
+  sessionStorage.removeItem(SS_OPEN);
+  screenSetup();
+}
+
+function screenMain() {
+  const list = loadList().slice().sort((a, b) => (a.until - b.until));
+  syncRev().then(r => {
+    if (!Array.isArray(r)) return;
+    const cur = loadList();
+    const differs = cur.some(x => !!x.rev !== (r.indexOf(x.code) >= 0));
+    if (differs) screenMainRefresh();
+  });
+  const rows = list.map((s, i) => {
+    const left = Math.ceil((s.until - Date.now()) / DAY);
+    const cls = (left <= 0 || s.rev) ? 'pill warn' : (left <= 30 ? 'pill warn' : 'pill');
+    const txt = s.rev ? 'ملغي' : (left <= 0 ? 'خلص' : ('باقي ' + fmt(left) + ' يوم'));
+    return `<div class="sub">
+      <div class="subtop"><b>${esc(s.n)}</b><span class="${cls}">${txt}</span></div>
+      <small>اتفعّل: ${dateTxt(s.at)}</small>
+      ${s.rev ? '<div class="tag">ملغي — التطبيق عنده وقف</div>' : ''}
+      <div class="acts">
+        ${s.rev
+          ? `<button class="small ghost" onclick="revoke('${s.code}',1)">رجّع الاشتراك</button>`
+          : `<button class="small ghost" onclick="revoke('${s.code}',0)">الغي الاشتراك</button>`}
+        <button class="small ghost" onclick="delRow('${s.code}')">امسح</button>
+      </div>
+    </div>`;
+  }).join('');
+  $('#app').innerHTML = `
+    <div class="topbar">
+      <span class="who">${fmt(list.length)} مشترك</span>
+      <button class="ghost small" onclick="doLock()">اقفل</button>
+    </div>
+    <div class="card">
+      <div class="sec-t">اطلع كود لمدة سنة</div>
+      <label>اسم المشترك أو رقمه</label>
+      <input id="nm" placeholder="مثال: محمد أحمد — أو 01000000000">
+      <button onclick="genCode()">اطلع الكود</button>
+      <div id="out"></div>
+    </div>
+    <div class="card">
+      <div class="sec-t">المشتركين</div>
+      ${rows || '<p class="mini" style="margin-top:0">لسه محدش اتفعّل. أول كود تطلعه هيظهر هنا.</p>'}
+      <p class="mini">الأسماء اللي قربت تخلص بتبان بالأحمر. لو حد خلص، اطلّعله كود جديد.</p>
+    </div>
+    <div class="card">
+      <div class="sec-t">نسخة احتياطية</div>
+      <button class="ghost" onclick="exportList()">نزّل القايمة على موبايلك</button>
+      <input type="file" id="rf" accept=".json,application/json" style="display:none" onchange="importList(this)">
+      <button class="ghost" style="margin-top:10px" onclick="document.getElementById('rf').click()">رجّع من ملف</button>
+      <p class="mini">القايمة محفوظة على الموبايل ده بس. نزّلها من وقت للتاني، ولو غيّرت الموبايل ترجّعها بالملف.</p>
+    </div>
+    <p class="mini" style="text-align:center">الكود بيتأكد في التطبيق من غير نت، ومربوط بالاسم أو الرقم اللي بتكتبه هنا. قول للمشترك يكتب نفس الاسم بالظبط وقت التفعيل.</p>`;
+  $('#nm').addEventListener('keydown', e => { if (e.key === 'Enter') genCode(); });
+}
+
+async function genCode() {
+  const nm = $('#nm').value.trim();
+  const out = $('#out');
+  if (nm.length < 2) { out.innerHTML = '<div class="err">اكتب الاسم أو الرقم الأول.</div>'; return; }
+  let code;
+  try { code = await makeCode(nm, 365); } catch(e) { out.innerHTML = '<div class="err">مش قادر يطلع الكود — جرب تاني.</div>'; return; }
+  const until = Date.now() + 365 * DAY;
+  const list = loadList();
+  list.push({ n: nm, at: Date.now(), until, code });
+  saveList(list);
+  screenMainRefresh();
+  const o = $('#out');
+  o.innerHTML = `
+    <div class="code" id="codeBox">${code}</div>
+    <button onclick="copy(document.getElementById('codeBox').textContent,'الكود اتنسخ ')">انسخ الكود</button>
+    <p class="mini">الكود لمدة سنة من النهارده (لحد ${dateTxt(until)}). ابعته للمشترك على واتساب، وهو بيدخله في التطبيق مع نفس الاسم اللي كتبته هنا.</p>`;
+  if ($('#nm')) $('#nm').value = '';
+  toast('الكود اتسجل في القايمة ');
+}
+function screenMainRefresh() {
+  const scrollY = window.scrollY;
+  const nm = $('#nm') ? $('#nm').value : '';
+  screenMain();
+  window.scrollTo(0, scrollY);
+  if ($('#nm')) $('#nm').value = nm;
+}
+function doLock() { sessionStorage.removeItem(SS_OPEN); screenLock(); }
+
+async function revoke(code, undo) {
+  const list = loadList();
+  const item = list.find(x => x.code === code);
+  if (!item) return;
+  if (!undo) {
+    if (!confirm('تلغي اشتراك «' + item.n + '»؟ التطبيق عنده هيقف أول ما يفتح وهو عليه نت، وهيرجع للنسخة المجانية.')) return;
+  } else {
+    if (!confirm('ترجّع اشتراك «' + item.n + '»؟ الكود هيشتغل تاني أول ما يفتح التطبيق وهو عليه نت.')) return;
+  }
+  const btnBusy = true;
+  let remote = await fetchRev();
+  if (!remote) { toast('مش قادر يوصل للسيرفر — اتأكد من النت وجرب تاني'); return; }
+  if (undo) remote = remote.filter(c => c !== code);
+  else if (remote.indexOf(code) < 0) remote.push(code);
+  const ok = await writeRev(remote);
+  if (!ok) { toast('مقدرتش أوصل للسيرفر — جرب تاني'); return; }
+  item.rev = !undo;
+  saveList(list);
+  screenMainRefresh();
+  toast(undo ? 'الاشتراك رجع يشتغل ' : 'الاشتراك اتلغي ');
+}
+
+function delRow(code) {
+  const list = loadList();
+  const item = list.find(x => x.code === code);
+  if (!item) return;
+  if (!confirm('هيتشال «' + item.n + '» من قايمتك إنت بس. ده مش بيوقف تطبيق المشترك — عشان توقفه استخدم «الغي الاشتراك» الأول.')) return;
+  saveList(list.filter(x => x.code !== code));
+  screenMainRefresh();
+  toast('اتشال من القايمة ');
+}
+
+function exportList() {
+  const data = { app: 'gamaya-admin', v: 1, list: loadList() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'gamaya-subscribers.json';
+  a.click();
+  toast('نزل الملف ');
+}
+function importList(inp) {
+  const f = inp && inp.files && inp.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(String(r.result));
+      const list = Array.isArray(d) ? d : (d && d.list);
+      if (!Array.isArray(list)) { toast('الملف ده مش نسخة من القايمة'); return; }
+      const cur = loadList();
+      const seen = new Set(cur.map(x => x.code));
+      let added = 0;
+      list.forEach(x => { if (x && x.n && x.code && !seen.has(x.code)) { cur.push(x); seen.add(x.code); added++; } });
+      saveList(cur);
+      screenMainRefresh();
+      toast('اتضاف ' + fmt(added) + ' مشترك ');
+    } catch (e) { toast('الملف مش مقروء'); }
+  };
+  r.readAsText(f);
+}
+
+/* ===== البداية ===== */
+if (!loadHash()) screenSetup();
+else if (sessionStorage.getItem(SS_OPEN) === '1') screenMain();
+else screenLock();
+</script>
+</body>
+</html>
