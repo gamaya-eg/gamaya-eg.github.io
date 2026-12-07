@@ -15,7 +15,7 @@
 
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Traditional Arabic', sans-serif; }
-  body { background: var(--paper2) 0%,var(--paper) 55%,var(--paper) 100%); background-attachment: fixed; background-color: var(--paper); color: var(--ink2); line-height: 1.6; min-height: 100vh; padding: 20px 14px 60px; }
+  body { background: var(--paper); background-attachment: fixed; background-color: var(--paper); color: var(--ink2); line-height: 1.6; min-height: 100vh; padding: 20px 14px 60px; }
   .wrap { max-width: 480px; margin: 0 auto; }
   header { text-align: center; padding: 20px 0 14px; }
   header .coin { font-size: 50.5px; display: inline-block; transform: rotate(-8deg); filter: drop-shadow(0 6px 10px rgba(120,0,30,.35)); }
@@ -26,10 +26,10 @@
   label { display: block; font-size: 17.5px; font-weight: 700; margin-bottom: 6px; color: var(--ink); }
   input, select { width: 100%; padding: 12px 14px; border-radius: 14px; border: 2.5px solid var(--line); background: var(--paper2); color: var(--ink2); font-size: 20px; margin-bottom: 12px; outline: none; }
   input:focus, select:focus { border-color: var(--ink); }
-  button { width: 100%; padding: 13px; border: none; border-radius: 16px; background: var(--paper2),var(--green)); color: var(--paper2); font-size: 20.5px; font-weight: 800; cursor: pointer; box-shadow: none; }
+  button { width: 100%; padding: 13px; border: none; border-radius: 16px; background: var(--ink2); color: var(--paper2); font-size: 20.5px; font-weight: 800; cursor: pointer; box-shadow: none; }
   button:active { transform: translateY(3px); box-shadow: none; }
   button.ghost { background: var(--paper2); border: 2.5px solid var(--line); color: var(--ink); box-shadow: none; }
-  button.wa { background: var(--paper2),var(--green)); color: var(--paper2); box-shadow: none; }
+  button.wa { background: var(--green); color: var(--paper2); box-shadow: none; }
   button.danger { background: var(--paper2); border: 2.5px solid var(--pen); color: var(--pen); font-size: 17px; padding: 8px; box-shadow: none; }
   .big { text-align: center; padding: 6px 0 2px; }
   .big .num { font-size: 43px; font-weight: 800; color: var(--ink); }
@@ -115,7 +115,7 @@
   .lgrid .st-wait { color:var(--muted); font-weight:700; }
   .lgrid .st-na { color:var(--muted); font-weight:600; }
   .nb-btn.off { background:var(--paper2); border:2.5px solid var(--line); color:var(--ink); box-shadow: none; }
-  .nb-btn.on { background:var(--paper2),var(--green)); color:var(--paper2); border:none; box-shadow: none; }
+  .nb-btn.on { background:var(--green); color:var(--paper2); border:none; box-shadow: none; }
   .saved { text-align:center; font-size:16px; font-weight:700; color:var(--ink); min-height:22px; margin:10px 0 0; }
   .saved.warn { color:var(--honey); }
   .morebox { background:var(--paper2); border:2.5px dashed var(--line); border-radius:20px; margin-top:18px; padding:6px 14px; }
@@ -1181,7 +1181,7 @@ function renderDash(id) {
       </div>
       <button class="ghost" style="margin-top:10px" onclick="location.hash='#members'">سجل التزام الأعضاء</button>
       <p class="mini">بيجمع كل الجمعيات ويوريك مين بيلتزم في الدفع ومين بيتأخر.</p>
-      <p class="mini" style="margin-top:10px">نسخة التطبيق ٥٢</p>
+      <p class="mini" style="margin-top:10px">نسخة التطبيق ٥٣</p>
     </details>
 
     <div class="tabs">
