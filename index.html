@@ -580,7 +580,7 @@ async function fsEnsureAuth() {
   return fsAuth;
 }
 async function fsPush(g) {
-  if (!g || g.id === 'demo') return;
+  if (!g || !g.id || g.id === 'demo') return;
   try {
     const a = await fsEnsureAuth();
     for (let attempt = 0; attempt < 3; attempt++) {
@@ -607,7 +607,7 @@ async function fsPush(g) {
   return false;
 }
 async function fsDelete(id) {
-  if (id === 'demo') return;
+  if (!id || id === 'demo') return;
   try {
     const a = await fsEnsureAuth();
     await fetch(FS.base + '/' + id, { method: 'DELETE', headers: {'Authorization': 'Bearer ' + a.idToken} });
@@ -1184,7 +1184,7 @@ function renderDash(id) {
       </div>
       <button class="ghost" style="margin-top:10px" onclick="location.hash='#members'">سجل التزام الأعضاء</button>
       <p class="mini">بيجمع كل الجمعيات ويوريك مين بيلتزم في الدفع ومين بيتأخر.</p>
-      <p class="mini" style="margin-top:10px">نسخة التطبيق ٥٤</p>
+      <p class="mini" style="margin-top:10px">نسخة التطبيق ٥٥</p>
     </details>
 
     <div class="tabs">
