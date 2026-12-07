@@ -334,7 +334,7 @@ async function genCode() {
   try { code = await makeCode(nm, 365); } catch(e) { out.innerHTML = '<div class="err">مش قادر يطلع الكود — جرب تاني.</div>'; return; }
   const until = Date.now() + 365 * DAY;
   const list = loadList();
-  list.push({ n: nm, at: Date.now(), until, code });
+  list.push({ n: nm, at: Date.now(), until, code: String(code).replace(/-/g, '') });
   saveList(list);
   screenMainRefresh();
   const o = $('#out');
