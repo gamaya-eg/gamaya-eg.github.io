@@ -321,7 +321,7 @@ function applyEvent(g, e) {
     g.payreq = g.payreq || {};
     const had = g.payreq[k];
     g.payreq[k] = { n: String(e.n || '').slice(0, 80), ts, st: 'pm' };
-    if (!had || had.st !== 'pm') logAdd(g, 'pay', 'تسجيل دفع من «' + m[i] + '» لدفعة ' + periodLabel(g, p) + ' — مستني تأكيد المنظم', ts);
+    if (!had || had.st !== 'pm') logAdd(g, 'pay', 'تسجيل دفع من «' + m[i] + '» لدفعة ' + periodLabel(g, p) + ' — مستني تأكيد المنظّم', ts);
     const ck = Object.keys(g.payreq).filter(x => g.payreq[x].st !== 'pm').sort((a, b) => ((g.payreq[a].ats || g.payreq[a].ts) - (g.payreq[b].ats || g.payreq[b].ts)));
     while (Object.keys(g.payreq).length > 120 && ck.length) delete g.payreq[ck.shift()];
   } else if (e.t === 'rc') {
@@ -468,7 +468,7 @@ function swapDirect(id) {
   const before = '«' + an + '» دور ' + fmt(a + 1) + ' (' + periodLabel(g, a) + ') و«' + bn + '» دور ' + fmt(b + 1) + ' (' + periodLabel(g, b) + ')';
   swapTurns(g, a, b);
   g.ver = (g.ver || 0) + 1;
-  logAdd(g, 'swap', 'المنظم بدّل الدور. قبل: ' + before + '. بعد: «' + an + '» دور ' + fmt(b + 1) + ' (' + periodLabel(g, b) + ') و«' + bn + '» دور ' + fmt(a + 1) + ' (' + periodLabel(g, a) + ').');
+  logAdd(g, 'swap', 'المنظّم بدّل الدور. قبل: ' + before + '. بعد: «' + an + '» دور ' + fmt(b + 1) + ' (' + periodLabel(g, b) + ') و«' + bn + '» دور ' + fmt(a + 1) + ' (' + periodLabel(g, a) + ').');
   store.put(g); renderDash(id); fsPush(g);
   toast('اتنفّذ التبديل واتسجل ');
 }
@@ -488,14 +488,14 @@ function orgSwap(id, sid, act) {
     toast('اتنفّذ التبديل واتسجل في السجل ');
   } else if (act === 'no') {
     if (sw.st !== 'pm' && sw.st !== 'po') return;
-    sw.st = 'rj'; logAdd(g, 'rej', 'المنظم رفض طلب التبديل بين «' + sw.an + '» و«' + sw.bn + '»');
+    sw.st = 'rj'; logAdd(g, 'rej', 'المنظّم رفض طلب التبديل بين «' + sw.an + '» و«' + sw.bn + '»');
   }
   store.put(g); renderDash(id); fsPush(g);
 }
 function addNote(id) {
   const g = store.get(id); const el = $('#lognote'); if (!g || !el) return;
   const t = el.value.trim().slice(0, 200); if (!t) { toast('اكتب الملاحظة الأول'); return; }
-  logAdd(g, 'note', ' المنظم: ' + t);
+  logAdd(g, 'note', ' المنظّم: ' + t);
   store.put(g); fsPush(g); renderDash(id); toast('اتضافت للسجل ');
 }
 function grantExt(id, i, mo) {
@@ -524,7 +524,7 @@ const PST = { ontime: ['pst ok', 'دفع في المعاد'], late: ['pst late',
 const RULES = {
   random: ['سحب عشوائي موثّق', 'الترتيب اتحدد بسحب عشوائي من التطبيق وقت إنشاء الجمعية، والنتيجة متسجلة في السجل تحت.'],
   join: ['بترتيب الانضمام', 'الترتيب هو ترتيب دخول الأعضاء الجمعية: اللي دخل الأول بيقبض الأول.'],
-  org: ['المنظم حدد الترتيب', 'المنظم حدد الترتيب قبل البداية وأعلنه لكل الأعضاء.']
+  org: ['المنظّم حدد الترتيب', 'المنظّم حدد الترتيب قبل البداية وأعلنه لكل الأعضاء.']
 };
 const RULE_LOCK = 'القاعدة اتقفلت وقت الإنشاء: مفيش عوامل مخفية ومفيش تغيير بأثر رجعي. أي تبديل لازم يعدّي على الموافقات ويتسجل.';
 function ruleCard(g) {
@@ -813,7 +813,7 @@ function paintMemberLog(id) {
     else if (st.st === 'wait') line = '<div class="mini" style="text-align:right;margin:2px 0 0">لسه ما دفعش</div>';
     else if (st.st === 'na') line = '<div class="mini" style="text-align:right;margin:2px 0 0">مش متسجل</div>';
     else line = '<div class="mini" style="text-align:right;margin:2px 0 0">لسه ما دفعش</div>';
-    if (gotIt) line += '<div class="mini" style="text-align:right;margin:0;color:#0a7f82;font-weight:800">قبض يوم ' + (gotOn ? ymdLabel(gotOn) : '—') + ' — ' + fmt(pot) + ' جنيه</div>';
+    if (gotIt) line += '<div class="mini" style="text-align:right;margin:0;color:var(--green);font-weight:800">' + (gotOn ? 'قبض يوم ' + ymdLabel(gotOn) + ' — ' : 'قبض — ') + fmt(pot) + ' جنيه</div>';
     rows += '<div class="lgrid">' +
       '<div>' + periodLabel(g, p) + line + '</div>' +
       '<div>' + ymdLabel(st.due) + '</div>' +
@@ -961,7 +961,7 @@ function renderNew() {
       <select id="grule" onchange="ruleChanged()">
         <option value="join">بترتيب الانضمام (اللي كتبته فوق)</option>
         <option value="random">سحب عشوائي موثّق</option>
-        <option value="org">أنا (المنظم) حددت الترتيب</option>
+        <option value="org">أنا (المنظّم) حددت الترتيب</option>
       </select>
       <p class="mini" id="ruleHint" style="text-align:right;margin:-4px 0 12px"></p>
       <label>أيام السماح بعد ميعاد الدفع</label>
@@ -1063,7 +1063,7 @@ function renderDash(id) {
     <div class="card turn-card" style="padding:10px 14px">
       <div class="lbl" style="color:#7a4a45;font-size:16px;margin:0">الدور على</div>
       <div class="who" style="font-size:27px;line-height:1.25">${esc(g.members[cur])}</div>
-      <div class="when" style="font-size:16px;margin-top:0">${curLbl} · ${remaining > 0 ? 'فاضل ' + fmt(remaining) + ' أدوار' : 'آخر دور'}${g.collected[cur] ? ' · قبض ' : ''}</div>
+      <div class="when" style="font-size:16px;margin-top:0">${curLbl} · ${remaining === 0 ? 'آخر دور' : (remaining === 1 ? 'فاضل دور واحد' : (remaining === 2 ? 'فاضل دوران' : (remaining <= 10 ? 'فاضل ' + fmt(remaining) + ' أدوار' : 'فاضل ' + fmt(remaining) + ' دور')))}${g.collected[cur] ? ' · قبض ' : ''}</div>
       ${g.rcvd && g.rcvd[cur] ? `<div class="mini">أكّد الاستلام ${tsDate(g.rcvd[cur])} </div>` : ''}
     </div>
     <div class="saved" id="savedLine"></div>
@@ -1181,7 +1181,7 @@ function renderDash(id) {
       </div>
       <button class="ghost" style="margin-top:10px" onclick="location.hash='#members'">سجل التزام الأعضاء</button>
       <p class="mini">بيجمع كل الجمعيات ويوريك مين بيلتزم في الدفع ومين بيتأخر.</p>
-      <p class="mini" style="margin-top:10px">نسخة التطبيق ٤٤</p>
+      <p class="mini" style="margin-top:10px">نسخة التطبيق ٥٢</p>
     </details>
 
     <div class="tabs">
@@ -1335,11 +1335,11 @@ function togglePaid(id, i, mo) {
     if (!confirm('تشيل تسجيل دفع «' + nm + '» لشهر ' + lbl + '؟')) return;
     delete g.paid[k]; if (g.paidAt) delete g.paidAt[k];
     if (g.payreq && g.payreq[k] && g.payreq[k].st === 'ok') g.payreq[k].st = 'pm';
-    logAdd(g, 'pay', 'المنظم شال تسجيل دفع «' + nm + '» لشهر ' + lbl);
+    logAdd(g, 'pay', 'المنظّم شال تسجيل دفع «' + nm + '» لشهر ' + lbl);
   } else {
     g.paid[k] = true; if (!g.paidAt) g.paidAt = {}; g.paidAt[k] = Date.now();
     if (g.payreq && g.payreq[k] && g.payreq[k].st === 'pm') { g.payreq[k].st = 'ok'; g.payreq[k].ats = Date.now(); }
-    logAdd(g, 'pay', 'المنظم سجّل دفع «' + nm + '» لشهر ' + lbl);
+    logAdd(g, 'pay', 'المنظّم سجّل دفع «' + nm + '» لشهر ' + lbl);
   }
   store.put(g); renderDash(id); fsPush(g);
 }
@@ -1349,10 +1349,10 @@ function ackPayReq(id, k, ok) {
   if (ok) {
     g.paid[k] = true; if (!g.paidAt) g.paidAt = {}; g.paidAt[k] = Date.now();
     pr.st = 'ok'; pr.ats = Date.now();
-    logAdd(g, 'pay', 'المنظم أكّد دفعة «' + g.members[i] + '» — ' + periodLabel(g, mo) + (pr.n ? ' (مرجع: ' + pr.n + ')' : ''));
+    logAdd(g, 'pay', 'المنظّم أكّد دفعة «' + g.members[i] + '» — ' + periodLabel(g, mo) + (pr.n ? ' (مرجع: ' + pr.n + ')' : ''));
   } else {
     pr.st = 'ig';
-    logAdd(g, 'pay', 'المنظم سجّل إن دفعة «' + g.members[i] + '» — ' + periodLabel(g, mo) + ' لسه موصلتش (لو في لبس يتكلموا مع بعض)');
+    logAdd(g, 'pay', 'المنظّم سجّل إن دفعة «' + g.members[i] + '» — ' + periodLabel(g, mo) + ' لسه موصلتش (لو في لبس يتكلموا مع بعض)');
   }
   store.put(g); renderDash(id); fsPush(g);
   toast(ok ? 'الدفعة اتأكدت ' : 'اتسجل إنها موصلتش');
@@ -1409,7 +1409,7 @@ function saveWallet(id) {
   g.wallet = v;
   const tEl = document.getElementById('walletTypeIn'); if (tEl) g.walletType = tEl.value;
   const nEl = document.getElementById('walletNameIn'); if (nEl) g.walletName = String(nEl.value || '').trim().slice(0, 60);
-  logAdd(g, 'wal', v ? 'المنظم سجّل رقم المحفظة' : 'المنظم شال رقم المحفظة');
+  logAdd(g, 'wal', v ? 'المنظّم سجّل رقم المحفظة' : 'المنظّم شال رقم المحفظة');
   store.put(g); renderDash(id); fsPush(g);
   toast(v ? 'رقم المحفظة اتحفظ ' : 'الرقم اتشال');
 }
@@ -1485,7 +1485,7 @@ function saveWa(id) {
   const d = normWa(el && el.value);
   if (d && (d.length < 10 || d.length > 15)) { toast('الرقم مش مظبوط — اكتبه بالكود الدولي'); return; }
   g.wa = d;
-  logAdd(g, 'wa', d ? 'المنظم سجّل رقم واتساب للطلبات' : 'المنظم شال رقم الواتساب');
+  logAdd(g, 'wa', d ? 'المنظّم سجّل رقم واتساب للطلبات' : 'المنظّم شال رقم الواتساب');
   store.put(g); renderDash(id); fsPush(g);
   toast(d ? 'الرقم اتحفظ ' : 'الرقم اتشال');
 }
@@ -1508,7 +1508,7 @@ function toggleShare(id, close) {
   const g = store.get(id); if (!g) return;
   if (close && !confirm('تقفل لينك العرض؟ الأعضاء مش هيشوفوا الجمعية من اللينك. الجمعية على موبايلك زي ما هي.')) return;
   g.shareClosed = !!close;
-  logAdd(g, 'shr', close ? 'المنظم قفل لينك العرض' : 'المنظم فتح لينك العرض تاني');
+  logAdd(g, 'shr', close ? 'المنظّم قفل لينك العرض' : 'المنظّم فتح لينك العرض تاني');
   store.put(g); renderDash(id); fsPush(g);
   toast(close ? 'لينك العرض اتقفل' : 'لينك العرض رجع شغال ');
 }
@@ -1516,7 +1516,7 @@ async function wipeServerCopy(id) {
   const g = store.get(id); if (!g) return;
   if (!confirm('هتقفل اللينك وتشيل نسخة الجمعية من سيرفر جوجل خالص. البيانات على موبايلك بتفضل. تمام؟')) return;
   g.shareClosed = true;
-  logAdd(g, 'shr', 'المنظم قفل اللينك وشال نسخة السيرفر');
+  logAdd(g, 'shr', 'المنظّم قفل اللينك وشال نسخة السيرفر');
   store.put(g); renderDash(id);
   try { await fsDelete(id); } catch(e) {}
   toast('اتشالت من السيرفر، واللينك اتقفل');
@@ -1534,7 +1534,7 @@ function markPreDone(id) {
     if (i < k) { g.collected[i] = true; if (!g.collectedAt[i]) g.collectedAt[i] = Date.now(); }
     else { delete g.collected[i]; delete g.collectedAt[i]; }
   }
-  logAdd(g, 'rcv', 'المنظم سجّل إن ' + fmt(k) + ' أدوار اتقبضت قبل كده');
+  logAdd(g, 'rcv', 'المنظّم سجّل إن ' + fmt(k) + ' أدوار اتقبضت قبل كده');
   store.put(g); renderDash(id); fsPush(g);
   toast('اتسجل ');
 }
@@ -1544,7 +1544,7 @@ function markCollected(id, i) {
   if (g.collected[i]) {
     if (!confirm('تشيل تسجيل إن «' + nm + '» قبض ' + lbl + '؟')) return;
     delete g.collected[i]; if (g.collectedAt) delete g.collectedAt[i];
-    logAdd(g, 'rcv', 'المنظم شال تسجيل قبض «' + nm + '» لشهر ' + lbl);
+    logAdd(g, 'rcv', 'المنظّم شال تسجيل قبض «' + nm + '» لشهر ' + lbl);
     store.put(g); renderDash(id); fsPush(g);
     toast('اتشال تسجيل القبض، ورجع زي الأول');
     return;
@@ -1552,7 +1552,7 @@ function markCollected(id, i) {
   g.collected[i] = true;
   g.collectedAt = g.collectedAt || {};
   g.collectedAt[i] = Date.now();
-  logAdd(g, 'rcv', 'المنظم سجّل إن «' + nm + '» قبض ' + lbl);
+  logAdd(g, 'rcv', 'المنظّم سجّل إن «' + nm + '» قبض ' + lbl);
   store.put(g); renderDash(id); fsPush(g);
   toast('اتسجل إنه قبض ');
 }
@@ -1722,7 +1722,7 @@ function renderView(seg) {
     try { g = await fsGet(seg); } catch(e) {}
     if (g === 'notfound') {
       if (viewPoll) { clearInterval(viewPoll); viewPoll = null; }
-      $('#app').innerHTML = '<p class="note" style="margin-top:60px">الجمعية دي مش موجودة.<br>يمكن اللينك اتبعت ناقص، أو المنظم مسحها.</p>';
+      $('#app').innerHTML = '<p class="note" style="margin-top:60px">الجمعية دي مش موجودة.<br>يمكن اللينك اتبعت ناقص، أو المنظّم مسحها.</p>';
       return;
     }
     if (!g) {
@@ -1798,7 +1798,7 @@ function paintView(g, live) {
           <span class="mo">${periodLabel(g, i)}</span>
           ${i === cur ? '<span class="badge now">عليه الدور</span>' : ''}
         </div>`).join('')}
-      <p class="mini">ده ترتيب الأدوار بس. اللي دفع واللي لسه بيسجله المنظم في دفتره.</p>
+      <p class="mini">ده ترتيب الأدوار بس. اللي دفع واللي لسه بيسجله المنظّم في دفتره.</p>
     </div>
     ${ruleCard(g)}
     ${live ? `
@@ -1829,7 +1829,7 @@ function paintView(g, live) {
       <button class="ghost" style="margin-top:10px" onclick="notifyOrg('${g.id}')">كلّم المنظّم على واتساب</button>
       <div style="height:14px"></div>
       <button class="ghost" onclick="needTime('${g.id}')">محتاج مهلة في الدفع </button>
-      <p class="mini">«محتاج مهلة» بتوصل للمنظم لوحده، ومش بتظهر لحد تاني. مفيش حاجة بتتغير في ترتيبك.</p>` : '<p class="mini">اختار اسمك الأول عشان تسجّل دفعتك أو استلامك، أو تطلب تبديل أو مهلة.</p>'}
+      <p class="mini">«محتاج مهلة» بتوصل للمنظّم لوحده، ومش بتظهر لحد تاني. مفيش حاجة بتتغير في ترتيبك.</p>` : '<p class="mini">اختار اسمك الأول عشان تسجّل دفعتك أو استلامك، أو تطلب تبديل أو مهلة.</p>'}
     </div>` : ''}
     ${live ? dispViewCard(c, g, meIdx) + dispForm(c, meIdx, cur) : ''}
     ${logCard(live ? c : g, '', true)}
@@ -1888,13 +1888,13 @@ function paySelfCard(c, me, cur) {
   const k = me + '_' + cur, pr = c.payreq && c.payreq[k], curLbl = periodLabel(c, cur);
   let h = '';
   if (c.paid[k]) h += `<p class="mini" style="text-align:right;margin-bottom:10px">دفعتك لـ${curLbl} متسجلة ${pr && pr.n ? ' — مرجعك: ' + esc(pr.n) : ''}</p>`;
-  else if (pr && pr.st === 'pm') h += `<p class="mini" style="text-align:right;margin-bottom:10px">سجّلت إنك دفعت ${curLbl}${pr.n ? ' (مرجعك: ' + esc(pr.n) + ')' : ''} — مستني تأكيد المنظم </p>`;
-  else h += `<label>دفعت قسط ${curLbl}؟ سجّله للمنظم</label>
+  else if (pr && pr.st === 'pm') h += `<p class="mini" style="text-align:right;margin-bottom:10px">سجّلت إنك دفعت ${curLbl}${pr.n ? ' (مرجعك: ' + esc(pr.n) + ')' : ''} — مستني تأكيد المنظّم </p>`;
+  else h += `<label>دفعت قسط ${curLbl}؟ سجّله للمنظّم</label>
     <input type="text" id="prRef" maxlength="25" placeholder="رقم مرجعي (إنستا باي / فودافون كاش) — اختياري">
     <button class="ghost" onclick="sendPaid('${c.id}')">سجّل إني دفعت </button>
-    <p class="mini">المنظم هيراجع ويأكد. لو دفعت كاش، سيب الخانة فاضية.</p>`;
+    <p class="mini">المنظّم هيراجع ويأكد. لو دفعت كاش، سيب الخانة فاضية.</p>`;
   if (me <= cur && !(c.rcvd && c.rcvd[me])) h += `<button style="margin-top:10px" onclick="sendRcvd('${c.id}')">استلمت قبضتي </button>`;
-  else if (c.rcvd && c.rcvd[me]) h += `<p class="mini" style="margin-top:8px">استلامك للقبضة متسجل  (${tsDate(c.rcvd[me])})</p>`;
+  else if (c.rcvd && c.rcvd[me]) h += `<p class="mini" style="margin-top:8px">استلامك للقبضة متسجل (${tsDate(c.rcvd[me])})</p>`;
   return h + '<div style="height:14px"></div>';
 }
 async function sendPaid(gid) {
@@ -1903,10 +1903,10 @@ async function sendPaid(gid) {
   let cur = curPeriod(g); if (cur < 0) cur = 0; if (cur > g.members.length - 1) cur = g.members.length - 1;
   const k = me + '_' + cur;
   if (c.paid[k]) { toast('دفعتك متسجلة بالفعل '); return; }
-  if (c.payreq && c.payreq[k] && c.payreq[k].st === 'pm') { toast('طلبك مستني تأكيد المنظم بالفعل'); return; }
+  if (c.payreq && c.payreq[k] && c.payreq[k].st === 'pm') { toast('طلبك مستني تأكيد المنظّم بالفعل'); return; }
   const refEl = $('#prRef'), ref = ((refEl && refEl.value) || '').trim().slice(0, 25);
   const pre = 'E|pr|' + me + '|' + cur + '|', nf = noteFit(ref, pre.length);
-  try { await evSend(gid, pre + nf[1], { t: 'pr', i: me, p: cur, n: nf[0] }); toast('اتبعت للمنظم مستني تأكيده'); paintView(g, true); }
+  try { await evSend(gid, pre + nf[1], { t: 'pr', i: me, p: cur, n: nf[0] }); toast('اتبعت للمنظّم مستني تأكيده'); paintView(g, true); }
   catch (e) { toast('حصلت مشكلة — جرب تاني'); }
 }
 async function sendRcvd(gid) {
@@ -1918,7 +1918,7 @@ async function sendRcvd(gid) {
 async function needTime(gid) {
   const g = VIEWG; if (!g) return; const me = meIndex(gid); if (me < 0) { toast('اختار اسمك الأول'); return; }
   let cur = curPeriod(g); if (cur < 0) cur = 0; if (cur > g.members.length - 1) cur = g.members.length - 1;
-  try { await evSend(gid, 'E|mt|' + me + '|' + cur); toast('اتبعت للمنظم لوحده '); }
+  try { await evSend(gid, 'E|mt|' + me + '|' + cur); toast('اتبعت للمنظّم لوحده '); }
   catch(e) { toast('حصلت مشكلة — جرب تاني'); }
 }
 
