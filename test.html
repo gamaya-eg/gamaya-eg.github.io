@@ -247,7 +247,7 @@
 </style>
 </head>
 <body>
-<div style="text-align:center;font-size:13px;font-weight:800;color:#b3352f;padding:6px 0">نسخة تجريبية — تشفير البيانات</div>
+<div style="text-align:center;font-size:13px;font-weight:800;color:#b3352f;padding:6px 0">نسخة تجريبية — حدود النسخة المجانية</div>
 <div class="wrap" id="app"></div>
 <div id="toast"></div>
 
@@ -641,12 +641,39 @@ async function fsGet(id, key) {
   const d = await r.json();
   if (!d.fields || !d.fields.data) return 'notfound';
   const raw = d.fields.data.stringValue;
-  if (raw.charAt(0) === '{') { try { return JSON.parse(raw); } catch(e) { return null; } }
+  if (raw.charAt(0) === '{') return 'legacy';
   if (!key) return 'locked';
   try { return await decData(key, raw); } catch(e) { return 'locked'; }
 }
 function fsMigrate() {
-  fsEnsureAuth().then(() => store.load().forEach(g => fsPush(g))).catch(() => {});
+  fsEnsureAuth().then(() => store.load().forEach(g => {
+    if (!g || g.id === 'demo') return;
+    if (!g.k) { g.k = newKey(); store.put(g); }
+    fsPush(g);
+  })).catch(() => {});
+}
+
+const FREE_MAX_MEMBERS = 8;
+const FREE_MAX_GROUPS = 1;
+function isPaid() { try { const a = JSON.parse(localStorage.getItem('act') || 'null'); return !!(a && a.until > Date.now()); } catch(e) { return false; } }
+function myGroups() { return store.load().filter(x => x.id !== 'demo'); }
+function maxMembers() { return isPaid() ? 60 : FREE_MAX_MEMBERS; }
+function startNewGroup() {
+  if (!isPaid() && myGroups().length >= FREE_MAX_GROUPS) { renderLimit('groups'); return; }
+  location.hash = '#new';
+}
+function renderLimit(kind) {
+  const m = kind === 'groups'
+    ? ['النسخة المجانية بتشتغل بجمعية واحدة', 'جمعيتك الحالية شغالة زي ما هي، وكل حاجة فيها متاحة. لو محتاج أكتر من جمعية في نفس الوقت، فيه نسخة كاملة بتفتح كذا حاجة.']
+    : kind === 'members'
+      ? ['الحد الأقصى ٨ أعضاء في النسخة المجانية', 'جمعيتك شغالة عادي. لو محتاج أكتر من ٨ أعضاء، فيه نسخة كاملة بتشيل الحد ده.']
+      : ['ده في النسخة الكاملة', 'تقدر تشوف كشف الجمعية على الشاشة وتبعته زي ما إنت عايز. تنزيل الصورة والنسخة الاحتياطية في النسخة الكاملة.'];
+  $('#app').innerHTML = `<header><h1 style="font-size:26px">${m[0]}</h1></header>
+    <div class="card"><p>${m[1]}</p>
+      <p class="mini">مفيش أي حاجة اتغيرت في جمعيتك، وتقدر تكمل شغلك عادي.</p>
+      <p class="mini">النسخة الكاملة بتتفعّل بكود من صاحب التطبيق.</p>
+      <button class="ghost" onclick="location.hash=''">رجوع</button>
+    </div>`;
 }
 
 const store = {
@@ -658,6 +685,7 @@ const store = {
 };
 
 function backupFile() {
+  if (!isPaid()) { renderLimit('export'); return; }
   const all = store.load();
   if (!all.length) { toast('مفيش جمعيات تتحفظ'); return; }
   const data = { app: 'gamaya', at: Date.now(), gamayas: all };
@@ -670,6 +698,7 @@ function backupFile() {
   toast('نزل الملف على موبايلك ');
 }
 function restoreFile(inp) {
+  if (!isPaid()) { renderLimit('export'); return; }
   const f = inp && inp.files && inp.files[0]; if (!f) return;
   const r = new FileReader();
   r.onload = () => {
@@ -920,9 +949,10 @@ function renderHome() {
     <header><div class="coin"></div><h1>حاسبة الجمعية</h1>
     <p>اعرف مين عليه الدور، ومين دفع ومين لسه.</p></header>
     <div class="hero">
-      <button onclick="location.hash='#new'">اعمل جمعية جديدة</button>
+      <button onclick="startNewGroup()">اعمل جمعية جديدة</button>
       <button class="ghost" onclick="location.href='?demo=1'">جرّب مثال</button>
     </div>
+    ${linkNotice()}
     <div class="card">
       <label>جمعياتي</label>
       ${act.length ? act.map(g => `
@@ -962,6 +992,17 @@ function renderHome() {
   bindInstall();
   checkTurn();
 }
+function linkNotice() {
+  if (localStorage.getItem('linkNotice56') === 'done') return '';
+  const list = store.load().filter(g => g.id !== 'demo' && !g.archived);
+  if (!list.length) return '';
+  return `<div class="card" style="border-color:#b3352f">
+      <div class="sec-t" style="color:#b3352f">تحديث الأمان</div>
+      <p>لينك الجمعية بقى فيه مفتاح خاص بيها، ومحدش يقدر يفتحها من غير المفتاح. اللينك القديم اللي بعتّه قبل كده مبقاش شغال، فابعت اللينك الجديد للناس.</p>
+      ${list.map(g => `<button class="ghost" style="margin-top:10px" onclick="copyNewLink(&#39;${g.id}&#39;)">انسخ اللينك الجديد — ${esc(g.name)}</button>`).join('')}
+      <button class="ghost" style="margin-top:10px;font-size:17px" onclick="dismissLinkNotice()">تمام، قفلت التنبيه</button>
+    </div>`;
+}
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- Create ---------- */
@@ -982,7 +1023,8 @@ function renderNew() {
       <label id="gstartLbl">شهر البداية (أول قبضة)</label>
       <input id="gstart" type="month" value="${nowYM()}">
       <label>عدد الأعضاء</label>
-      <input id="gcount" type="number" min="2" max="60" inputmode="numeric" placeholder="مثال: 10" oninput="memberInputs()">
+      <input id="gcount" type="number" min="2" max="${maxMembers()}" inputmode="numeric" placeholder="مثال: 8" oninput="memberInputs()">
+      <p class="mini" id="mcapNote">${isPaid() ? '' : 'النسخة المجانية لحد ' + fmt(FREE_MAX_MEMBERS) + ' أعضاء.'}</p>
       <div id="mnames"></div>
       <label>طريقة ترتيب القبض (بتتقفل ومبتتغيرش)</label>
       <select id="grule" onchange="ruleChanged()">
@@ -1001,7 +1043,9 @@ function renderNew() {
   ruleChanged();
 }
 function memberInputs() {
-  const n = Math.min(60, Math.max(0, parseInt($('#gcount').value) || 0));
+  let n = Math.min(60, Math.max(0, parseInt($('#gcount').value) || 0));
+  const cap = maxMembers();
+  if (n > cap) { n = cap; $('#gcount').value = cap; const note = $('#mcapNote'); if (note) note.textContent = 'النسخة المجانية لحد ' + fmt(FREE_MAX_MEMBERS) + ' أعضاء.'; }
   $('#mnames').innerHTML = Array.from({length: n}, (_, i) =>
     `<label>الدور ${fmt(i+1)}</label><input class="mname" placeholder="اسم العضو رقم ${fmt(i+1)}">`).join('');
 }
@@ -1023,6 +1067,7 @@ function createGamaya() {
   const freq = $('#gfreq').value;
   const members = [...document.querySelectorAll('.mname')].map((x, i) => x.value.trim().slice(0, 60) || 'عضو ' + fmt(i+1));
   if (!name || !amount || amount <= 0 || !start || members.length < 2) { toast('كمّل البيانات الأول '); return; }
+  if (members.length > maxMembers()) { renderLimit('members'); return; }
   const rule = $('#grule').value; const grace = Math.max(0, Math.min(14, parseInt($('#ggrace').value) || 0));
   let order = members.slice();
   const g = { id: 'g' + Date.now().toString(36) + rnd(16), k: newKey(), name, amount, start, freq, members: order, collected: {}, paid: {}, grace, ver: 0, swaps: [], log: [], proc: {}, rule: { t: rule, at: Date.now() } };
@@ -1316,6 +1361,7 @@ function shareText(g) {
   return t;
 }
 async function shareSheet(id) {
+  if (!isPaid()) { renderLimit('export'); return; }
   const g = store.get(id); if (!g) return;
   toast('بيجهّز الكشف…');
   try { await document.fonts.ready; } catch (e) {}
@@ -1750,6 +1796,21 @@ async function exportImage(id) {
 
 /* ---------- Read-only member view ---------- */
 let viewPoll = null;
+const OLD_LINK_MSG = '<div class="card" style="margin-top:40px;text-align:center">' +
+  '<div class="sec-t">اللينك ده قديم</div>' +
+  '<p>اللينك اللي معاك من قبل تحديث الأمان، ومبقاش شغال.</p>' +
+  '<p class="mini">كل جمعية بقى ليها لينك جديد فيه مفتاح خاص بيها. اطلب من اللي عامل الجمعية يبعتلك اللينك الجديد.</p>' +
+  '</div>';
+
+async function copyNewLink(id) {
+  const g = store.get(id); if (!g) return;
+  if (!g.k) { g.k = newKey(); store.put(g); }
+  const ok = await fsPush(g);
+  if (!ok) { toast('مش قادر يحدّث دلوقتي — اتأكد من النت وجرب تاني'); return; }
+  try { copy(await viewUrl(g), 'اللينك الجديد اتنسخ '); } catch(e) {}
+}
+function dismissLinkNotice() { localStorage.setItem('linkNotice56', 'done'); renderHome(); }
+
 function renderView(seg) {
   if (viewPoll) { clearInterval(viewPoll); viewPoll = null; }
   if (seg.startsWith('eyJ')) {
@@ -1767,9 +1828,14 @@ function renderView(seg) {
     if (location.hash !== '#v=' + seg) return;
     let g = null;
     try { g = await fsGet(vid, vkey); } catch(e) {}
+    if (g === 'legacy' || (g === 'locked' && !vkey)) {
+      if (viewPoll) { clearInterval(viewPoll); viewPoll = null; }
+      $('#app').innerHTML = OLD_LINK_MSG;
+      return;
+    }
     if (g === 'locked') {
       if (viewPoll) { clearInterval(viewPoll); viewPoll = null; }
-      $('#app').innerHTML = '<p class="note" style="margin-top:60px">اللينك ده ناقص أو اتقفل.<br>اطلب من المنظّم لينك جديد.</p>';
+      $('#app').innerHTML = OLD_LINK_MSG;
       return;
     }
     if (g === 'notfound') {
