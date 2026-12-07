@@ -156,6 +156,11 @@
   html:not([data-theme="light"]) .latecnt { background:#1d2c38 !important;color:#cfdae2 !important }
   html:not([data-theme="light"]) .thbtn { background:#1b2836 !important;color:#e8eef4 !important;border-color:#33505f !important }
   }
+  html:not([data-theme="light"]) .member .nm { color:#e8eef4 !important; }
+  html:not([data-theme="light"]) .member.now .nm { color:#ffd0da !important; }
+  html:not([data-theme="light"]) .member.done .nm { color:#ff8fa3 !important; }
+  html:not([data-theme="light"]) .swrow b, html:not([data-theme="light"]) .nb-name, html:not([data-theme="light"]) .card b, html:not([data-theme="light"]) .logrow { color:#e8eef4 !important; }
+  html:not([data-theme="light"]) .tabs button { background:#1b2836 !important; color:#cfdae2 !important; border-color:#33505f !important; }
   html[data-theme="dark"] body { background:#0f1720 !important;background-image:none !important;color:#e8eef4 !important }
   html[data-theme="dark"] .card { background:#16212b !important;border-color:#2b3f4f !important;box-shadow:0 6px 0 rgba(0,0,0,.4),0 10px 22px rgba(0,0,0,.35) !important }
   html[data-theme="dark"] h1 { color:#ff8fa3 !important }
@@ -180,6 +185,11 @@
   html[data-theme="dark"] .latechip { background:#3a1e22 !important;color:#ffb3c1 !important }
   html[data-theme="dark"] .latecnt { background:#1d2c38 !important;color:#cfdae2 !important }
   html[data-theme="dark"] .thbtn { background:#1b2836 !important;color:#e8eef4 !important;border-color:#33505f !important }
+  html[data-theme="dark"] .member .nm { color:#e8eef4 !important; }
+  html[data-theme="dark"] .member.now .nm { color:#ffd0da !important; }
+  html[data-theme="dark"] .member.done .nm { color:#ff8fa3 !important; }
+  html[data-theme="dark"] .swrow b, html[data-theme="dark"] .nb-name, html[data-theme="dark"] .card b, html[data-theme="dark"] .logrow { color:#e8eef4 !important; }
+  html[data-theme="dark"] .tabs button { background:#1b2836 !important; color:#cfdae2 !important; border-color:#33505f !important; }
 </style>
 </head>
 <body>
@@ -1160,7 +1170,7 @@ function renderDash(id) {
       </div>
       <button class="ghost" style="margin-top:10px" onclick="location.hash='#members'">سجل التزام الأعضاء</button>
       <p class="mini">بيجمع كل الجمعيات ويوريك مين بيلتزم في الدفع ومين بيتأخر.</p>
-      <p class="mini" style="margin-top:10px">نسخة التطبيق ٣٩</p>
+      <p class="mini" style="margin-top:10px">نسخة التطبيق ٤٠</p>
     </details>
 
     <div class="tabs">
