@@ -190,6 +190,79 @@
   html[data-theme="dark"] .member.done .nm { color:#ff8fa3 !important; }
   html[data-theme="dark"] .swrow b, html[data-theme="dark"] .nb-name, html[data-theme="dark"] .card b, html[data-theme="dark"] .logrow { color:#e8eef4 !important; }
   html[data-theme="dark"] .tabs button { background:#1b2836 !important; color:#cfdae2 !important; border-color:#33505f !important; }
+
+  /* ===== ألوان الكروت: كل نوع لونه ===== */
+  :root { --bg:#f5f6f8; --card:#ffffff; --ink:#1c2430; --muted:#5c6a7a; --line:#e3e8ef;
+          --blue:#1d4ed8; --sky:#0369a1; --green:#15803d; --honey:#a16207; --purple:#6d28d9; --warn:#dc2626; }
+  body { background: var(--bg) !important; background-image: none !important; color: var(--ink) !important; }
+  .card { background: var(--card) !important; border: 1.5px solid var(--line) !important;
+          border-right-width: 8px !important; box-shadow: 0 2px 8px rgba(16,24,40,.07) !important; }
+  .card.c-neutral { border-right-color: #c7d0da !important; }
+  .card.c-strong  { border-right-color: var(--blue) !important; border-color: #bcd0f7 !important; background: #f7faff !important; }
+  .card.c-green   { border-right-color: var(--green) !important; }
+  .card.c-sky     { border-right-color: var(--sky) !important; }
+  .card.c-honey   { border-right-color: var(--honey) !important; }
+  .card.c-purple  { border-right-color: var(--purple) !important; }
+  .card.c-strong .sec-t, .card.c-strong .lbl { color: var(--blue) !important; }
+  .card.c-green .sec-t { color: var(--green) !important; }
+  .card.c-sky .sec-t { color: var(--sky) !important; }
+  .card.c-honey .sec-t { color: var(--honey) !important; }
+  .card.c-purple .sec-t { color: var(--purple) !important; }
+  .card.c-green .big, .card.c-green .big-amt { color: var(--green) !important; }
+  .card.c-sky .big-wallet { color: var(--sky) !important; }
+  .turn-card .who { color: var(--blue) !important; }
+  .turn-card .lbl, .turn-card .when { color: var(--muted) !important; }
+  h1 { color: #0f172a !important; }
+  header p, .mini, .note, .member .mo, .row span, .paycnt { color: var(--muted) !important; }
+  label, .sec-t, .card label, .row b { color: #24303d !important; }
+  .sec-t { font-weight: 800 !important; }
+  .row { border-bottom-color: var(--line) !important; }
+  .member { border-bottom-color: var(--line) !important; }
+  .member .nm { color: #16202b !important; }
+  .member.now { background: #eef3ff !important; }
+  .member.now .nm { color: var(--blue) !important; }
+  .logrow { border-bottom-color: var(--line) !important; }
+  .latechip { background: #fdecec !important; color: var(--warn) !important; border: 1px solid #f6b6b6 !important; }
+  .latecnt { background: #fff4e5 !important; color: #b45309 !important; }
+  input, select { border-color: #cbd5e1 !important; background: #fff !important; color: var(--ink) !important; }
+  button.ghost { border-color: #cbd5e1 !important; color: #1e293b !important; background: #fff !important; box-shadow: 0 2px 0 #e2e8f0 !important; }
+  .card.c-sky button.ghost { color: var(--sky) !important; border-color: #bae0f5 !important; }
+  .card.c-purple button.ghost { color: var(--purple) !important; border-color: #ddd0fb !important; }
+  .card.c-honey button.ghost { color: var(--honey) !important; border-color: #f0dcae !important; }
+  .card.c-green button.ghost { color: var(--green) !important; border-color: #bfe3c9 !important; }
+  .badge.now { background: var(--blue) !important; color: #fff !important; }
+
+  /* الوضع الداكن */
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) { --bg:#0d151d; --card:#17212b; --ink:#eaf1f7; --muted:#9fb0bf; --line:#27333f;
+      --blue:#6ea8fe; --sky:#5cc8f0; --green:#5ddb8f; --honey:#f0c05a; --purple:#b79cff; --warn:#ff7b7b; }
+    html:not([data-theme="light"]) body { background: var(--bg) !important; color: var(--ink) !important; }
+    html:not([data-theme="light"]) .card { background: var(--card) !important; border-color: var(--line) !important; box-shadow: 0 3px 10px rgba(0,0,0,.35) !important; }
+    html:not([data-theme="light"]) .card.c-strong { background: #16233a !important; border-color: #2b4a7a !important; }
+    html:not([data-theme="light"]) h1, html:not([data-theme="light"]) .member .nm, html:not([data-theme="light"]) label,
+    html:not([data-theme="light"]) .sec-t, html:not([data-theme="light"]) .row b, html:not([data-theme="light"]) .card label { color: var(--ink) !important; }
+    html:not([data-theme="light"]) header p, html:not([data-theme="light"]) .mini, html:not([data-theme="light"]) .note,
+    html:not([data-theme="light"]) .member .mo, html:not([data-theme="light"]) .row span, html:not([data-theme="light"]) .paycnt { color: var(--muted) !important; }
+    html:not([data-theme="light"]) .member.now { background: #1b2b45 !important; }
+    html:not([data-theme="light"]) input, html:not([data-theme="light"]) select { background:#0f1a23 !important; border-color:#33414f !important; color: var(--ink) !important; }
+    html:not([data-theme="light"]) button.ghost { background:#1b2836 !important; color:#dbe6ef !important; border-color:#33414f !important; box-shadow: 0 2px 0 #0b141b !important; }
+    html:not([data-theme="light"]) .latechip { background:#3a1c1c !important; color: var(--warn) !important; border-color:#6b2b2b !important; }
+    html:not([data-theme="light"]) .latecnt { background:#3a2a12 !important; color:#f5c777 !important; }
+  }
+  html[data-theme="dark"] { --bg:#0d151d; --card:#17212b; --ink:#eaf1f7; --muted:#9fb0bf; --line:#27333f;
+      --blue:#6ea8fe; --sky:#5cc8f0; --green:#5ddb8f; --honey:#f0c05a; --purple:#b79cff; --warn:#ff7b7b; }
+  html[data-theme="dark"] body { background: var(--bg) !important; color: var(--ink) !important; }
+  html[data-theme="dark"] .card { background: var(--card) !important; border-color: var(--line) !important; box-shadow: 0 3px 10px rgba(0,0,0,.35) !important; }
+  html[data-theme="dark"] .card.c-strong { background: #16233a !important; border-color: #2b4a7a !important; }
+  html[data-theme="dark"] h1, html[data-theme="dark"] .member .nm, html[data-theme="dark"] label,
+  html[data-theme="dark"] .sec-t, html[data-theme="dark"] .row b, html[data-theme="dark"] .card label { color: var(--ink) !important; }
+  html[data-theme="dark"] header p, html[data-theme="dark"] .mini, html[data-theme="dark"] .note,
+  html[data-theme="dark"] .member .mo, html[data-theme="dark"] .row span, html[data-theme="dark"] .paycnt { color: var(--muted) !important; }
+  html[data-theme="dark"] .member.now { background: #1b2b45 !important; }
+  html[data-theme="dark"] input, html[data-theme="dark"] select { background:#0f1a23 !important; border-color:#33414f !important; color: var(--ink) !important; }
+  html[data-theme="dark"] button.ghost { background:#1b2836 !important; color:#dbe6ef !important; border-color:#33414f !important; box-shadow: 0 2px 0 #0b141b !important; }
+  html[data-theme="dark"] .latechip { background:#3a1c1c !important; color: var(--warn) !important; border-color:#6b2b2b !important; }
+  html[data-theme="dark"] .latecnt { background:#3a2a12 !important; color:#f5c777 !important; }
 </style>
 </head>
 <body>
@@ -389,7 +462,7 @@ function dispForm(c, me, cur) {
   c.members.forEach((m, i) => { const r = 'p:' + i + ':' + cur; if (!dispFor(c, r)) opts.push([r, 'دفعة «' + m + '» — ' + periodLabel(c, cur) + (c.paid[i + '_' + cur] ? ' (متسجلة)' : ' (لسه مش متسجلة)')]); });
   (c.swaps || []).filter(x => x.st === 'dn').slice(-5).forEach(x => { const r = 's:' + x.id; if (!dispFor(c, r)) opts.push([r, 'تبديل «' + x.an + '» ⇄ «' + x.bn + '»']); });
   c.members.forEach((m, i) => { const r = 'c:' + i; if (c.collected[i] && !dispFor(c, r)) opts.push([r, 'قبض «' + m + '»']); });
-  return `<div class="card"><div class="sec-t">اعتراض / طلب مراجعة 🔎</div>
+  return `<div class="card c-honey"><div class="sec-t">اعتراض / طلب مراجعة 🔎</div>
     <label>عاوز تراجع إيه؟</label>
     <select id="dItem"><option value="">اختار…</option>${opts.map(o => `<option value="${o[0]}">${esc(o[1])}</option>`).join('')}</select>
     <label>ملحوظة قصيرة (اختياري — بتظهر للمعنيين والمنظم بس)</label>
@@ -524,7 +597,7 @@ function ruleCard(g) {
 function logCard(g, extra, pub) {
   let L = (g.log || []).slice().reverse();
   if (pub) L = L.filter(e => ['create', 'order', 'draw', 'due'].indexOf(e.k) >= 0);
-  return `<div class="card"><div class="sec-t">سجل التغييرات 🗒️</div>
+  return `<div class="card c-neutral"><div class="sec-t">سجل التغييرات 🗒️</div>
     ${extra || ''}
     ${L.length ? L.slice(0, 40).map(e => `<div class="logrow">${esc(e.x)}<small>${tsDate(e.ts)} · ${new Date(e.ts).toLocaleTimeString('ar-EG', {hour: '2-digit', minute: '2-digit'})}</small></div>`).join('') : '<p class="mini">لسه مفيش تغييرات.</p>'}
     ${L.length > 40 ? `<p class="mini">بيظهر آخر ${fmt(40)} سطر.</p>` : ''}
@@ -1170,7 +1243,7 @@ function renderDash(id) {
       </div>
       <button class="ghost" style="margin-top:10px" onclick="location.hash='#members'">سجل التزام الأعضاء</button>
       <p class="mini">بيجمع كل الجمعيات ويوريك مين بيلتزم في الدفع ومين بيتأخر.</p>
-      <p class="mini" style="margin-top:10px">نسخة التطبيق ٤٠</p>
+      <p class="mini" style="margin-top:10px">نسخة التطبيق ٤١</p>
     </details>
 
     <div class="tabs">
@@ -1758,13 +1831,13 @@ function paintView(g, live) {
   $('#app').innerHTML = `
     <header><div class="coin">🪙</div><h1>${esc(g.name)}</h1>
     <p><span style="white-space:nowrap">جمعية ${fmt(n)} أعضاء</span> · <span style="white-space:nowrap">القسط ${fmt(g.amount)} جنيه</span> · <span style="white-space:nowrap">القبضة ${fmt(g.amount * n)} جنيه</span></p></header>
-    <div class="card turn-card">
+    <div class="card turn-card c-strong">
       <div class="lbl" style="color:#7a4a45;font-size:16px">الدور دلوقتي على</div>
       <div class="who">${esc(g.members[cur])}</div>
       <div class="when">${curLbl} · ${remaining === 0 ? 'آخر دور' : (remaining === 1 ? 'فاضل دور واحد' : (remaining === 2 ? 'فاضل دوران' : (remaining <= 10 ? 'فاضل ' + fmt(remaining) + ' أدوار' : 'فاضل ' + fmt(remaining) + ' دور')))}</div>
       ${g.collected[cur] ? '<div class="mini">القبضة اتسلمت ✓</div>' : ''}
     </div>
-    <div class="card">
+    <div class="card c-neutral">
       <div class="sec-t">حسابك في الجمعية</div>
       ${meIdx >= 0 ? `
       <div class="row"><span>هتقبض إمتى؟</span><b>${periodLabel(g, meIdx)}</b></div>
@@ -1772,14 +1845,14 @@ function paintView(g, live) {
       <div class="row"><span>دفعت القسط؟</span><b>${g.paid[meIdx + '_' + cur] ? 'دفعت ✓' : 'لسه ما دفعتش'}</b></div>
       <div class="row" style="display:block"><span>اتقبض كام دور لحد دلوقتي؟</span><b style="display:block;margin-top:2px">${fmt(cur + 1)} من ${fmt(n)} أدوار — الدور الحالي على ${esc(g.members[cur])}</b></div>` : `<p class="mini">اختار اسمك تحت مرة واحدة عشان تشوف دورك.</p>`}
     </div>
-    ${live && meIdx >= 0 ? `<div class="card">
+    ${live && meIdx >= 0 ? `<div class="card c-neutral">
       <div class="sec-t">رقمك (اختياري)</div>
       <p class="mini" style="text-align:right">لو حبيت، اكتب رقم موبايلك مرة واحدة. بيتحفظ على موبايلك. لو عايز المنظّم يبقى معاه، ابعتهوله على واتسابه من الزرار اللي تحت — مش بيتبعت لأي حد تاني ولا بيتحفظ مع بيانات الجمعية.</p>
       <input id="myTelIn" inputmode="tel" placeholder="01xxxxxxxxx" value="${esc(myTel(g.id))}">
       <button class="ghost" style="margin-top:10px" onclick="myTelSave('${g.id}')">احفظ رقمي</button>
       <button class="ghost" style="margin-top:10px" onclick="myTelToOrg('${g.id}')">ابعته للمنظّم على واتساب</button>
     </div>` : ''}
-    <div class="card">
+    <div class="card c-neutral">
       <label>ترتيب الأدوار</label>
       ${g.members.map((m, i) => `
         <div class="member ro ${i === cur ? 'now' : ''}">
@@ -1791,7 +1864,7 @@ function paintView(g, live) {
     </div>
     ${ruleCard(g)}
     ${live ? `
-    ${g.wallet ? `<div class="card">
+    ${g.wallet ? `<div class="card c-sky">
       <div class="sec-t">تدفع على المحفظة</div>
       <div class="mini" style="text-align:center;font-weight:800;font-size:17px;color:#7a4a45">${esc(g.walletType || 'فودافون كاش')}${g.walletName ? ' · ' + esc(g.walletName) : ''}</div>
       <div class="big-wallet">${esc(g.wallet)}</div>
@@ -1799,17 +1872,17 @@ function paintView(g, live) {
       <button style="margin-top:10px" onclick="openWallet()">افتح المحفظة</button>
       <p class="mini">التطبيق مش بيمسك فلوس. إنت بتحوّل من موبايلك بنفسك، والمنظّم بيأكد إن الفلوس وصلت.</p>
     </div>` : ''}
-    <div class="card">
+    <div class="card c-green">
       <div class="sec-t">الميعاد الجاي</div>
       ${nextDueHTML(g, cur)}
       <button class="ghost" style="margin-top:10px" onclick="icsFile('${g.id}')">فكّرني — نزّل مواعيد الشهور</button>
       <p class="mini">بينزل ملف تقويم على موبايلك، تفتحه فيدخل التقويم بضغطة، وفيه تنبيه قبل الميعاد بـ٣ أيام.</p>
     </div>
-    <div class="card"><div class="sec-t">تبديل دوري</div>
+    <div class="card c-purple"><div class="sec-t">تبديل دوري</div>
       <p class="mini" style="text-align:right">لو عاوز تغيّر دورك، كلّم المنظّم وهو اللي يتفق مع الطرف التاني وينفّذ التبديل. مفيش أي تواصل بينك وبين أي عضو تاني من التطبيق.</p>
       <button class="ghost" style="margin-top:8px" onclick="notifyOrg('${g.id}')">كلّم المنظّم على واتساب</button>
     </div>
-    <div class="card"><div class="sec-t">طلباتي ✋</div>
+    <div class="card c-honey"><div class="sec-t">طلباتي ✋</div>
       ${meName ? `<div class="row"><span>إنت</span><b>${esc(meName)}</b></div><button class="ghost" style="margin-top:8px" onclick="forgetMe('${g.id}')">مش إنت؟ غيّر الاسم</button>` : `<label>اختار اسمك — مرة واحدة بس</label>
       <select id="meSel" onchange="setMe('${g.id}')"><option value="">اختار اسمك…</option>${g.members.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('')}</select>
       <p class="mini">هيفضل محفوظ على موبايلك، ومش هيتسأل تاني.</p>`}
