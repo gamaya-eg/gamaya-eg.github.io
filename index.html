@@ -757,7 +757,7 @@ function paintMemberLog(id) {
   const sumTxt = sumBits.length ? sumBits.join(' · ') : 'لسه ما دفعش ولا شهر';
   const startY = Number(String(g.start).slice(0, 4));
   const years = []; for (let y = startY; y <= startY + g.members.length + 1; y++) years.push(y);
-  const sStyle = 'flex:1;margin:0;padding:8px 4px;font-size:15.5px;min-width:0';
+  const sStyle = 'flex:1;margin:0;padding:8px 2px;font-size:15.5px;min-width:0';
   let rows = '<div class="lgrid"><div class="lh">الشهر</div><div class="lh">الاستحقاق</div><div class="lh">الحالة</div></div>';
   for (let p = 0; p < g.members.length; p++) {
     const st = monthStatus(g, i, p);
@@ -772,9 +772,9 @@ function paintMemberLog(id) {
     const ed = logEdit[key];
     if (ed) {
       rows += '<div style="display:flex;gap:5px;align-items:center;margin:2px 0 8px;flex-wrap:wrap">' +
-        '<select id="ld_' + i + '_' + p + '" style="' + sStyle + '">' + Array.from({ length: 31 }, (_, k) => k + 1).map(d => '<option value="' + d + '"' + (d === ed.d ? ' selected' : '') + '>' + fmt(d) + '</option>').join('') + '</select>' +
-        '<select id="lm_' + i + '_' + p + '" style="' + sStyle + '">' + MONTHS.map((nm, k) => '<option value="' + (k + 1) + '"' + (k + 1 === ed.m ? ' selected' : '') + '>' + nm + '</option>').join('') + '</select>' +
-        '<select id="ly_' + i + '_' + p + '" style="' + sStyle + '">' + years.map(y => '<option value="' + y + '"' + (y === ed.y ? ' selected' : '') + '>' + Number(y).toLocaleString('ar-EG', { useGrouping: false }) + '</option>').join('') + '</select>' +
+        '<select id="ld_' + i + '_' + p + '" style="flex:0 0 56px;margin:0;padding:8px 0;font-size:15.5px">' + Array.from({ length: 31 }, (_, k) => k + 1).map(d => '<option value="' + d + '"' + (d === ed.d ? ' selected' : '') + '>' + fmt(d) + '</option>').join('') + '</select>' +
+        '<select id="lm_' + i + '_' + p + '" style="flex:1 1 auto;margin:0;padding:8px 0;font-size:15.5px;min-width:0">' + MONTHS.map((nm, k) => '<option value="' + (k + 1) + '"' + (k + 1 === ed.m ? ' selected' : '') + '>' + nm + '</option>').join('') + '</select>' +
+        '<select id="ly_' + i + '_' + p + '" style="flex:0 0 74px;margin:0;padding:8px 0;font-size:15.5px">' + years.map(y => '<option value="' + y + '"' + (y === ed.y ? ' selected' : '') + '>' + Number(y).toLocaleString('ar-EG', { useGrouping: false }) + '</option>').join('') + '</select>' +
         '<button style="width:auto;white-space:nowrap;padding:8px 12px;font-size:15px" onclick="logSaveEdit(\'' + id + '\',' + i + ',' + p + ')">احفظ</button>' +
         '<button class="ghost" style="width:auto;white-space:nowrap;padding:8px 10px;font-size:15px;box-shadow:none" onclick="logCancelEdit(\'' + id + '\',' + i + ',' + p + ')">إلغاء</button>' +
         '</div>';
@@ -1089,7 +1089,7 @@ function renderDash(id) {
         </select>
         <div id="memberLogBox"></div>
       </div>
-      <p class="mini" style="margin-top:10px">نسخة التطبيق ١٨</p>
+      <p class="mini" style="margin-top:10px">نسخة التطبيق ١٩</p>
     </details>
 
     <div class="tabs">
