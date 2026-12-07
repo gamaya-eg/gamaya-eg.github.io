@@ -189,7 +189,7 @@ async function fetchRev() {
 async function writeRev(arr) {
   const a = await fsAuth();
   const body = { fields: { owner: { stringValue: a.uid }, data: { stringValue: JSON.stringify(arr) } } };
-  const r = await fetch(FS.base + '/' + REV_ID + '?updateMask.fieldPaths=owner&updateMask.fieldPaths=data', {
+  const r = await fetch(FS.base + '/' + REV_ID, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + a.idToken },
     body: JSON.stringify(body)
