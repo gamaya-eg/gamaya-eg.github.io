@@ -244,6 +244,34 @@
            border: 2px solid var(--ink); background: transparent; }
   .thbtn.dark::before { background: var(--ink); }
   .thbtn.auto::before { background: linear-gradient(to left, var(--ink) 50%, transparent 50%); }
+
+  .hide { display: none !important; }
+  .qcheck { display:flex !important; align-items:center !important; gap:10px !important; font-size:19px !important; margin:14px 0 !important; width:100% !important; }
+  .qcheck input { width:26px !important; height:26px !important; margin:0 !important; flex:none !important; }
+  #qmems { width:100% !important; box-sizing:border-box !important; min-height:150px !important; }
+  .pstats { display:flex !important; gap:8px !important; text-align:center !important; }
+  .pstats > div { flex:1 !important; background:var(--hi) !important; border-radius:14px !important; padding:10px 4px !important; }
+  .pstats b { display:block !important; font-size:22px !important; color:var(--ink) !important; font-weight:800 !important; }
+  .pstats span { display:block !important; font-size:14px !important; color:var(--muted) !important; margin-top:3px !important; line-height:1.25 !important; }
+  .prow { border-bottom:1px solid var(--line) !important; padding:6px 0 !important; background:transparent !important; }
+  .prow:last-child { border-bottom:0 !important; }
+  .prow.cur { background:var(--hi) !important; border-radius:14px !important; }
+  .phead { display:flex !important; align-items:center !important; gap:10px !important; width:100% !important; min-height:0 !important; background:transparent !important; color:var(--ink) !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; padding:8px 4px !important; font-size:20px !important; font-weight:400 !important; text-align:right !important; }
+  .pnum { width:38px !important; height:38px !important; flex:none !important; border-radius:50% !important; background:var(--paper2) !important; border:2px solid var(--line) !important; display:flex !important; align-items:center !important; justify-content:center !important; font-weight:800 !important; font-size:18px !important; color:var(--ink) !important; }
+  .pwho { flex:1 !important; display:flex !important; flex-direction:column !important; align-items:flex-start !important; }
+  .pwho b { font-size:20px !important; color:var(--ink) !important; font-weight:800 !important; }
+  .pwho span { font-size:14.5px !important; color:var(--muted) !important; }
+  .ppaid { font-size:14.5px !important; color:var(--muted) !important; flex:none !important; }
+  .pbar { height:8px !important; background:var(--line) !important; border-radius:6px !important; overflow:hidden !important; margin:0 4px 8px !important; }
+  .pbar i { display:block !important; height:100% !important; background:var(--green) !important; border-radius:6px !important; }
+  .ppanel { padding:6px 4px 12px !important; background:var(--paper2) !important; border-radius:14px !important; margin:0 4px 6px !important; }
+  .ppanel small { display:block !important; font-size:14.5px !important; color:var(--muted) !important; margin:6px 8px 2px !important; }
+  .payl { display:flex !important; align-items:center !important; gap:10px !important; font-size:19px !important; padding:7px 8px !important; color:var(--ink) !important; }
+  .payl input { width:24px !important; height:24px !important; margin:0 !important; flex:none !important; }
+  .lotov { position:fixed; inset:0; background:rgba(20,14,10,.88); display:flex; align-items:center; justify-content:center; z-index:9999; }
+  .lotcard { text-align:center; color:#fff; }
+  .lotcard small { display:block; font-size:18px; opacity:.85; margin-bottom:10px; }
+  .lotname { font-size:46px; font-weight:900; }
 </style>
 </head>
 <body>
@@ -956,8 +984,9 @@ function myGroups() { return store.load().filter(x => x.id !== 'demo'); }
 function maxMembers() { return (LIMITS_LIVE && !isPaid()) ? FREE_MAX_MEMBERS : 60; }
 function startNewGroup() {
   if (LIMITS_LIVE && !isPaid() && myGroups().length >= FREE_MAX_GROUPS) { renderLimit('groups'); return; }
-  location.hash = '#new';
+  location.hash = '#q';
 }
+function renderFirst() { if (myGroups().length === 0) renderQuick(); else renderHome(); }
 function renderLimit(kind) {
   const m = kind === 'groups'
     ? ['النسخة المجانية بتشتغل بجمعية واحدة', 'جمعيتك الحالية شغالة زي ما هي، وكل حاجة فيها متاحة. لو محتاج أكتر من جمعية في نفس الوقت، فيه نسخة كاملة بتفتح كذا حاجة.']
@@ -2286,14 +2315,16 @@ function route() {
   if (dashPoll) { clearInterval(dashPoll); dashPoll = null; }
   if (viewPoll) { clearInterval(viewPoll); viewPoll = null; }
   const h = location.hash;
-  if (h.startsWith('#t=')) renderTelBook(h.slice(3));
+  if (h.startsWith('#p=')) renderPlan(h.slice(3));
+  else if (h === '#q') renderQuick();
+  else if (h.startsWith('#t=')) renderTelBook(h.slice(3));
   else if (h.startsWith('#v=')) renderView(h.slice(3));
   else if (h.startsWith('#g=')) renderDash(h.slice(3));
   else if (h === '#new') renderNew();
   else if (h === '#code') renderActivate();
   else if (h === '#calc') renderCalc();
   else if (h === '#members') renderMembers();
-  else renderHome();
+  else renderFirst();
 }
 window.addEventListener('hashchange', route);
 mountThemeBtn();
@@ -2321,6 +2352,142 @@ window.addEventListener('hashchange', mountThemeBtn);
   g.members = g.members.map(m => { const n = map[m]; if (n) { changed = true; return n; } return m; });
   if (changed) store.put(g);
 })();
+
+/* ================= الواجهة الأولى: قرعة وجدول الأدوار ================= */
+const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+let planId = null;
+
+function qNames() { const t = $('#qmems'); return (t ? t.value : '').split('\n').map(s => s.trim().slice(0, 60)).filter(Boolean); }
+function membersHint() {
+  const n = qNames().length, cap = maxMembers();
+  let s = n ? fmt(n) + ' أسماء' : 'اكتب اسم في كل سطر';
+  if (LIMITS_LIVE && !isPaid()) s += ' · النسخة المجانية لحد ' + fmt(FREE_MAX_MEMBERS) + ' أعضاء';
+  else s += ' · لحد ' + fmt(cap) + ' عضو';
+  return s;
+}
+function renderQuick() {
+  const has = myGroups().length > 0;
+  $('#app').innerHTML = `
+    <header><div class="coin"></div><h1>قرعة الجمعية وجدول الأدوار</h1>
+      <p>اكتب الأسماء واسحب القرعة. الجدول بيتعمل لوحده، واللينك بيمشي لكل الأعضاء بنفس الترتيب.</p></header>
+    <div class="card">
+      <label for="qname">اسم الجمعية</label>
+      <input id="qname" placeholder="مثال: جمعية الشغل" maxlength="60">
+      <label for="qamount">القسط اللي كل واحد بيدفعه (جنيه)</label>
+      <input id="qamount" type="number" min="1" inputmode="numeric" placeholder="مثال: 500">
+      <label for="qfreq">كل</label>
+      <select id="qfreq"><option value="month">شهر</option><option value="week">أسبوع</option><option value="day">يوم</option></select>
+      <label for="qstart">أول دور يبدأ يوم</label>
+      <input id="qstart" type="date" value="${todayISO()}">
+      <label for="qmems">أسماء الأعضاء</label>
+      <textarea id="qmems" rows="6" placeholder="اسم في كل سطر"></textarea>
+      <p class="mini" id="qhint" style="text-align:right;margin:-4px 0 12px">${membersHint()}</p>
+      <label class="qcheck"><input type="checkbox" id="qkeep"> أول اسم ياخد الدور الأول من غير قرعة</label>
+      <button onclick="quickCreate()">اسحب القرعة</button>
+      ${has ? '<button class="ghost" style="margin-top:8px" onclick="location.hash=\'\'">جمعياتي</button>' : ''}
+    </div>
+    <p class="note">القرعة بتتحسب على الجهاز بأرقام عشوائية آمنة، وبتتسجل في اللينك ومبتتغيرش بعد كده.</p>
+    <div style="height:80px"></div>`;
+  const t = $('#qmems'); if (t) t.addEventListener('input', () => { const h = $('#qhint'); if (h) h.textContent = membersHint(); });
+}
+function shuffleIn(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const lim = 256 - (256 % (i + 1)); let b;
+    do { b = crypto.getRandomValues(new Uint8Array(1))[0]; } while (b >= lim);
+    const j = b % (i + 1); const x = a[i]; a[i] = a[j]; a[j] = x;
+  }
+  return a;
+}
+function drawAnim(names, done) {
+  const ov = document.createElement('div'); ov.className = 'lotov';
+  ov.innerHTML = '<div class="lotcard"><small>بتتسحب القرعة</small><div class="lotname" id="lotname">—</div></div>';
+  document.body.appendChild(ov);
+  let i = 0;
+  const t = setInterval(() => { const el = document.getElementById('lotname'); if (el) el.textContent = names[i++ % names.length]; }, 90);
+  setTimeout(() => { clearInterval(t); ov.remove(); done(); }, 1500);
+}
+function quickCreate() {
+  const name = ($('#qname').value || '').trim().slice(0, 80) || 'جمعيتنا';
+  const amount = parseFloat($('#qamount').value);
+  const freq = $('#qfreq').value;
+  const start = $('#qstart').value;
+  let members = qNames();
+  if (!amount || amount <= 0) return toast('اكتب القسط الأول');
+  if (!start) return toast('اختار تاريخ أول دور');
+  if (members.length < 3) return toast('اكتب ٣ أسماء على الأقل');
+  if (members.length > maxMembers()) return renderLimit('members');
+  if (LIMITS_LIVE && !isPaid() && myGroups().length >= FREE_MAX_GROUPS) return renderLimit('groups');
+  const keep = $('#qkeep').checked;
+  if (!keep) members = shuffleIn(members);
+  const g = { id: 'g' + Date.now().toString(36) + rnd(16), k: newKey(), name: name, amount: amount, start: start, freq: freq,
+    members: members, collected: {}, paid: {}, grace: 2, ver: 0, swaps: [], log: [], proc: {},
+    rule: { t: keep ? 'org' : 'random', at: Date.now() } };
+  logAdd(g, 'create', 'اتعملت الجمعية («' + name + '»، ' + fmt(members.length) + ' أعضاء) من شاشة القرعة.');
+  if (keep) logAdd(g, 'order', 'الترتيب زي ما اتكتب: ' + members.map((m, i) => fmt(i + 1) + ') ' + m).join('، '));
+  else logAdd(g, 'draw', 'اتعمل السحب العشوائي (Fisher-Yates بأرقام عشوائية آمنة من الجهاز). الترتيب: ' + members.map((m, i) => fmt(i + 1) + ') ' + m).join('، '));
+  store.put(g); fsPush(g);
+  drawAnim(members, () => { location.hash = '#p=' + g.id; });
+}
+function paidCount(g, turn) { let c = 0; g.members.forEach((x, k) => { if ((g.paid || {})[k + '_' + turn]) c++; }); return c; }
+function renderPlan(id) {
+  const g = store.get(id); if (!g) { toast('الجمعية مش موجودة'); location.hash = ''; return; }
+  planId = id;
+  const n = g.members.length, pot = g.amount * n, cur = curPeriod(g), fq = FREQ[freqOf(g)].word;
+  const rows = g.members.map((m, i) => {
+    const c = paidCount(g, i);
+    return '<div class="prow' + (i === cur ? ' cur' : '') + '">' +
+      '<button class="phead" aria-expanded="false" onclick="togglePay(' + i + ')">' +
+      '<span class="pnum">' + fmt(i + 1) + '</span>' +
+      '<span class="pwho"><b>' + esc(m) + '</b><span>' + esc(periodLabel(g, i)) + (i === cur ? ' <span class="tag">الدور الحالي</span>' : '') + '</span></span>' +
+      '<span class="ppaid" id="pc' + i + '">' + fmt(c) + '/' + fmt(n) + ' دفعوا</span></button>' +
+      '<div class="pbar"><i id="pb' + i + '" style="width:' + Math.round(c / n * 100) + '%"></i></div>' +
+      '<div class="ppanel hide" id="pp' + i + '"></div></div>';
+  }).join('');
+  $('#app').innerHTML = `
+    <header><h1>${esc(g.name)}</h1><p>القرعة اتسجلت في اللينك ومبتتغيرش. الموقع بينظم ويحسب بس، مبيمسكش فلوس.</p></header>
+    <div class="card"><div class="pstats">
+      <div><b>${fmt(g.amount)} ج</b><span>القسط كل ${fq}</span></div>
+      <div><b>${fmt(pot)} ج</b><span>كل واحد بياخد</span></div>
+      <div><b>${fmt(n)}</b><span>أعضاء</span></div>
+    </div></div>
+    <div class="card"><div class="sec-t">جدول الأدوار</div><p class="mini" style="text-align:right;margin:-2px 0 10px">دوس على أي دور عشان تعلّم مين دفع.</p>${rows}</div>
+    <div class="card">
+      <button onclick="shareWhatsApp('${g.id}')">ابعت الجدول</button>
+      <button class="ghost" style="margin-top:8px" onclick="remindUnpaid('${g.id}')">ابعت تذكير</button>
+      <button class="ghost" style="margin-top:8px" onclick="shareView('${g.id}')">انسخ اللينك</button>
+      <button class="ghost" style="margin-top:8px" onclick="location.hash='#g=${g.id}'">لوحة الجمعية</button>
+      <button class="ghost" style="margin-top:8px" onclick="newGroupFromPlan()">جمعية جديدة</button>
+      <button class="ghost" style="margin-top:8px" onclick="location.hash=''">جمعياتي</button>
+    </div>
+    <p class="note">علامات الدفع بتتخزن مع الجمعية، فأي حد يفتح اللينك من أي جهاز بيشوف نفس اللي انت شايفه.</p>
+    <div style="height:80px"></div>`;
+}
+function togglePay(i) {
+  const g = store.get(planId); if (!g) return;
+  const p = document.getElementById('pp' + i); if (!p) return;
+  if (!p.classList.contains('hide')) { p.classList.add('hide'); p.innerHTML = ''; return; }
+  p.innerHTML = '<small>علّم اللي دفع القسط لـ ' + esc(g.members[i]) + '</small>' + g.members.map((x, k) =>
+    '<label class="payl"><input type="checkbox" data-k="' + k + '"' + ((g.paid || {})[k + '_' + i] ? ' checked' : '') + ' onchange="markPaid(' + i + ',' + k + ',this.checked)">' + esc(x) + '</label>').join('');
+  p.classList.remove('hide');
+}
+function markPaid(turn, k, on) {
+  const g = store.get(planId); if (!g) return;
+  g.paid = g.paid || {}; const key = k + '_' + turn;
+  if (on) { g.paid[key] = true; g.paidAt = g.paidAt || {}; g.paidAt[key] = Date.now(); }
+  else { delete g.paid[key]; if (g.paidAt) delete g.paidAt[key]; }
+  g.ver = (g.ver || 0) + 1;
+  logAdd(g, on ? 'pay' : 'paydel', (on ? 'اتسجل دفع «' : 'اتلغى دفع «') + g.members[k] + '» لدور ' + g.members[turn] + ' (' + periodLabel(g, turn) + ')');
+  store.put(g); saveNow(g);
+  const c = paidCount(g, turn), n = g.members.length;
+  const pc = document.getElementById('pc' + turn), pb = document.getElementById('pb' + turn);
+  if (pc) pc.textContent = fmt(c) + '/' + fmt(n) + ' دفعوا';
+  if (pb) pb.style.width = Math.round(c / n * 100) + '%';
+}
+function newGroupFromPlan() {
+  if (!confirm('تبدأ جمعية جديدة؟ الجمعية الحالية هتفضل متخزنة في «جمعياتي».')) return;
+  location.hash = '#q';
+}
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 route();
