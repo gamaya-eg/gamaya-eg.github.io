@@ -114,6 +114,9 @@
   .lgrid .st-openlate { color:var(--ink); font-weight:800; }
   .lgrid .st-wait { color:var(--muted); font-weight:700; }
   .lgrid .st-na { color:var(--muted); font-weight:600; }
+  .nb-link { display:inline-block !important; width:auto !important; min-width:0 !important; margin-top:6px; padding:7px 12px; font-size:15px !important; font-weight:800; color:var(--ink) !important; background:transparent !important; border:1.5px dashed var(--line) !important; border-radius:10px; box-shadow:none !important; }
+  .nb-link:active { transform: translateY(1px); }
+
   .nb-btn.off { background:var(--paper2); border:2.5px solid var(--line); color:var(--ink); box-shadow: none; }
   .nb-btn.on { background:var(--green); color:var(--paper2); border:none; box-shadow: none; }
   .saved { text-align:center; font-size:16px; font-weight:700; color:var(--ink); min-height:22px; margin:10px 0 0; }
@@ -1367,10 +1370,9 @@ function renderDash(id) {
     if (isGot) bits.push('قبض تم' + (g.collectedAt && g.collectedAt[i] ? ' ' + dayMonth(g.collectedAt[i]) : ''));
     else if (i === cur) bits.push('عليه الدور');
     return `<div class="nb-row ${i === cur ? 'now' : ''} ${isGot ? 'done' : ''}">
-      <div class="nb-info"><div class="nb-name">${esc(m)}</div>${telGet(g.id, m) ? `<div class="mini" style="text-align:right;margin-top:2px"><a href="https://wa.me/${esc(telGet(g.id, m))}" target="_blank" style="color:#0a7f82;font-weight:800;text-decoration:none">كلمه</a> · <span style="direction:ltr">${esc(telGet(g.id, m))}</span></div>` : ''}<div class="nb-sub">${bits.join(' · ')}${stNow.st === 'openlate' ? ' · <span class="latechip">متأخر ' + dayWord(stNow.days) + '</span>' : ''}${msNow.late ? ' · <span class="latecnt">اتأخر ' + fmt(msNow.late) + ' ' + (msNow.late === 1 ? 'مرة' : 'مرات') + '</span>' : ''}</div></div>
+      <div class="nb-info"><div class="nb-name">${esc(m)}</div>${telGet(g.id, m) ? `<div class="mini" style="text-align:right;margin-top:2px"><a href="https://wa.me/${esc(telGet(g.id, m))}" target="_blank" style="color:#0a7f82;font-weight:800;text-decoration:none">كلمه</a> · <span style="direction:ltr">${esc(telGet(g.id, m))}</span></div>` : ''}<div class="nb-sub">${bits.join(' · ')}${stNow.st === 'openlate' ? ' · <span class="latechip">متأخر ' + dayWord(stNow.days) + '</span>' : ''}${msNow.late ? ' · <span class="latecnt">اتأخر ' + fmt(msNow.late) + ' ' + (msNow.late === 1 ? 'مرة' : 'مرات') + '</span>' : ''}</div><button class="nb-link" onclick="memberMsg('${g.id}',${i})">رسالة جاهزة</button></div>
       <div class="nb-btns">
         <button class="nb-btn off" style="font-size:13px;padding:4px 6px" onclick="askTel('${g.id}', this.dataset.n)" data-n="${esc(m)}">رقم</button>
-        <button class="nb-btn off" style="font-size:13px;padding:4px 6px" onclick="memberMsg('${g.id}',${i})">رسالة</button>
         <button class="nb-btn ${isPaid ? 'on' : 'off'}" onclick="tapPaid('${g.id}',${i},${cur})">${isPaid ? 'دفع ' : 'دفع'}</button>
         <button class="nb-btn ${isGot ? 'on' : 'off'}" onclick="tapRcvd('${g.id}',${i})">${isGot ? 'قبض ' : 'قبض'}</button>
       </div></div>`;
