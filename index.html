@@ -345,6 +345,10 @@
   html[data-big="1"][data-theme="dark"] .mini, html[data-big="1"][data-theme="dark"] .note { color:#cfdae6 !important; }
   @media (prefers-color-scheme: dark) { html[data-big="1"]:not([data-theme="light"]) .mini, html[data-big="1"]:not([data-theme="light"]) .note { color:#cfdae6 !important; } }
 </style>
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="dns-prefetch" href="https://www.gstatic.com">
 </head>
 <body>
 <div id="topTools"></div>
@@ -1427,7 +1431,7 @@ function renderDash(id) {
     return `<div class="nb-row ${i === cur ? 'now' : ''} ${isGot ? 'done' : ''}">
       <div class="nb-info"><div class="nb-who"><span class="nb-num">${fmt(i + 1)}</span><span class="nb-name">${esc(m)}</span><span class="nb-sub">${bits.join(' · ')}${stNow.st === 'openlate' ? ' · <span class="latechip">متأخر ' + dayWord(stNow.days) + '</span>' : ''}${msNow.late ? ' · <span class="latecnt">اتأخر ' + fmt(msNow.late) + ' ' + (msNow.late === 1 ? 'مرة' : 'مرات') + '</span>' : ''}</span></div>${telGet(g.id, m) ? `<div class="mini" style="text-align:right;margin-top:2px"><a href="https://wa.me/${esc(telGet(g.id, m))}" target="_blank" style="color:#0a7f82;font-weight:800;text-decoration:none">كلمه</a> · <span style="direction:ltr">${esc(telGet(g.id, m))}</span></div>` : ''}</div>
       <div class="nb-btns">
-        <button class="nb-btn off" style="font-size:13px;padding:4px 6px" onclick="askTel('${g.id}', this.dataset.n)" data-n="${esc(m)}">رقم</button>
+        <button class="nb-btn off" style="font-size:13px;padding:4px 6px" onclick="askTel('${g.id}', this.dataset.n)" data-n="${esc(m)}" aria-label="كلّم العضو">رقم</button>
         <button class="nb-btn ${isPaid ? 'on' : 'off'}" onclick="tapPaid('${g.id}',${i},${cur})">${isPaid ? 'دفع \u2713' : 'دفع'}</button>
         <button class="nb-btn ${isGot ? 'on' : 'off'}" onclick="tapRcvd('${g.id}',${i})">${isGot ? 'قبض \u2713' : 'قبض'}</button>
       </div></div>`;
@@ -1484,7 +1488,7 @@ function renderDash(id) {
         <details><summary>كل دفعات الشهور</summary>
         <div class="scrollx"><table>
           <thead><tr><th>العضو</th>${g.members.map((_, mo) => `<th>${shortPeriod(g, mo)}</th>`).join('')}</tr></thead>
-          <tbody>${g.members.map((m, i) => `<tr><td style="text-align:right">${esc(m)}</td>${g.members.map((_, mo) => `<td><button class="paydot ${g.paid[i + '_' + mo] ? 'on' : ''}" style="width:26px;height:26px;font-size:14.5px" onclick="togglePaid('${g.id}',${i},${mo})"></button></td>`).join('')}</tr>`).join('')}</tbody>
+          <tbody>${g.members.map((m, i) => `<tr><td style="text-align:right">${esc(m)}</td>${g.members.map((_, mo) => `<td><button class="paydot ${g.paid[i + '_' + mo] ? 'on' : ''}" aria-label="دفع الشهر ${mo + 1}" style="width:26px;height:26px;font-size:14.5px" onclick="togglePaid('${g.id}',${i},${mo})"></button></td>`).join('')}</tr>`).join('')}</tbody>
         </table></div></details>
       </div>
 
@@ -2684,4 +2688,4 @@ mountThemeBtn(); mountBigBtn();
 if (!location.hash.startsWith('#v=')) fsMigrate();
 </script>
 </body>
-</html>
+ </html>
