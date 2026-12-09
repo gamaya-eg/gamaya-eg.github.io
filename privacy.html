@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الخصوصية وبياناتي · حاسبة الجمعية</title>
+<meta name="description" content="إيه اللي بيتحفظ على موبايلك وإيه اللي بيتبعت على النت في حاسبة الجمعية، مين يقدر يشوف إيه، وإزاي تمسح كل بياناتك.">
+<meta name="theme-color" content="#f6eeda">
+<meta name="robots" content="index,follow">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root{
+    --paper:#f6eeda; --paper2:#fdf8ec; --hi:#f3e6c8;
+    --ink:#20365a; --ink2:#23324a; --muted:#6f6552;
+    --line:#d9cbae; --rule2:#e6dcc4;
+    --pen:#b3352f; --green:#2f6b4f;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --paper:#161d29; --paper2:#1d2637; --hi:#24304a;
+      --ink:#ecdfc4; --ink2:#dfe6ef; --muted:#a3abba;
+      --line:#3a4a66; --rule2:#2b3550;
+      --pen:#ff8a7a; --green:#7fd1a4;
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,'Noto Naskh Arabic','Traditional Arabic',sans-serif}
+  body{background:var(--paper);background-attachment:fixed;color:var(--ink2);line-height:1.7;min-height:100vh;padding:20px 14px 60px}
+  .wrap{max-width:480px;margin:0 auto}
+  header{text-align:center;padding:14px 0 10px}
+  header .coin{font-size:44px;display:inline-block;transform:rotate(-8deg)}
+  h1{font-size:29px;font-weight:800;color:var(--ink);margin-top:4px}
+  header p{color:var(--muted);font-size:16px;margin-top:6px;font-weight:600}
+  h2{font-size:22px;color:var(--ink);margin:26px 0 8px;font-weight:800}
+  h3{font-size:17.5px;color:var(--ink);margin:14px 0 4px;font-weight:800}
+  p,li{font-size:17px;line-height:1.85;color:var(--ink2);margin:0 0 8px}
+  ul{margin:0 0 10px;padding:0 20px 0 0}
+  li{margin-bottom:6px}
+  b{color:var(--ink);font-weight:800}
+  .card{background:var(--paper2);border:2.5px solid var(--line);border-radius:22px;padding:16px;margin-top:14px}
+  .card.lead{background:var(--hi)}
+  code{direction:ltr;unicode-bidi:embed;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+  button{width:100%;padding:14px;border:none;border-radius:16px;background:var(--ink2);color:var(--paper2);font-size:19px;font-weight:800;cursor:pointer;margin-top:8px}
+  button.ghost{background:var(--paper2);border:2.5px solid var(--line);color:var(--ink)}
+  button.danger{background:var(--paper2);border:2.5px solid var(--pen);color:var(--pen)}
+  a{color:var(--ink);font-weight:700}
+  .back{display:block;text-align:center;margin-top:24px;font-size:17px}
+  .foot{text-align:center;font-size:14px;color:var(--muted);margin-top:22px}
+  .ov{position:fixed;inset:0;background:rgba(10,14,20,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+  .ov.on{display:flex}
+  .dlg{background:var(--paper2);border:2.5px solid var(--line);border-radius:22px;padding:18px;max-width:420px;width:100%;max-height:90vh;overflow:auto}
+  .dlg h3{font-size:21px;margin:0 0 8px}
+  .chk{display:flex;gap:10px;align-items:flex-start;background:var(--hi);border:2px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;font-size:16px;line-height:1.7;color:var(--ink2)}
+  .chk input{width:22px;height:22px;flex:none;margin-top:3px}
+  .res{font-size:16px;color:var(--green);font-weight:700;margin-top:8px;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="coin">🪙</div>
+    <h1>الخصوصية وبياناتك</h1>
+    <p>حاسبة الجمعية · آخر تحديث: ٩ ديسمبر ٢٠٢٦</p>
+  </header>
+
+  <div class="card lead">
+    <ul>
+      <li>بيانات جمعيتك بتتخزن على <b>موبايلك</b>، وبتترفع نسخة <b>مشفّرة</b> على سيرفر جوجل عشان لينك المشاهدة يشتغل ويتحدّث لوحده.</li>
+      <li><b>مفيش إعلانات، مفيش تتبع، مفيش تحليلات زوار</b>، ومفيش إيميل ولا تسجيل دخول.</li>
+      <li>الأعضاء اللي معاهم لينك الجمعية بيشوفوا <b>الأدوار والمواعيد</b> بس. مدفوعات حد تاني وأرقامهم ما بيشوفوهاش.</li>
+      <li>تقدر تمسح أي جمعية من جوّه التطبيق، أو تمسح كل حاجة من هنا.</li>
+    </ul>
+  </div>
+
+  <h2>إيه اللي بيتحفظ على موبايلك؟</h2>
+  <ul>
+    <li>كل جمعياتك: الأسماء، القسط، نوع الجمعية، تواريخ الأدوار، مين دفع ومين قبض، التأخير، الملاحظات، طلبات المراجعة، وسجل التغييرات.</li>
+    <li>دفتر الأرقام اللي بتكتبه بنفسك، ورقمك لو كتبته.</li>
+    <li>كود التفعيل (لو فعّلت النسخة الكاملة) وإعدادات العرض (الوضع الليلي، حجم الخط) وتاريخ آخر نسخة احتياطية.</li>
+  </ul>
+  <p>ده كله في متصفح الموبايل بتاعك، والتطبيق بيفضل شغال عليه من غير نت.</p>
+
+  <h2>إيه اللي بيتبعت على النت؟</h2>
+  <h3>١. نسخة مشفّرة من الجمعية</h3>
+  <p>عشان لينك المشاهدة يشتغل، الجمعية بتتشفر على موبايلك (AES-GCM) والمفتاح بيدخل جوه اللينك نفسه، والنسخة المشفرة بس هي اللي بتترفع على <b>Firebase</b> من جوجل. من غير اللينك، اللي على السيرفر حروف مشفرة محدش يقدر يقراها.</p>
+  <h3>٢. دفتر الأرقام</h3>
+  <p>لو استخدمت لينك دفتر الأرقام، بيتحفظ مستند مشفّر منفصل بكود عشوائي، والكود ده على جهازك إنت بس.</p>
+  <h3>٣. حساب مجهول</h3>
+  <p>عشان السيرفر يعرف مين صاحب المستند، التطبيق بيعمل حساب <b>مجهول</b> من غير إيميل ولا اسم ولا باسورد. ده مجرد رقم عشوائي.</p>
+  <h3>٤. حاجات عادية زي أي موقع</h3>
+  <p>سيرفر جوجل بيشوف بيانات الطلب العادي (زي عنوان الـ IP ونوع المتصفح). إحنا مش بنستخدمها لتتبعك ومش بنربطها بحد. ولينكات واتساب بتفتح بس لما تدوس عليها إنت.</p>
+
+  <h2>مين يقدر يشوف إيه؟</h2>
+  <ul>
+    <li><b>إنت</b>: كل حاجة، من موبايلك.</li>
+    <li><b>الأعضاء</b> اللي معاهم لينك الجمعية: ترتيب الأدوار، مين عليه الدور، ميعاد قبض كل واحد، والقبضة، وحالتهم هما بس. <b>مش</b> بيشوفوا مدفوعات حد تاني ولا تأخير حد ولا أرقام حد.</li>
+    <li><b>دفتر الأرقام</b>: اللي معاه لينك الدفتر بس (اللينك ده على جهازك، ومكتوب جنبه إنه خاص بالمنظّم).</li>
+    <li>مفيش حد تالت بياخد بياناتك، ومفيش بيع ولا مشاركة لأغراض تجارية.</li>
+  </ul>
+
+  <h2>إزاي تمسح بياناتك؟</h2>
+  <h3>جمعية واحدة</h3>
+  <p>من جوّه الجمعية، زرار <b>«امسح الجمعية»</b> بيمسحها من موبايلك ومن السيرفر كمان، ولينكها بيبطّل يشتغل.</p>
+  <h3>كل حاجة</h3>
+  <div class="card">
+    <p><b>الزرار ده بيمسح كل حاجة على المتصفح ده</b> ويرجّع التطبيق زي أول مرة: كل الجمعيات، دفتر الأرقام، الإعدادات، وكود التفعيل.</p>
+    <button class="danger" id="wipeBtn" type="button">امسح كل بياناتي</button>
+    <p class="res" id="wipeRes"></p>
+  </div>
+  <div class="card">
+    <p><b>ملاحظة مهمة عن السيرفر:</b> نسخ الجمعيات المشفرة بتفضل على السيرفر لحد ما تتمسح. الخيار اللي جوه نافذة المسح بيمسحها كمان. ولو مسحت المفتاح من موبايلك بس، النسخة اللي على السيرفر بتبقى حروف مشفرة محدش يقدر يقراها.</p>
+    <p>قائمة المشتركين اللي في صفحة الإدارة بتاعتك <b>مش</b> بتتمسح من هنا.</p>
+  </div>
+
+  <h2>حاجات تستاهل تعرفها</h2>
+  <ul>
+    <li><b>النسخة الاحتياطية</b> ملف فيه كل حاجة من غير تشفير، فخليه في مكان آمن.</li>
+    <li>السيرفر مجاني، ومفيش ضمان إنه يفضل للأبد — النسخة الاحتياطية على موبايلك هي الأمان الحقيقي.</li>
+    <li>مفيش إشعارات push في التطبيق، ولا بيسألك على إذن إشعارات.</li>
+    <li>مفيش كوكيز إعلانات ولا Google Analytics ولا بيكسل.</li>
+  </ul>
+
+  <a class="back" href="./">رجوع للتطبيق</a>
+  <p class="foot">حاسبة الجمعية · gamaya-eg.github.io</p>
+</div>
+
+<div class="ov" id="ov">
+  <div class="dlg">
+    <h3>متأكد؟</h3>
+    <p>هيتمسح من المتصفح ده: كل الجمعيات، دفتر الأرقام، الإعدادات، وكود التفعيل. مسح مش بيترجع.</p>
+    <label class="chk"><input type="checkbox" id="alsoServer" checked>
+      <span>امسح كمان النسخ المشفرة من على السيرفر. <b>لينكات الجمعية هتبطّل تشتغل</b> مع الأعضاء.</span>
+    </label>
+    <button class="danger" id="yes" type="button">أيوه، امسح كل حاجة</button>
+    <button class="ghost" id="no" type="button">إلغاء</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var FS = 'https://firestore.googleapis.com/v1/projects/hekayet-hobna/databases/(default)/documents/gamaya';
+  var KEEP = { 'adm.hash': 1, 'adm.list': 1, 'adm.open': 1 }; // قائمة المشتركين بتاعة صفحة الإدارة
+  var ov = document.getElementById('ov');
+  var res = document.getElementById('wipeRes');
+
+  function open() { ov.classList.add('on'); }
+  function close() { ov.classList.remove('on'); }
+  document.getElementById('wipeBtn').addEventListener('click', open);
+  document.getElementById('no').addEventListener('click', close);
+  ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+
+  function get(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+
+  async function delServerDocs() {
+    var groups = get('gamayas', []) || [];
+    var auth = get('fsAuth', null);
+    var tok = auth && auth.idToken;
+    var ok = 0, total = 0;
+    for (var i = 0; i < groups.length; i++) {
+      var g = groups[i];
+      if (!g || !g.id || g.id === 'demo') continue;
+      total++;
+      try {
+        var r = await fetch(FS + '/' + encodeURIComponent(g.id), {
+          method: 'DELETE', headers: tok ? { Authorization: 'Bearer ' + tok } : {}
+        });
+        if (r.ok) ok++;
+      } catch (e) { }
+      var tb = localStorage.getItem('tb_' + g.id);
+      if (tb) { try { await fetch(FS + '/' + encodeURIComponent(tb), { method: 'DELETE', headers: tok ? { Authorization: 'Bearer ' + tok } : {} }); } catch (e) { } }
+    }
+    return { ok: ok, total: total };
+  }
+
+  document.getElementById('yes').addEventListener('click', async function () {
+    var btn = this;
+    btn.disabled = true; btn.textContent = 'بيمسح…';
+    var out = null;
+    if (document.getElementById('alsoServer').checked) {
+      try { out = await delServerDocs(); } catch (e) { out = null; }
+    }
+    var keep = {};
+    Object.keys(KEEP).forEach(function (k) { var v = localStorage.getItem(k); if (v !== null) keep[k] = v; });
+    try { localStorage.clear(); } catch (e) { }
+    Object.keys(keep).forEach(function (k) { try { localStorage.setItem(k, keep[k]); } catch (e) { } });
+    try { sessionStorage.clear(); } catch (e) { }
+    try {
+      if (window.caches && caches.keys) caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); });
+    } catch (e) { }
+    close();
+    res.style.display = 'block';
+    res.textContent = out && out.total
+      ? ('اتمسح كل حاجة على المتصفح ده، و' + out.ok + ' من ' + out.total + ' نسخة من على السيرفر.')
+      : 'اتمسح كل حاجة على المتصفح ده.';
+    setTimeout(function () { location.href = './'; }, 2200);
+  });
+
+  if (location.hash === '#wipe') open();
+})();
+</script>
+</body>
+</html>
