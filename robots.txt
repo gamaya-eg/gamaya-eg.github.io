@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /admin-test.html
+Disallow: /test.html
+Disallow: /test60.html
+
+Sitemap: https://gamaya-eg.github.io/sitemap.xml
