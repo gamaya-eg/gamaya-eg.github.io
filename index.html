@@ -114,8 +114,6 @@
   .lgrid .st-openlate { color:var(--ink); font-weight:800; }
   .lgrid .st-wait { color:var(--muted); font-weight:700; }
   .lgrid .st-na { color:var(--muted); font-weight:600; }
-  .nb-link { display:inline-block !important; width:auto !important; min-width:0 !important; margin-top:6px; padding:7px 12px; font-size:15px !important; font-weight:800; color:var(--ink) !important; background:transparent !important; border:1.5px dashed var(--line) !important; border-radius:10px; box-shadow:none !important; }
-  .nb-link:active { transform: translateY(1px); }
 
   .nb-btn.off { background:var(--paper2); border:2.5px solid var(--line); color:var(--ink); box-shadow: none; }
   .nb-btn.on { background:var(--green); color:var(--paper2); border:none; box-shadow: none; }
@@ -286,6 +284,9 @@
   .lotcard { text-align:center; color:#fff; }
   .lotcard small { display:block; font-size:18px; opacity:.85; margin-bottom:10px; }
   .lotname { font-size:46px; font-weight:900; }
+
+  .chipw { display:inline-block !important; background:rgba(138,92,0,.16) !important; color:var(--honey) !important; border-radius:8px !important; padding:1px 8px !important; font-size:12.5px !important; font-weight:800 !important; margin-inline-end:5px !important; }
+  .chipg { display:inline-block !important; background:rgba(47,107,79,.16) !important; color:var(--green) !important; border-radius:8px !important; padding:1px 8px !important; font-size:12.5px !important; font-weight:800 !important; margin-inline-end:5px !important; }
 </style>
 </head>
 <body>
@@ -790,20 +791,6 @@ function reportPaidWa(gid) {
 }
 
 /* ---------- رسالة جاهزة من المنظّم لكل عضو ---------- */
-async function memberMsg(id, i) {
-  const g = store.get(id); if (!g || !g.members[i]) return;
-  let link = '';
-  try { link = await viewUrl(g); } catch(e) { link = viewLinkOf(g); }
-  const cur = curIdxOf(g);
-  let msg = 'السلام عليكم ' + g.members[i] + '،\n';
-  msg += 'فاضل قسط ' + periodLabel(g, cur) + ' في جمعية «' + g.name + '» — ' + fmt(g.amount) + ' جنيه.\n';
-  msg += 'دورك في القبض: ' + periodLabel(g, i) + '.\n';
-  if (g.wallet) msg += 'المحفظة: ' + (g.walletType || 'فودافون كاش') + ' — ' + g.wallet + '\n';
-  if (link) msg += 'لينك الجمعية: ' + link;
-  const tel = telGet(g.id, g.members[i]);
-  if (tel) window.open('https://wa.me/' + normWa(tel) + '?text=' + encodeURIComponent(msg), '_blank');
-  else copy(msg, 'مفيش رقم للعضو ده — الرسالة اتنسخت ابعتها له');
-}
 
 const OWNER_UNTIL = 4102444800000;
 function actNorm(s) {
@@ -1220,8 +1207,9 @@ function renderHome() {
     </div>
     ${store.load().length && bkDue() ? `<div class="card c-honey">
       <div class="sec-t">${bkLast() ? 'عدّى ' + fmt(bkDays()) + ' يوم من آخر نسخة احتياطية' : 'لسه ماعملتش نسخة احتياطية'}</div>
-      <p class="mini" style="text-align:right">النسخة دي هي اللي بترجّع الجمعية لو الموبايل ضاع أو بياناته اتمسحت. حمّلها كل أسبوع وابعت الملف لنفسك على واتساب.</p>
-      <button style="margin-top:8px" onclick="backupNow()">حمّل نسخة دلوقتي</button>
+      ${(LIMITS_LIVE && !isPaid())
+        ? `<p class="mini" style="text-align:right">النسخة الاحتياطية محتاجة تفعيل الأول.</p>`
+        : `<p class="mini" style="text-align:right">النسخة دي هي اللي بترجّع الجمعية لو الموبايل ضاع أو بياناته اتمسحت. حمّلها من كارت «نسخة احتياطية» اللي تحت.</p>`}
     </div>` : ''}
     <div class="card">
       <label>نسخة احتياطية</label>
@@ -1374,7 +1362,7 @@ function renderDash(id) {
     if (isGot) bits.push('قبض تم' + (g.collectedAt && g.collectedAt[i] ? ' ' + dayMonth(g.collectedAt[i]) : ''));
     else if (i === cur) bits.push('عليه الدور');
     return `<div class="nb-row ${i === cur ? 'now' : ''} ${isGot ? 'done' : ''}">
-      <div class="nb-info"><div class="nb-name">${esc(m)}</div>${telGet(g.id, m) ? `<div class="mini" style="text-align:right;margin-top:2px"><a href="https://wa.me/${esc(telGet(g.id, m))}" target="_blank" style="color:#0a7f82;font-weight:800;text-decoration:none">كلمه</a> · <span style="direction:ltr">${esc(telGet(g.id, m))}</span></div>` : ''}<div class="nb-sub">${bits.join(' · ')}${stNow.st === 'openlate' ? ' · <span class="latechip">متأخر ' + dayWord(stNow.days) + '</span>' : ''}${msNow.late ? ' · <span class="latecnt">اتأخر ' + fmt(msNow.late) + ' ' + (msNow.late === 1 ? 'مرة' : 'مرات') + '</span>' : ''}</div><button class="nb-link" onclick="memberMsg('${g.id}',${i})">رسالة جاهزة</button></div>
+      <div class="nb-info"><div class="nb-name">${esc(m)}</div>${telGet(g.id, m) ? `<div class="mini" style="text-align:right;margin-top:2px"><a href="https://wa.me/${esc(telGet(g.id, m))}" target="_blank" style="color:#0a7f82;font-weight:800;text-decoration:none">كلمه</a> · <span style="direction:ltr">${esc(telGet(g.id, m))}</span></div>` : ''}<div class="nb-sub">${bits.join(' · ')}${stNow.st === 'openlate' ? ' · <span class="latechip">متأخر ' + dayWord(stNow.days) + '</span>' : ''}${msNow.late ? ' · <span class="latecnt">اتأخر ' + fmt(msNow.late) + ' ' + (msNow.late === 1 ? 'مرة' : 'مرات') + '</span>' : ''}</div></div>
       <div class="nb-btns">
         <button class="nb-btn off" style="font-size:13px;padding:4px 6px" onclick="askTel('${g.id}', this.dataset.n)" data-n="${esc(m)}">رقم</button>
         <button class="nb-btn ${isPaid ? 'on' : 'off'}" onclick="tapPaid('${g.id}',${i},${cur})">${isPaid ? 'دفع ' : 'دفع'}</button>
@@ -2262,8 +2250,8 @@ function paySelfCard(c, me, cur) {
   if (me < 0) return '';
   const k = me + '_' + cur, pr = c.payreq && c.payreq[k], curLbl = periodLabel(c, cur);
   let h = '';
-  if (c.paid[k]) h += `<p class="mini" style="text-align:right;margin-bottom:10px">دفعتك لـ${curLbl} متسجلة ${pr && pr.n ? ' — مرجعك: ' + esc(pr.n) : ''}</p>`;
-  else if (pr && pr.st === 'pm') h += `<p class="mini" style="text-align:right;margin-bottom:10px">سجّلت إنك دفعت ${curLbl}${pr.n ? ' (مرجعك: ' + esc(pr.n) + ')' : ''} — مستني تأكيد المنظّم </p>`;
+  if (c.paid[k]) h += `<p class="mini" style="text-align:right;margin-bottom:10px"><span class="chipg">متسجلة ✓</span>دفعتك لـ${curLbl} سجّلها المنظّم${pr && pr.n ? ' — مرجعك: ' + esc(pr.n) : ''}</p>`;
+  else if (pr && pr.st === 'pm') h += `<p class="mini" style="text-align:right;margin-bottom:10px"><span class="chipw">لسه ما اتسجلتش</span>سجّلت على موبايلك إنك دفعت ${curLbl}${pr.n ? ' (مرجعك: ' + esc(pr.n) + ')' : ''} ، قول للمنظّم يعلّمها في دفتره </p>`;
   else h += `<label>دفعت قسط ${curLbl}؟ سجّله للمنظّم</label>
     <input type="text" id="prRef" maxlength="25" placeholder="رقم مرجعي (إنستا باي / فودافون كاش) — اختياري">
     <button class="ghost" onclick="sendPaid('${c.id}')">سجّل إني دفعت </button>
@@ -2282,7 +2270,7 @@ async function sendPaid(gid) {
   if (c.payreq && c.payreq[k] && c.payreq[k].st === 'pm') { toast('طلبك مستني تأكيد المنظّم بالفعل'); return; }
   const refEl = $('#prRef'), ref = ((refEl && refEl.value) || '').trim().slice(0, 25);
   const pre = 'E|pr|' + me + '|' + cur + '|', nf = noteFit(ref, pre.length);
-  try { await evSend(gid, pre + nf[1], { t: 'pr', i: me, p: cur, n: nf[0] }); toast('اتبعت للمنظّم مستني تأكيده'); paintView(g, true); }
+  try { await evSend(gid, pre + nf[1], { t: 'pr', i: me, p: cur, n: nf[0] }); toast('اتسجل على موبايلك، قول للمنظّم يعلّمه'); paintView(g, true); }
   catch (e) { toast('حصلت مشكلة — جرب تاني'); }
 }
 async function sendRcvd(gid) {
