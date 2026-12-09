@@ -753,7 +753,13 @@ function testRestore(inp) {
 
 /* ---------- بلاغ دفع للعضو على واتساب ---------- */
 function curIdxOf(g) { let cur = curPeriod(g); if (cur < 0) cur = 0; if (cur > g.members.length - 1) cur = g.members.length - 1; return cur; }
-function viewLinkOf(g) { return g && g.k ? (location.href.split('#')[0].split('?')[0] + '#v=' + g.id + '.' + g.k) : ''; }
+function viewLinkOf(g) {
+  if (!g) return '';
+  const base = location.href.split('#')[0].split('?')[0];
+  if (g.k) return base + '#v=' + g.id + '.' + g.k;
+  if (location.hash.indexOf('#v=' + g.id + '.') === 0) return base + location.hash;
+  return '';
+}
 function memberPaidMsg(g) {
   const me = localStorage.getItem('me_' + g.id) || '';
   const cur = curIdxOf(g);
