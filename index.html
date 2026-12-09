@@ -245,6 +245,13 @@
   .thbtn.dark::before { background: var(--ink); }
   .thbtn.auto::before { background: linear-gradient(to left, var(--ink) 50%, transparent 50%); }
 
+  /* ===== وضع كبير لكبار السن ===== */
+  .bigbtn { position: fixed; left: 76px; bottom: 16px; width: 52px; height: 52px; border-radius: 50%; border: 2.5px solid var(--line); background: var(--paper2); color: var(--ink); font-size: 20px; font-weight: 800; line-height: 1; padding: 0; box-shadow: none; z-index: 60; }
+  .bigbtn:active { transform: translateY(2px); }
+  html[data-big="1"] #app { zoom: 1.16; }
+  html[data-big="1"] { -webkit-text-size-adjust: 118%; }
+  html[data-big="1"] .mini, html[data-big="1"] .note { color: #2a2320 !important; }
+
   .hide { display: none !important; }
   .qcheck { display:flex !important; align-items:center !important; gap:10px !important; font-size:19px !important; margin:14px 0 !important; width:100% !important; }
   .qcheck input { width:26px !important; height:26px !important; margin:0 !important; flex:none !important; }
@@ -686,6 +693,105 @@ const ACT_ALPHA = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const ACT_KEY = new Uint8Array([183,133,77,139,158,127,181,10,57,41,96,142,209,239,45,206,80,233,90,40,234,90,229,211,47,160,227,244,0,49,191,81]);
 const ACT_EPOCH = Date.UTC(2026, 0, 1);
 const DAY_MS = 86400000;
+
+/* ---------- وضع كبير لكبار السن ---------- */
+const BIG_KEY = 'bigtext';
+function bigPref() { return localStorage.getItem(BIG_KEY) === '1'; }
+function applyBig() {
+  const r = document.documentElement;
+  if (bigPref()) r.setAttribute('data-big', '1'); else r.removeAttribute('data-big');
+  const b = document.getElementById('bigBtn');
+  if (b) { b.setAttribute('aria-pressed', bigPref() ? 'true' : 'false'); b.style.opacity = bigPref() ? '1' : '.72'; }
+}
+function toggleBig() {
+  localStorage.setItem(BIG_KEY, bigPref() ? '0' : '1');
+  applyBig();
+  toast(bigPref() ? 'الخط بقى كبير — ده يريح نظرك ' : 'الخط رجع عادي');
+}
+function mountBigBtn() {
+  if (document.getElementById('bigBtn')) { applyBig(); return; }
+  const b = document.createElement('button');
+  b.id = 'bigBtn'; b.className = 'bigbtn'; b.type = 'button';
+  b.textContent = 'A+';
+  b.setAttribute('aria-label', 'تكبير الخط');
+  b.onclick = toggleBig;
+  document.body.appendChild(b);
+  applyBig();
+}
+applyBig();
+
+/* ---------- نسخة احتياطية: تذكير + تجربة استرجاع ---------- */
+const BK_KEY = 'lastBackupAt';
+function bkLast() { return +(localStorage.getItem(BK_KEY) || 0); }
+function bkDays() { const t = bkLast(); return t ? Math.floor((Date.now() - t) / DAY_MS) : -1; }
+function bkDue() { const t = bkLast(); return !t || (Date.now() - t) > 7 * DAY_MS; }
+function backupNow() {
+  const all = store.load();
+  if (!all.length) { toast('مفيش جمعيات تتحفظ'); return; }
+  if (LIMITS_LIVE && !isPaid()) { renderLimit('export'); return; }
+  backupFile();
+  try { localStorage.setItem(BK_KEY, String(Date.now())); } catch(e) {}
+  setTimeout(renderHome, 900);
+}
+function testRestore(inp) {
+  const f = inp && inp.files && inp.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    let obj = null;
+    try { obj = JSON.parse(String(r.result)); } catch(e) { toast('الملف مش مقروء — مش نسخة سليمة'); inp.value = ''; return; }
+    const list = Array.isArray(obj) ? obj : (obj && Array.isArray(obj.gamayas) ? obj.gamayas : null);
+    if (!list) { toast('الملف ده مش نسخة من التطبيق'); inp.value = ''; return; }
+    const good = list.filter(g => g && typeof g.id === 'string' && Array.isArray(g.members) && g.members.length);
+    if (!good.length) { toast('مفيش جمعيات في الملف'); inp.value = ''; return; }
+    const members = good.reduce((s, g) => s + g.members.length, 0);
+    const when = obj && obj.at ? dayMonth(obj.at) : '';
+    const okMsg = 'الملف سليم \nفيه ' + fmt(good.length) + ' جمعية و' + fmt(members) + ' عضو' + (when ? ' — اتعمل ' + when : '') + '.\nتحب نرجّعهم على الموبايل دلوقتي؟';
+    if (confirm(okMsg)) restoreFile(inp); else inp.value = '';
+  };
+  r.readAsText(f);
+}
+
+/* ---------- بلاغ دفع للعضو على واتساب ---------- */
+function curIdxOf(g) { let cur = curPeriod(g); if (cur < 0) cur = 0; if (cur > g.members.length - 1) cur = g.members.length - 1; return cur; }
+function viewLinkOf(g) { return g && g.k ? (location.href.split('#')[0].split('?')[0] + '#v=' + g.id + '.' + g.k) : ''; }
+function memberPaidMsg(g) {
+  const me = localStorage.getItem('me_' + g.id) || '';
+  const cur = curIdxOf(g);
+  const refEl = document.getElementById('prRef');
+  const ref = ((refEl && refEl.value) || '').trim().slice(0, 25);
+  const link = viewLinkOf(g);
+  let msg = 'السلام عليكم، أنا ' + me + ' من جمعية «' + g.name + '».\n';
+  msg += 'دفعت قسط ' + periodLabel(g, cur) + ' — ' + fmt(g.amount) + ' جنيه';
+  if (ref) msg += ' (مرجع: ' + ref + ')';
+  msg += '.';
+  if (link) msg += '\nلينك الجمعية: ' + link;
+  return msg;
+}
+function reportPaidWa(gid) {
+  const g = VIEWG || store.get(gid); if (!g) return;
+  const me = localStorage.getItem('me_' + gid) || '';
+  if (!me) { toast('اختار اسمك الأول'); return; }
+  const msg = memberPaidMsg(g);
+  if (g.wa) window.open('https://wa.me/' + g.wa + '?text=' + encodeURIComponent(msg), '_blank');
+  else copy(msg, 'المنظّم ماحطش رقمه — الرسالة اتنسخت ابعتها له');
+}
+
+/* ---------- رسالة جاهزة من المنظّم لكل عضو ---------- */
+async function memberMsg(id, i) {
+  const g = store.get(id); if (!g || !g.members[i]) return;
+  let link = '';
+  try { link = await viewUrl(g); } catch(e) { link = viewLinkOf(g); }
+  const cur = curIdxOf(g);
+  let msg = 'السلام عليكم ' + g.members[i] + '،\n';
+  msg += 'فاضل قسط ' + periodLabel(g, cur) + ' في جمعية «' + g.name + '» — ' + fmt(g.amount) + ' جنيه.\n';
+  msg += 'دورك في القبض: ' + periodLabel(g, i) + '.\n';
+  if (g.wallet) msg += 'المحفظة: ' + (g.walletType || 'فودافون كاش') + ' — ' + g.wallet + '\n';
+  if (link) msg += 'لينك الجمعية: ' + link;
+  const tel = telGet(g.id, g.members[i]);
+  if (tel) window.open('https://wa.me/' + normWa(tel) + '?text=' + encodeURIComponent(msg), '_blank');
+  else copy(msg, 'مفيش رقم للعضو ده — الرسالة اتنسخت ابعتها له');
+}
+
 const OWNER_UNTIL = 4102444800000;
 function actNorm(s) {
   return String(s || '').trim().toLowerCase()
@@ -1099,12 +1205,20 @@ function renderHome() {
       <p id="installText" style="font-size:18px; line-height:1.9; color:#3a1a1f;"></p>
       <button id="installBtn" style="display:none; margin-top:10px;">ثبّت التطبيق </button>
     </div>
+    ${store.load().length && bkDue() ? `<div class="card c-honey">
+      <div class="sec-t">${bkLast() ? 'عدّى ' + fmt(bkDays()) + ' يوم من آخر نسخة احتياطية' : 'لسه ماعملتش نسخة احتياطية'}</div>
+      <p class="mini" style="text-align:right">النسخة دي هي اللي بترجّع الجمعية لو الموبايل ضاع أو بياناته اتمسحت. حمّلها كل أسبوع وابعت الملف لنفسك على واتساب.</p>
+      <button style="margin-top:8px" onclick="backupNow()">حمّل نسخة دلوقتي</button>
+    </div>` : ''}
     <div class="card">
       <label>نسخة احتياطية</label>
-      <button class="ghost" onclick="backupFile()">حمّل نسخة احتياطية على موبايلك</button>
+      <button class="ghost" onclick="backupNow()">حمّل نسخة احتياطية على موبايلك</button>
       <input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="restoreFile(this)">
       <button class="ghost" style="margin-top:10px" onclick="document.getElementById('restoreFile').click()">رجّع من ملف احتياطي</button>
+      <input type="file" id="testRestoreFile" accept=".json,application/json" style="display:none" onchange="testRestore(this)">
+      <button class="ghost" style="margin-top:10px" onclick="document.getElementById('testRestoreFile').click()">جرّب الاسترجاع — اتأكد إن الملف بيرجع الجمعية</button>
       <p class="mini">الملف فيه كل جمعياتك بكل تفاصيلها. احتفظ بيه في مكان آمن، وبيه ترجّع كل حاجة لو الموبايل اتغير.</p>
+      ${bkLast() ? `<p class="mini">آخر نسخة: ${dayMonth(bkLast())}</p>` : ''}
     </div>
     <div class="card" style="text-align:center">
       <button class="ghost" onclick="setupNotify()">فكّرني بمين عليه الدور</button>
@@ -1250,6 +1364,7 @@ function renderDash(id) {
       <div class="nb-info"><div class="nb-name">${esc(m)}</div>${telGet(g.id, m) ? `<div class="mini" style="text-align:right;margin-top:2px"><a href="https://wa.me/${esc(telGet(g.id, m))}" target="_blank" style="color:#0a7f82;font-weight:800;text-decoration:none">كلمه</a> · <span style="direction:ltr">${esc(telGet(g.id, m))}</span></div>` : ''}<div class="nb-sub">${bits.join(' · ')}${stNow.st === 'openlate' ? ' · <span class="latechip">متأخر ' + dayWord(stNow.days) + '</span>' : ''}${msNow.late ? ' · <span class="latecnt">اتأخر ' + fmt(msNow.late) + ' ' + (msNow.late === 1 ? 'مرة' : 'مرات') + '</span>' : ''}</div></div>
       <div class="nb-btns">
         <button class="nb-btn off" style="font-size:13px;padding:4px 6px" onclick="askTel('${g.id}', this.dataset.n)" data-n="${esc(m)}">رقم</button>
+        <button class="nb-btn off" style="font-size:13px;padding:4px 6px" onclick="memberMsg('${g.id}',${i})">رسالة</button>
         <button class="nb-btn ${isPaid ? 'on' : 'off'}" onclick="tapPaid('${g.id}',${i},${cur})">${isPaid ? 'دفع ' : 'دفع'}</button>
         <button class="nb-btn ${isGot ? 'on' : 'off'}" onclick="tapRcvd('${g.id}',${i})">${isGot ? 'قبض ' : 'قبض'}</button>
       </div></div>`;
@@ -2140,6 +2255,7 @@ function paySelfCard(c, me, cur) {
   else h += `<label>دفعت قسط ${curLbl}؟ سجّله للمنظّم</label>
     <input type="text" id="prRef" maxlength="25" placeholder="رقم مرجعي (إنستا باي / فودافون كاش) — اختياري">
     <button class="ghost" onclick="sendPaid('${c.id}')">سجّل إني دفعت </button>
+    <button style="margin-top:8px" onclick="reportPaidWa('${c.id}')">بلّغت المنظّم على واتساب </button>
     <p class="mini">المنظّم هيراجع ويأكد. لو دفعت كاش، سيب الخانة فاضية.</p>`;
   if (me <= cur && !(c.rcvd && c.rcvd[me])) h += `<button style="margin-top:10px" onclick="sendRcvd('${c.id}')">استلمت قبضتي </button>`;
   else if (c.rcvd && c.rcvd[me]) h += `<p class="mini" style="margin-top:8px">استلامك للقبضة متسجل (${tsDate(c.rcvd[me])})</p>`;
@@ -2327,8 +2443,8 @@ function route() {
   else renderFirst();
 }
 window.addEventListener('hashchange', route);
-mountThemeBtn();
-window.addEventListener('hashchange', mountThemeBtn);
+mountThemeBtn(); mountBigBtn();
+window.addEventListener('hashchange', function () { mountThemeBtn(); mountBigBtn(); });
 
 /* ---------- Demo seed ---------- */
 (function seed() {
@@ -2491,7 +2607,7 @@ function newGroupFromPlan() {
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 route();
-mountThemeBtn();
+mountThemeBtn(); mountBigBtn();
 if (!location.hash.startsWith('#v=')) fsMigrate();
 </script>
 </body>
