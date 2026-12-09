@@ -299,6 +299,51 @@
 
   .chipw { display:inline-block !important; background:rgba(138,92,0,.16) !important; color:var(--honey) !important; border-radius:8px !important; padding:1px 8px !important; font-size:12.5px !important; font-weight:800 !important; margin-inline-end:5px !important; }
   .chipg { display:inline-block !important; background:rgba(47,107,79,.16) !important; color:var(--green) !important; border-radius:8px !important; padding:1px 8px !important; font-size:12.5px !important; font-weight:800 !important; margin-inline-end:5px !important; }
+
+  /* ===== v74: دفتر بلون سماوي باهت + وضع نهاري/ليلي ===== */
+  body.sky { --paper:#f3f7fb; --paper2:#ffffff; --hi:#eaf2f9; --ink:#22303f; --ink2:#2b3a49; --muted:#7d8b9b; --line:#dde7f0; --rule2:#eaf0f6; --green:#3a6a90; --sky:#4b7fa8; --honey:#8b7d6b; --purple:#6b7f9b; --pen:#2b4a63; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.sky { --paper:#1b2430; --paper2:#232e3b; --hi:#2a3644; --ink:#dbe6f0; --ink2:#cfdae6; --muted:#93a3b4; --line:#33414f; --rule2:#2b3845; --green:#8fb8d6; --sky:#a3c4dd; --honey:#cdbc9b; --purple:#b3c2d6; --pen:#a9c9e0; } }
+  html[data-theme="dark"] body.sky { --paper:#1b2430; --paper2:#232e3b; --hi:#2a3644; --ink:#dbe6f0; --ink2:#cfdae6; --muted:#93a3b4; --line:#33414f; --rule2:#2b3845; --green:#8fb8d6; --sky:#a3c4dd; --honey:#cdbc9b; --purple:#b3c2d6; --pen:#a9c9e0; }
+
+  .nb-who { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+  .nb-num { font-size:16px; font-weight:800; color:var(--muted); min-width:18px; flex:0 0 auto; }
+
+  body.sky .card { border:1.5px solid var(--line); border-radius:18px; padding:20px 18px 16px; }
+  body.sky .card.turn-card { transform:none; text-align:right; border-right:5px solid var(--sky); border-radius:16px; }
+  body.sky .card.c-strong { border-right-color:var(--pen) !important; }
+  body.sky .card.c-green { border-right-color:var(--green) !important; }
+  body.sky .card.c-sky { border-right-color:var(--sky) !important; }
+  body.sky .card.c-honey { border-right-color:var(--honey) !important; }
+  body.sky .card.c-purple { border-right-color:var(--purple) !important; }
+  body.sky .turn-card .who { font-size:38px; }
+  body.sky .sec-t { font-size:19px; padding-bottom:10px; border-bottom:1px solid var(--rule2); margin-bottom:10px; }
+  body.sky .row { border-bottom:1px solid var(--rule2); }
+  body.sky .member { border-bottom:1px solid var(--rule2); }
+  body.sky .badge { background:var(--hi); color:var(--ink2); border:1px solid var(--line); }
+  body.sky .badge.now { background:var(--hi); color:var(--pen); border-color:var(--line); }
+  body.sky .badge.done { background:var(--hi); color:var(--green); border-color:var(--line); }
+  body.sky .paydot { border-color:var(--line); background:var(--paper2); }
+  body.sky .paydot.on { background:var(--green); border-color:var(--green); color:var(--paper2); }
+
+  body.sky .nb-row { padding:18px 2px; border-bottom:1px solid var(--rule2); gap:10px; row-gap:10px; }
+  body.sky .nb-row.now { background:var(--hi); border-radius:14px; padding:18px 10px; border-bottom:none; }
+  body.sky .nb-name { font-size:25px; font-weight:800; }
+  body.sky .nb-sub { font-size:17px; font-weight:700; color:var(--muted); }
+  body.sky .st-paid { color:var(--green); font-weight:800; }
+  body.sky .st-due { color:var(--ink2); font-weight:700; }
+  body.sky .nb-btns { gap:9px; }
+  body.sky button.nb-btn { font-size:19px !important; padding:13px 6px !important; border-radius:13px !important; background:var(--paper2) !important; color:var(--ink2) !important; border:1.5px solid var(--line) !important; }
+  body.sky button.nb-btn.on { background:var(--hi) !important; color:var(--green) !important; border:1.5px solid var(--line) !important; }
+  body.sky .paycnt { background:var(--hi); border-radius:13px; padding:14px; font-size:19px; color:var(--ink2); }
+
+  /* زرار النهار/الليل */
+  #topTools button#thBtn { width:auto !important; min-width:0 !important; border-radius:999px !important; padding:0 16px !important; gap:7px !important; font-size:17px !important; line-height:1 !important; }
+  #topTools button#thBtn::before { display:none !important; }
+  #thBtn .tico { font-size:20px; line-height:1; }
+
+  /* نص صغير مقروء في الوضع الليلي مع الخط الكبير */
+  html[data-big="1"][data-theme="dark"] .mini, html[data-big="1"][data-theme="dark"] .note { color:#cfdae6 !important; }
+  @media (prefers-color-scheme: dark) { html[data-big="1"]:not([data-theme="light"]) .mini, html[data-big="1"]:not([data-theme="light"]) .note { color:#cfdae6 !important; } }
 </style>
 </head>
 <body>
@@ -1356,6 +1401,7 @@ let dashPoll = null;
 function renderDash(id) {
   const g = store.get(id);
   if (!g) { location.hash = ''; return; }
+  markSky(true);
   if (!dashPoll && g.id !== 'demo') {
     ingest(id).then(ch => { if (ch && location.hash === '#g=' + id) renderDash(id); });
     dashPoll = setInterval(() => { if (location.hash !== '#g=' + id) { clearInterval(dashPoll); dashPoll = null; return; } if (document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName)) return; ingest(id).then(ch => { if (ch && location.hash === '#g=' + id) renderDash(id); }); }, 20000);
@@ -1375,15 +1421,15 @@ function renderDash(id) {
     const k = i + '_' + cur, isPaid = !!g.paid[k], isGot = !!g.collected[i];
     const stNow = monthStatus(g, i, cur), msNow = memberSummary(g, i);
     const bits = [];
-    bits.push(isPaid ? 'دفع تم' + (g.paidAt && g.paidAt[k] ? ' ' + dayMonth(g.paidAt[k]) : '') : 'لسه ما دفعش');
-    if (isGot) bits.push('قبض تم' + (g.collectedAt && g.collectedAt[i] ? ' ' + dayMonth(g.collectedAt[i]) : ''));
+    bits.push(isPaid ? '<span class="st-paid">\u2713 دفع تم' + (g.paidAt && g.paidAt[k] ? ' ' + dayMonth(g.paidAt[k]) : '') + '</span>' : '<span class="st-due">\u25cb لسه ما دفعش</span>');
+    if (isGot) bits.push('<span class="st-paid">\u2713 قبض تم' + (g.collectedAt && g.collectedAt[i] ? ' ' + dayMonth(g.collectedAt[i]) : '') + '</span>');
     else if (i === cur) bits.push('عليه الدور');
     return `<div class="nb-row ${i === cur ? 'now' : ''} ${isGot ? 'done' : ''}">
-      <div class="nb-info"><div class="nb-name">${esc(m)}</div>${telGet(g.id, m) ? `<div class="mini" style="text-align:right;margin-top:2px"><a href="https://wa.me/${esc(telGet(g.id, m))}" target="_blank" style="color:#0a7f82;font-weight:800;text-decoration:none">كلمه</a> · <span style="direction:ltr">${esc(telGet(g.id, m))}</span></div>` : ''}<div class="nb-sub">${bits.join(' · ')}${stNow.st === 'openlate' ? ' · <span class="latechip">متأخر ' + dayWord(stNow.days) + '</span>' : ''}${msNow.late ? ' · <span class="latecnt">اتأخر ' + fmt(msNow.late) + ' ' + (msNow.late === 1 ? 'مرة' : 'مرات') + '</span>' : ''}</div></div>
+      <div class="nb-info"><div class="nb-who"><span class="nb-num">${fmt(i + 1)}</span><span class="nb-name">${esc(m)}</span><span class="nb-sub">${bits.join(' · ')}${stNow.st === 'openlate' ? ' · <span class="latechip">متأخر ' + dayWord(stNow.days) + '</span>' : ''}${msNow.late ? ' · <span class="latecnt">اتأخر ' + fmt(msNow.late) + ' ' + (msNow.late === 1 ? 'مرة' : 'مرات') + '</span>' : ''}</span></div>${telGet(g.id, m) ? `<div class="mini" style="text-align:right;margin-top:2px"><a href="https://wa.me/${esc(telGet(g.id, m))}" target="_blank" style="color:#0a7f82;font-weight:800;text-decoration:none">كلمه</a> · <span style="direction:ltr">${esc(telGet(g.id, m))}</span></div>` : ''}</div>
       <div class="nb-btns">
         <button class="nb-btn off" style="font-size:13px;padding:4px 6px" onclick="askTel('${g.id}', this.dataset.n)" data-n="${esc(m)}">رقم</button>
-        <button class="nb-btn ${isPaid ? 'on' : 'off'}" onclick="tapPaid('${g.id}',${i},${cur})">${isPaid ? 'دفع ' : 'دفع'}</button>
-        <button class="nb-btn ${isGot ? 'on' : 'off'}" onclick="tapRcvd('${g.id}',${i})">${isGot ? 'قبض ' : 'قبض'}</button>
+        <button class="nb-btn ${isPaid ? 'on' : 'off'}" onclick="tapPaid('${g.id}',${i},${cur})">${isPaid ? 'دفع \u2713' : 'دفع'}</button>
+        <button class="nb-btn ${isGot ? 'on' : 'off'}" onclick="tapRcvd('${g.id}',${i})">${isGot ? 'قبض \u2713' : 'قبض'}</button>
       </div></div>`;
   }).join('');
   $('#app').innerHTML = `
@@ -2121,6 +2167,7 @@ function renderView(seg) {
   viewPoll = setInterval(load, 15000);
 }
 function paintView(g, live) {
+  markSky(true);
   if (g && g.shareClosed) { $('#app').innerHTML = '<p class="note" style="margin-top:60px">اللينك ده اتقفل.<br>صاحب الجمعية وقف المشاركة.</p>'; return; }
   if (!g || !Array.isArray(g.members) || g.members.length < 1 || g.members.length > 200) { $('#app').innerHTML = '<p class="note" style="margin-top:60px">اللينك ده مش شغال.</p>'; return; }
   g.id = String(g.id || '').replace(/[^A-Za-z0-9_-]/g, '');
@@ -2161,7 +2208,7 @@ function paintView(g, live) {
       ${meIdx >= 0 ? `
       <div class="row"><span>هتقبض إمتى؟</span><b>${periodLabel(g, meIdx)}</b></div>
       <div class="row"><span>عليك تدفع كام؟</span><b>${fmt(g.amount)} جنيه</b></div>
-      <div class="row"><span>دفعت القسط؟</span><b>${g.paid[meIdx + '_' + cur] ? 'دفعت ' : 'لسه ما دفعتش'}</b></div>
+      <div class="row"><span>دفعت القسط؟</span><b>${g.paid[meIdx + '_' + cur] ? '\u2713 دفعت' : '\u25cb لسه ما دفعتش'}</b></div>
       <div class="row" style="display:block"><span>اتقبض كام دور لحد دلوقتي؟</span><b style="display:block;margin-top:2px">${fmt(cur + 1)} من ${fmt(n)} أدوار — الدور الحالي على ${esc(g.members[cur])}</b></div>` : `<p class="mini">اختار اسمك تحت مرة واحدة عشان تشوف دورك.</p>`}
     </div>
     ${live && meIdx >= 0 ? `<div class="card c-neutral">
@@ -2411,22 +2458,28 @@ function themeIsDark() {
   if (t === 'light') return false;
   return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
 }
+function markSky(on) { document.body.classList.toggle('sky', !!on); applyTheme(); }
 function applyTheme() {
   const t = themePref();
   const r = document.documentElement;
   if (t === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', t);
+  const dark = themeIsDark();
+  const sky = document.body.classList.contains('sky');
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', themeIsDark() ? '#0f1720' : '#ffeedd');
+  if (meta) meta.setAttribute('content', dark ? (sky ? '#1b2430' : '#0f1720') : (sky ? '#f3f7fb' : '#ffeedd'));
   const b = document.getElementById('thBtn');
-  if (b) { b.className = 'thbtn ' + t; b.textContent = ''; }
+  if (b) {
+    b.className = 'thbtn ' + t;
+    b.innerHTML = dark ? '<span class="tico">\u2600</span><span>\u0646\u0647\u0627\u0631</span>' : '<span class="tico">\u263e</span><span>\u0644\u064a\u0644</span>';
+    b.setAttribute('aria-label', dark ? '\u062a\u062d\u0648\u064a\u0644 \u0644\u0644\u0648\u0636\u0639 \u0627\u0644\u0646\u0647\u0627\u0631\u064a' : '\u062a\u062d\u0648\u064a\u0644 \u0644\u0644\u0648\u0636\u0639 \u0627\u0644\u0644\u064a\u0644\u064a');
+    b.setAttribute('aria-pressed', dark ? 'true' : 'false');
+  }
 }
 function cycleTheme() {
-  const order = ['auto', 'light', 'dark'];
-  const cur = themePref();
-  const next = order[(order.indexOf(cur) + 1) % 3];
+  const next = themeIsDark() ? 'light' : 'dark';
   localStorage.setItem(THEME_KEY, next);
   applyTheme();
-  toast(next === 'auto' ? 'الشكل زي الموبايل ' : (next === 'dark' ? 'الشكل داكن ' : 'الشكل فاتح '));
+  toast(next === 'dark' ? '\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0644\u064a\u0644\u064a' : '\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0646\u0647\u0627\u0631\u064a');
 }
 function mountThemeBtn() {
   if (document.getElementById('thBtn')) { applyTheme(); return; }
@@ -2446,7 +2499,7 @@ if (window.matchMedia) {
 
 /* ---------- Router ---------- */
 function route() {
-  document.body.classList.remove('homebg');
+  document.body.classList.remove('homebg', 'sky');
   if (dashPoll) { clearInterval(dashPoll); dashPoll = null; }
   if (viewPoll) { clearInterval(viewPoll); viewPoll = null; }
   const h = location.hash;
