@@ -129,7 +129,10 @@
 
 
   /* ===== الوضع الداكن ===== */
-  .thbtn { position: fixed; left: 14px; bottom: 16px; width: 52px; height: 52px; border-radius: 50%; border: 2.5px solid var(--line); background: var(--paper2); color: var(--ink); font-size: 24px; line-height: 1; padding: 0; box-shadow: none; z-index: 60; }
+  #topTools { max-width: 480px; margin: 0 auto; padding: 10px 14px 0; display: flex; gap: 8px; align-items: center; }
+  #topTools button { width: 44px !important; height: 44px !important; min-width: 0 !important; border-radius: 50% !important; background: var(--paper2) !important; color: var(--ink) !important; border: 2.5px solid var(--line) !important; font-size: 17px !important; font-weight: 800 !important; padding: 0 !important; display: flex !important; align-items: center; justify-content: center; box-shadow: none !important; flex: 0 0 auto; }
+  #topTools button:active { transform: translateY(2px) !important; }
+  .thbtn { position: static; width: 44px; height: 44px; border-radius: 50%; border: 2.5px solid var(--line); background: var(--paper2); color: var(--ink); font-size: 24px; line-height: 1; padding: 0; box-shadow: none; flex: 0 0 auto; }
   .thbtn:active { transform: translateY(2px); }
 
   /* ===== ثيم «دفتر الجمعية» ===== */
@@ -247,7 +250,7 @@
   .thbtn.auto::before { background: linear-gradient(to left, var(--ink) 50%, transparent 50%); }
 
   /* ===== وضع كبير لكبار السن ===== */
-  .bigbtn { position: fixed; left: 76px; bottom: 16px; width: 52px; height: 52px; border-radius: 50%; border: 2.5px solid var(--line); background: var(--paper2); color: var(--ink); font-size: 20px; font-weight: 800; line-height: 1; padding: 0; box-shadow: none; z-index: 60; }
+  .bigbtn { position: static; width: 44px; height: 44px; border-radius: 50%; border: 2.5px solid var(--line); background: var(--paper2); color: var(--ink); font-size: 18px; font-weight: 800; line-height: 1; padding: 0; box-shadow: none; flex: 0 0 auto; }
   .bigbtn:active { transform: translateY(2px); }
   html[data-big="1"] #app { zoom: 1.16; }
   html[data-big="1"] { -webkit-text-size-adjust: 118%; }
@@ -286,6 +289,7 @@
 </style>
 </head>
 <body>
+<div id="topTools"></div>
 <div class="wrap" id="app"></div>
 <div id="toast"></div>
 
@@ -719,7 +723,7 @@ function mountBigBtn() {
   b.textContent = 'A+';
   b.setAttribute('aria-label', 'تكبير الخط');
   b.onclick = toggleBig;
-  document.body.appendChild(b);
+  (document.getElementById('topTools') || document.body).appendChild(b);
   applyBig();
 }
 applyBig();
@@ -2412,7 +2416,7 @@ function mountThemeBtn() {
   b.id = 'thBtn'; b.className = 'thbtn'; b.type = 'button';
   b.setAttribute('aria-label', 'تغيير شكل الشاشة');
   b.onclick = cycleTheme;
-  document.body.appendChild(b);
+  (document.getElementById('topTools') || document.body).appendChild(b);
   applyTheme();
 }
 applyTheme();
